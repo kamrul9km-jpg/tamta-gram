@@ -193,12 +193,21 @@ html[data-theme="dark"] .svcStrip b{color:var(--gold)}
 @keyframes loaderUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(max-width:640px){.hero{min-height:560px}.logo{width:52px;height:52px}.loaderLogo{width:118px;height:118px}}
 @media(prefers-reduced-motion:reduce){#loader{transition:none}.loaderIn,.loaderLogo,.loaderBar i{animation:none}}
+
+.consentRow{display:flex;gap:10px;align-items:flex-start;margin:14px 0;line-height:1.6}
+.consentRow input{width:auto;margin-top:6px;flex:none}
+.dbList{display:grid;gap:14px;margin:16px 0}
+.dbCard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.dbCard h3{margin:0 0 6px;color:var(--navy)}
+.dbCard p{margin:4px 0}
+.dbTag{display:inline-block;background:var(--navy);color:var(--gold);border-radius:999px;padding:2px 14px;font-weight:700;font-size:14px}
+.formMsg{margin:12px 0;font-weight:600}
 </style>
 </head>
 <body>
 <div id="loader" role="status" aria-label="টামটা ডিজিটাল গ্রাম লোড হচ্ছে"><div class="loaderIn"><div class="loaderLogo"><svg viewBox="0 0 100 100" role="img" aria-label="টামটা ডিজিটাল গ্রাম লোগো" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7DE"/><stop offset="1" stop-color="#DFF0DF"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="#171D33"/><circle cx="50" cy="50" r="44" fill="none" stroke="#D6A84F" stroke-width="2.5"/><circle cx="50" cy="50" r="39" fill="url(#lgSky)"/><circle cx="50" cy="34" r="9" fill="#D6A84F"/><path d="M14 62 Q32 48 50 60 Q68 48 86 62 L86 78 Q68 88 50 88 Q32 88 14 78 Z" fill="#1F7A4D"/><path d="M14 70 Q34 60 50 68 Q66 60 86 70 L86 78 Q68 88 50 88 Q32 88 14 78 Z" fill="#14532D"/><path d="M50 62 C44 54 42 46 46 40 M50 62 C56 54 58 46 54 40 M50 62 L50 42" stroke="#1F7A4D" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="9" ry="7" fill="#F2C94C" stroke="#B88A35" stroke-width="1.6"/><path d="M44 61 Q50 66 44 71 M56 61 Q50 66 56 71" stroke="#B88A35" stroke-width="1.2" fill="none"/><path d="M22 30 Q30 22 38 30 M62 30 Q70 22 78 30" stroke="#171D33" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><h2>টামটা ডিজিটাল গ্রাম</h2><p>আমার গ্রাম, আমার পরিচয়</p><div class="loaderBar" aria-hidden="true"><i></i></div></div></div>
 <script>(function(){var l=document.getElementById('loader');var t=Date.now();function done(){var wait=Math.max(0,900-(Date.now()-t));setTimeout(function(){l.classList.add('done');setTimeout(function(){l.remove()},520)},wait)}if(document.readyState==='complete')done();else window.addEventListener('load',done);setTimeout(done,1800);})();</script>
-<div class="utilbar"><div class="wrap"><span>টামটা, ইলিয়টগঞ্জ দক্ষিণ, দাউদকান্দি, কুমিল্লা</span><span aria-hidden="true">|</span><a href="tel:999">জরুরি সেবা ৯৯৯</a><span aria-hidden="true">|</span><a href="#/government">সরকারি সেবা</a></div></div>
+<div class="utilbar"><div class="wrap"><span>টামটা, ইলিয়টগঞ্জ দক্ষিণ, দাউদকান্দি, কুমিল্লা</span><span aria-hidden="true">|</span><a href="tel:999">জরুরি সেবা ৯৯৯</a><span aria-hidden="true">|</span><a href="#/government">সরকারি সেবা</a><span aria-hidden="true">|</span><a href="#/account" id="authNavLink">লগইন / রেজিস্ট্রেশন</a></div></div>
 <header><div class="wrap">
 <div class="topbar">
 <div class="logo"><svg viewBox="0 0 100 100" role="img" aria-label="টামটা ডিজিটাল গ্রাম লোগো" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7DE"/><stop offset="1" stop-color="#DFF0DF"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="#171D33"/><circle cx="50" cy="50" r="44" fill="none" stroke="#D6A84F" stroke-width="2.5"/><circle cx="50" cy="50" r="39" fill="url(#lgSky)"/><circle cx="50" cy="34" r="9" fill="#D6A84F"/><path d="M14 62 Q32 48 50 60 Q68 48 86 62 L86 78 Q68 88 50 88 Q32 88 14 78 Z" fill="#1F7A4D"/><path d="M14 70 Q34 60 50 68 Q66 60 86 70 L86 78 Q68 88 50 88 Q32 88 14 78 Z" fill="#14532D"/><path d="M50 62 C44 54 42 46 46 40 M50 62 C56 54 58 46 54 40 M50 62 L50 42" stroke="#1F7A4D" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="9" ry="7" fill="#F2C94C" stroke="#B88A35" stroke-width="1.6"/><path d="M44 61 Q50 66 44 71 M56 61 Q50 66 56 71" stroke="#B88A35" stroke-width="1.2" fill="none"/><path d="M22 30 Q30 22 38 30 M62 30 Q70 22 78 30" stroke="#171D33" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
@@ -309,14 +318,23 @@ html[data-theme="dark"] .svcStrip b{color:var(--gold)}
 <li>বাধ্যতামূলক বীমায় মৃত্যুতে সর্বোচ্চ <b>১০ লাখ টাকা</b> পর্যন্ত সুরক্ষা</li>
 <li>অসুস্থ হয়ে ফিরলে চিকিৎসা সহায়তা, সন্তানদের শিক্ষাবৃত্তি</li>
 </ul><p>শর্ত ও সময়সীমা আছে — আবেদনের আগে ওয়েজ আর্নার্স কল্যাণ বোর্ড বা কল সেন্টারে জেনে নিন।</p></div></details>
+<div class="card"><h3>প্রবাসী তালিকা</h3>
+<p>অনুমোদিত প্রবাসীদের নাম এখানে দেখা যাবে। ফোন নম্বর শুধু তাঁর সম্মতি থাকলেই প্রকাশ হবে।</p>
+<div class="dbList" id="expList"><p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p></div></div>
 <details class="card"><summary>প্রবাসী তালিকায় নাম লেখান</summary><div class="body">
-<p><b>খেয়াল করুন:</b> এই ওয়েবসাইটে এখনো ডাটাবেস নেই, তাই তথ্য এখানে সেভ হয় না। তথ্য সাজিয়ে কপি করে গ্রামের পরিচালকের কাছে পাঠিয়ে দিন — অনুমতি নিয়েই প্রকাশ হবে।</p>
+<p>নাম লেখাতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। তথ্য জমা পড়বে, পরিচালক যাচাই করে অনুমোদন দিলে তবেই তালিকায় দেখা যাবে।</p>
 <label for="expName">আপনার নাম *</label><input id="expName" autocomplete="name">
 <label for="expCountry">কোন দেশে আছেন *</label><input id="expCountry">
+<label for="expCity">শহর</label><input id="expCity">
+<label for="expJob">পেশা</label><input id="expJob">
 <label for="expPara">গ্রামের পাড়া</label><input id="expPara">
+<label for="expPhone">মোবাইল / WhatsApp নম্বর</label><input id="expPhone" inputmode="tel">
+<label class="consentRow"><input type="checkbox" id="expConsent"><span>আমি সম্মতি দিচ্ছি — অনুমোদনের পর আমার নাম ও ফোন নম্বর এই ওয়েবসাইটের প্রবাসী তালিকায় প্রকাশ করা যাবে। *</span></label>
 <div class="err" id="expErr"></div>
-<div class="out" id="expOut">তথ্য লিখলেই এখানে সাজানো লেখা দেখা যাবে।</div>
-<button class="btn btnGold" onclick="copyOut('expOut')"> লেখা কপি করুন</button>
+<div class="formMsg" id="expMsg"></div>
+<button class="btn btnGold" id="expSubmit" type="button">তথ্য জমা দিন</button>
+<div class="out" id="expOut" style="margin-top:14px">তথ্য লিখলেই এখানে সাজানো লেখা দেখা যাবে।</div>
+<button class="btn btnNavy" onclick="copyOut('expOut')"> লেখা কপি করুন</button>
 </div></details>
 </div>
 </section>
@@ -325,17 +343,22 @@ html[data-theme="dark"] .svcStrip b{color:var(--gold)}
 <div class="crumb"><a href="#/">প্রথম পাতা</a> › রক্তদাতা</div>
 <div class="secHead"><div class="kicker">Blood Donors</div><h2>রক্তের বন্ধন — রক্তদাতা খুঁজুন</h2><p>রক্তের গ্রুপ বেছে নিন। আসল দাতাদের নাম ও নম্বর অনুমতি নিয়ে, যাচাই করে যোগ হবে — বানানো নাম-নম্বর এখানে নেই।</p></div>
 <div class="chips" id="bloodChips"></div>
-<div class="notice" id="bloodMsg">আসল তালিকা এখনো যোগ হয়নি। জরুরি রক্ত লাগলে জাতীয় জরুরি নম্বর <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।</div>
+<div class="notice" id="bloodMsg">তালিকা লোড হচ্ছে… জরুরি রক্ত লাগলে জাতীয় জরুরি নম্বর <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।</div>
+<div class="dbList" id="donorList"></div>
 <div style="display:grid;gap:16px">
 <details class="card"><summary>রক্তদাতা হিসেবে নাম লেখান</summary><div class="body">
-<p><b>খেয়াল করুন:</b> ডাটাবেস না থাকায় তথ্য এখানে সেভ হয় না। সাজানো লেখা কপি করে পরিচালকের কাছে পাঠিয়ে দিন; যাচাই ও অনুমতির পর তালিকায় উঠবে।</p>
+<p>নাম লেখাতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। তথ্য জমা পড়বে, যাচাই ও অনুমোদনের পর তালিকায় উঠবে।</p>
 <label for="donName">আপনার নাম *</label><input id="donName">
 <label for="donGroup">রক্তের গ্রুপ</label><select id="donGroup"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
 <label for="donPara">পাড়া / এলাকা</label><input id="donPara">
 <label for="donPhone">মোবাইল নম্বর *</label><input id="donPhone" inputmode="tel">
+<label for="donLast">শেষ রক্তদানের তারিখ (জানা থাকলে)</label><input id="donLast" type="date">
+<label class="consentRow"><input type="checkbox" id="donConsent"><span>আমি সম্মতি দিচ্ছি — অনুমোদনের পর আমার নাম ও ফোন নম্বর রক্তদাতা তালিকায় প্রকাশ করা যাবে, যাতে প্রয়োজনে মানুষ কল করতে পারে। *</span></label>
 <div class="err" id="donErr"></div>
-<div class="out" id="donOut">তথ্য লিখলেই এখানে সাজানো লেখা দেখা যাবে।</div>
-<button class="btn btnGold" onclick="copyOut('donOut')"> লেখা কপি করুন</button>
+<div class="formMsg" id="donMsg"></div>
+<button class="btn btnGold" id="donSubmit" type="button">রক্তদাতা হিসেবে জমা দিন</button>
+<div class="out" id="donOut" style="margin-top:14px">তথ্য লিখলেই এখানে সাজানো লেখা দেখা যাবে।</div>
+<button class="btn btnNavy" onclick="copyOut('donOut')"> লেখা কপি করুন</button>
 </div></details>
 <details class="card"><summary>জরুরি রক্তের পোস্টার বানান</summary><div class="body">
 <label for="needGroup">রক্তের গ্রুপ</label><select id="needGroup"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
@@ -413,6 +436,41 @@ html[data-theme="dark"] .svcStrip b{color:var(--gold)}
 </div>
 </section>
 
+
+<section class="view" id="view-account">
+<div class="crumb"><a href="#/">প্রথম পাতা</a> › অ্যাকাউন্ট</div>
+<div class="secHead"><div class="kicker">Account</div><h2>আমার অ্যাকাউন্ট</h2>
+<p>ইমেইল ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলুন। একই অ্যাকাউন্ট দিয়ে রক্তদাতা, প্রবাসীসহ সব তালিকায় নাম লেখানো যাবে। পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না।</p></div>
+
+<div class="card" id="authLoggedOut">
+<h3>লগইন / নতুন অ্যাকাউন্ট</h3>
+<label for="authName">আপনার নাম (নতুন অ্যাকাউন্টের জন্য)</label>
+<input id="authName" autocomplete="name">
+<label for="authEmail">ইমেইল *</label>
+<input id="authEmail" type="email" autocomplete="email" inputmode="email">
+<label for="authPass">পাসওয়ার্ড * (কমপক্ষে ৬ অক্ষর)</label>
+<input id="authPass" type="password" autocomplete="current-password">
+<div class="err" id="authErr"></div>
+<div class="formMsg" id="authMsg"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+<button class="btn btnGold" id="loginBtn" type="button">লগইন করুন</button>
+<button class="btn btnNavy" id="registerBtn" type="button">নতুন অ্যাকাউন্ট খুলুন</button>
+<button class="btn" id="resetBtn" type="button">পাসওয়ার্ড ভুলে গেছি</button>
+</div>
+<p style="color:var(--muted);margin-top:14px">নতুন অ্যাকাউন্ট খুললে ইমেইলে যাচাইয়ের লিংক যেতে পারে। লিংকে চাপ দিয়ে যাচাই শেষ করে তারপর লগইন করুন। ইমেইল না পেলে স্প্যাম ফোল্ডার দেখুন।</p>
+</div>
+
+<div class="card" id="authLoggedIn" style="display:none">
+<h3>স্বাগতম</h3>
+<p id="authWho"></p>
+<div class="dbList" id="myStatus"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<a class="btn btnGold" href="#/blood">রক্তদাতা হিসেবে নাম লেখান</a>
+<a class="btn btnNavy" href="#/probashi">প্রবাসী তালিকায় নাম লেখান</a>
+<button class="btn" id="logoutBtn" type="button">লগআউট</button>
+</div>
+</div>
+</section>
 </main>
 
 <footer><div class="wrap footIn">
@@ -456,7 +514,7 @@ html[data-theme="dark"] .svcStrip b{color:var(--gold)}
 <div class="toast" id="toast"></div>
 
 <script>
-const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["blood","রক্তদাতা"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["contact","যোগাযোগ"]];
+const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["blood","রক্তদাতা"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
 const nav=document.getElementById('mainNav'),foot=document.getElementById('footNav');
 MENUS.forEach(([id,label])=>{
   const a=document.createElement('a');a.textContent=label;a.href='#/'+id;a.dataset.view=id||'home';nav.appendChild(a);
@@ -705,6 +763,267 @@ function tick(){
 }
 tick();setInterval(tick,1000);
 route();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  // Publishable key প্রকাশ্য key — ওয়েবসাইটে রাখা নিরাপদ, আসল সুরক্ষা
+  // ডাটাবেসের Row Level Security নিয়মে। Secret key এখানে কখনো নয়।
+  var SUPABASE_URL = "https://pnfylbplgibxyzytzjed.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_0hXR0ab9lYfwLyfKhaAfUg_yOnCBAqy";
+  var sb = null;
+  try {
+    if (window.supabase && window.supabase.createClient) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    }
+  } catch (e) { sb = null; }
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(t){
+    return String(t == null ? "" : t)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  var DB_OFF_MSG = "ডাটাবেস এখনো চালু হয়নি বা সংযোগ পাওয়া যাচ্ছে না। কিছুক্ষণ পরে আবার দেখুন। জরুরি প্রয়োজনে ৯৯৯-এ কল করুন।";
+
+  // ---------- রক্তদাতা তালিকা ----------
+  var currentGroup = null;
+  function donorCard(d){
+    var last = d.last_donation_date
+      ? "<p>শেষ রক্তদান: " + esc(d.last_donation_date) + "</p>" : "";
+    var avail = d.is_available === false
+      ? "<p>এখন রক্ত দিতে পারছেন না বলে জানিয়েছেন।</p>" : "";
+    return '<div class="dbCard"><span class="dbTag">' + esc(d.blood_group) + '</span>'
+      + "<h3>" + esc(d.full_name) + "</h3>"
+      + (d.para ? "<p>পাড়া / এলাকা: " + esc(d.para) + "</p>" : "")
+      + last + avail
+      + '<p><a class="smallBtn" href="tel:' + esc(d.phone) + '">কল করুন: ' + esc(d.phone) + "</a></p></div>";
+  }
+  function loadDonors(group){
+    currentGroup = group || null;
+    var box = $("donorList"), msg = $("bloodMsg");
+    if (!box) return;
+    if (!sb) { msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
+    box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
+    var q = sb.from("blood_donors")
+      .select("full_name,blood_group,phone,para,last_donation_date,is_available")
+      .eq("status", "approved").eq("consent_phone_public", true)
+      .order("created_at", { ascending: false }).limit(200);
+    if (group) q = q.eq("blood_group", group);
+    q.then(function(res){
+      if (res.error) { msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
+      var rows = res.data || [];
+      if (!rows.length) {
+        msg.innerHTML = (group ? "<b>" + esc(group) + "</b> গ্রুপের " : "")
+          + "অনুমোদিত রক্তদাতা এখনো তালিকায় নেই। জরুরি রক্ত লাগলে "
+          + '<a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন, আর নিচে দাতা হিসেবে নাম লেখান।';
+        box.innerHTML = "";
+        return;
+      }
+      msg.innerHTML = (group ? "<b>" + esc(group) + "</b> গ্রুপে " : "সব গ্রুপে ")
+        + rows.length + " জন অনুমোদিত রক্তদাতা পাওয়া গেছে। কল করার আগে শেষ রক্তদানের তারিখ জেনে নিন।";
+      box.innerHTML = rows.map(donorCard).join("");
+    }).catch(function(){ msg.textContent = DB_OFF_MSG; box.innerHTML = ""; });
+  }
+  // গ্রুপের বাটনে চাপ দিলে আসল তালিকা থেকে খুঁজবে
+  document.querySelectorAll("#bloodChips .chip").forEach(function(b){
+    b.onclick = function(){
+      document.querySelectorAll("#bloodChips .chip").forEach(function(c){ c.classList.remove("active"); });
+      b.classList.add("active");
+      loadDonors(b.textContent.trim());
+    };
+  });
+
+  // ---------- প্রবাসী তালিকা ----------
+  function loadExpatriates(){
+    var box = $("expList");
+    if (!box) return;
+    if (!sb) { box.innerHTML = '<p style="color:var(--muted)">' + DB_OFF_MSG + "</p>"; return; }
+    sb.from("expatriates")
+      .select("full_name,country,city,occupation,para,phone")
+      .eq("status", "approved").eq("consent_phone_public", true)
+      .order("created_at", { ascending: false }).limit(200)
+      .then(function(res){
+        if (res.error) { box.innerHTML = '<p style="color:var(--muted)">' + DB_OFF_MSG + "</p>"; return; }
+        var rows = res.data || [];
+        if (!rows.length) {
+          box.innerHTML = '<p style="color:var(--muted)">অনুমোদিত প্রবাসীর নাম এখনো তালিকায় যোগ হয়নি। নিচে নাম লেখান — যাচাই ও অনুমোদনের পর এখানে দেখা যাবে।</p>';
+          return;
+        }
+        box.innerHTML = rows.map(function(x){
+          return '<div class="dbCard"><h3>' + esc(x.full_name) + "</h3>"
+            + "<p>" + esc(x.country) + (x.city ? ", " + esc(x.city) : "") + "</p>"
+            + (x.occupation ? "<p>পেশা: " + esc(x.occupation) + "</p>" : "")
+            + (x.para ? "<p>গ্রামের পাড়া: " + esc(x.para) + "</p>" : "")
+            + (x.phone ? '<p><a class="smallBtn" href="tel:' + esc(x.phone) + '">কল করুন: ' + esc(x.phone) + "</a></p>" : "")
+            + "</div>";
+        }).join("");
+      }).catch(function(){ box.innerHTML = '<p style="color:var(--muted)">' + DB_OFF_MSG + "</p>"; });
+  }
+
+  // ---------- অ্যাকাউন্ট ----------
+  var currentUser = null;
+  function authErrorText(err){
+    var m = (err && err.message) ? err.message : "";
+    if (/invalid login credentials/i.test(m)) return "ইমেইল বা পাসওয়ার্ড মেলেনি। আবার দেখে লিখুন।";
+    if (/already registered/i.test(m)) return "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।";
+    if (/password/i.test(m) && /6|short|weak/i.test(m)) return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+    if (/email not confirmed/i.test(m)) return "ইমেইল যাচাই বাকি। ইমেইলে পাঠানো লিংকে চাপ দিয়ে যাচাই শেষ করুন।";
+    if (/rate limit|too many/i.test(m)) return "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
+    return "কাজটা হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+  }
+  function setAuthUI(){
+    var out = $("authLoggedOut"), inn = $("authLoggedIn"), link = $("authNavLink");
+    if (!out || !inn) return;
+    if (currentUser) {
+      out.style.display = "none"; inn.style.display = "";
+      $("authWho").textContent = "লগইন করা আছে: " + (currentUser.email || "");
+      if (link) link.textContent = "আমার অ্যাকাউন্ট";
+      loadMyStatus();
+    } else {
+      out.style.display = ""; inn.style.display = "none";
+      if (link) link.textContent = "লগইন / রেজিস্ট্রেশন";
+    }
+  }
+  var STATUS_BN = { pending: "যাচাই বাকি", approved: "অনুমোদিত — তালিকায় আছে", rejected: "বাতিল হয়েছে" };
+  function loadMyStatus(){
+    var box = $("myStatus");
+    if (!box || !sb || !currentUser) return;
+    box.innerHTML = '<p style="color:var(--muted)">আপনার জমা দেওয়া তথ্যের অবস্থা লোড হচ্ছে…</p>';
+    Promise.all([
+      sb.from("blood_donors").select("blood_group,status").eq("owner_id", currentUser.id),
+      sb.from("expatriates").select("country,status").eq("owner_id", currentUser.id)
+    ]).then(function(results){
+      var html = "";
+      var donors = results[0].data || [], exps = results[1].data || [];
+      donors.forEach(function(d){
+        html += '<div class="dbCard"><h3>রক্তদাতা (' + esc(d.blood_group) + ')</h3><p>অবস্থা: '
+          + esc(STATUS_BN[d.status] || d.status) + "</p></div>";
+      });
+      exps.forEach(function(x){
+        html += '<div class="dbCard"><h3>প্রবাসী — ' + esc(x.country) + '</h3><p>অবস্থা: '
+          + esc(STATUS_BN[x.status] || x.status) + "</p></div>";
+      });
+      box.innerHTML = html || '<p style="color:var(--muted)">এখনো কোনো তালিকায় নাম লেখাননি।</p>';
+    }).catch(function(){ box.innerHTML = ""; });
+  }
+  function needLogin(msgEl){
+    msgEl.innerHTML = 'আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন, তারপর জমা দিন।';
+  }
+
+  if ($("loginBtn")) $("loginBtn").onclick = function(){
+    var email = $("authEmail").value.trim(), pass = $("authPass").value;
+    $("authErr").textContent = ""; $("authMsg").textContent = "";
+    if (!sb) { $("authErr").textContent = DB_OFF_MSG; return; }
+    if (!email || !pass) { $("authErr").textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।"; return; }
+    sb.auth.signInWithPassword({ email: email, password: pass }).then(function(res){
+      if (res.error) { $("authErr").textContent = authErrorText(res.error); return; }
+      $("authMsg").textContent = "লগইন হয়েছে।";
+    }).catch(function(){ $("authErr").textContent = DB_OFF_MSG; });
+  };
+  if ($("registerBtn")) $("registerBtn").onclick = function(){
+    var name = $("authName").value.trim(), email = $("authEmail").value.trim(), pass = $("authPass").value;
+    $("authErr").textContent = ""; $("authMsg").textContent = "";
+    if (!sb) { $("authErr").textContent = DB_OFF_MSG; return; }
+    if (!email || pass.length < 6) { $("authErr").textContent = "ইমেইল লিখুন, পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।"; return; }
+    sb.auth.signUp({
+      email: email, password: pass,
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: location.origin + location.pathname + "#/account"
+      }
+    }).then(function(res){
+      if (res.error) { $("authErr").textContent = authErrorText(res.error); return; }
+      if (res.data && res.data.session) {
+        $("authMsg").textContent = "অ্যাকাউন্ট তৈরি হয়েছে, লগইনও হয়ে গেছে।";
+      } else {
+        $("authMsg").textContent = "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে যাচাইয়ের লিংক পাঠানো হয়েছে — লিংকে চাপ দিয়ে যাচাই শেষ করে লগইন করুন।";
+      }
+    }).catch(function(){ $("authErr").textContent = DB_OFF_MSG; });
+  };
+  if ($("resetBtn")) $("resetBtn").onclick = function(){
+    var email = $("authEmail").value.trim();
+    $("authErr").textContent = ""; $("authMsg").textContent = "";
+    if (!sb) { $("authErr").textContent = DB_OFF_MSG; return; }
+    if (!email) { $("authErr").textContent = "আগে ইমেইল লিখুন, তারপর এই বাটনে চাপ দিন।"; return; }
+    sb.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname + "#/account"
+    }).then(function(res){
+      if (res.error) { $("authErr").textContent = authErrorText(res.error); return; }
+      $("authMsg").textContent = "পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে।";
+    }).catch(function(){ $("authErr").textContent = DB_OFF_MSG; });
+  };
+  if ($("logoutBtn")) $("logoutBtn").onclick = function(){
+    if (sb) sb.auth.signOut();
+  };
+
+  // ---------- জমা দেওয়া ----------
+  if ($("donSubmit")) $("donSubmit").onclick = function(){
+    var msg = $("donMsg"); msg.textContent = ""; $("donErr").textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    var name = $("donName").value.trim(), phone = $("donPhone").value.trim();
+    if (!name || phone.length < 6) { $("donErr").textContent = "নাম ও সঠিক মোবাইল নম্বর লিখুন।"; return; }
+    if (!$("donConsent").checked) { $("donErr").textContent = "প্রকাশে সম্মতির ঘরে টিক দিন, নইলে তালিকায় প্রকাশ করা যাবে না।"; return; }
+    $("donSubmit").disabled = true;
+    sb.from("blood_donors").insert({
+      owner_id: currentUser.id,
+      full_name: name,
+      blood_group: $("donGroup").value,
+      phone: phone,
+      para: $("donPara").value.trim() || null,
+      last_donation_date: $("donLast").value || null,
+      consent_phone_public: true,
+      status: "pending"
+    }).then(function(res){
+      $("donSubmit").disabled = false;
+      if (res.error) { msg.textContent = "জমা হয়নি। " + DB_OFF_MSG; return; }
+      msg.textContent = "ধন্যবাদ, তথ্য জমা পড়েছে। যাচাই ও অনুমোদনের পর রক্তদাতা তালিকায় দেখা যাবে।";
+    }).catch(function(){ $("donSubmit").disabled = false; msg.textContent = DB_OFF_MSG; });
+  };
+
+  if ($("expSubmit")) $("expSubmit").onclick = function(){
+    var msg = $("expMsg"); msg.textContent = ""; $("expErr").textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    var name = $("expName").value.trim(), country = $("expCountry").value.trim();
+    if (!name || !country) { $("expErr").textContent = "নাম ও কোন দেশে আছেন, লিখুন।"; return; }
+    if (!$("expConsent").checked) { $("expErr").textContent = "প্রকাশে সম্মতির ঘরে টিক দিন, নইলে তালিকায় প্রকাশ করা যাবে না।"; return; }
+    $("expSubmit").disabled = true;
+    sb.from("expatriates").insert({
+      owner_id: currentUser.id,
+      full_name: name,
+      country: country,
+      city: $("expCity").value.trim() || null,
+      occupation: $("expJob").value.trim() || null,
+      para: $("expPara").value.trim() || null,
+      phone: $("expPhone").value.trim() || null,
+      consent_phone_public: true,
+      status: "pending"
+    }).then(function(res){
+      $("expSubmit").disabled = false;
+      if (res.error) { msg.textContent = "জমা হয়নি। " + DB_OFF_MSG; return; }
+      msg.textContent = "ধন্যবাদ, তথ্য জমা পড়েছে। যাচাই ও অনুমোদনের পর প্রবাসী তালিকায় দেখা যাবে।";
+    }).catch(function(){ $("expSubmit").disabled = false; msg.textContent = DB_OFF_MSG; });
+  };
+
+  // ---------- শুরু ----------
+  if (sb) {
+    sb.auth.getSession().then(function(res){
+      currentUser = (res.data && res.data.session) ? res.data.session.user : null;
+      setAuthUI();
+    }).catch(function(){ setAuthUI(); });
+    sb.auth.onAuthStateChange(function(_event, session){
+      currentUser = session ? session.user : null;
+      setAuthUI();
+    });
+  } else {
+    setAuthUI();
+  }
+  loadDonors(null);
+  loadExpatriates();
+})();
 </script>
 </body>
 </html>
