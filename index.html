@@ -202,6 +202,29 @@ html[data-theme="dark"] .svcStrip b{color:var(--gold)}
 .dbCard p{margin:4px 0}
 .dbTag{display:inline-block;background:var(--navy);color:var(--gold);border-radius:999px;padding:2px 14px;font-weight:700;font-size:14px}
 .formMsg{margin:12px 0;font-weight:600}
+
+/* অ্যাডমিন প্যানেল */
+.roleRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.roleBadge{display:inline-block;background:var(--navy);color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 16px;font-weight:700;font-size:14.5px}
+.roleBadge.member{background:var(--surface2);color:var(--gold2)}
+html[data-theme="dark"] .roleBadge.member{color:var(--gold)}
+#adminPanel{margin-top:20px;border-top:4px solid var(--gold)}
+.adminStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.adminStat{background:var(--surface2);border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:14px;padding:16px;text-align:center}
+.adminStat b{font-family:"Tiro Bangla",serif;font-weight:400;font-size:30px;display:block;line-height:1.2;color:var(--navy)}
+html[data-theme="dark"] .adminStat b{color:var(--gold)}
+.adminStat span{color:var(--muted);font-size:14px}
+.adminItem{border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:14px;padding:16px 18px;background:var(--surface);box-shadow:var(--shadow)}
+.adminItem h4{font-size:18px;line-height:1.45;margin:6px 0 4px;color:var(--navy)}
+html[data-theme="dark"] .adminItem h4{color:#F2EEE3}
+.adminItem p{color:var(--muted);font-size:15px;margin:3px 0;overflow-wrap:anywhere}
+.adminMeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.adminBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btnApprove{background:var(--green);color:#fff;border:1px solid var(--green);padding:10px 24px;border-radius:999px;font-weight:700;font-size:15.5px}
+.btnReject{background:transparent;color:#B3261E;border:1px solid #B3261E;padding:10px 24px;border-radius:999px;font-weight:700;font-size:15.5px}
+html[data-theme="dark"] .btnReject{color:#FF9D94;border-color:#FF9D94}
+.btnApprove:disabled,.btnReject:disabled{opacity:.55;cursor:wait}
+@media(max-width:640px){.adminStats{grid-template-columns:1fr 1fr 1fr;gap:8px}.adminStat{padding:12px 6px}.adminStat b{font-size:24px}.adminBtns .btnApprove,.adminBtns .btnReject{flex:1}}
 </style>
 </head>
 <body>
@@ -463,12 +486,24 @@ html[data-theme="dark"] .svcStrip b{color:var(--gold)}
 <div class="card" id="authLoggedIn" style="display:none">
 <h3>স্বাগতম</h3>
 <p id="authWho"></p>
+<div class="roleRow" id="authRole" aria-live="polite"></div>
 <div class="dbList" id="myStatus"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
 <a class="btn btnGold" href="#/blood">রক্তদাতা হিসেবে নাম লেখান</a>
 <a class="btn btnNavy" href="#/probashi">প্রবাসী তালিকায় নাম লেখান</a>
 <button class="btn" id="logoutBtn" type="button">লগআউট</button>
 </div>
+</div>
+
+<div class="card" id="adminPanel" style="display:none">
+<h3>অ্যাডমিন প্যানেল</h3>
+<p style="color:var(--muted)">যাচাই বাকি সব জমা এখানে দেখা যাবে। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
+<div class="adminStats" id="adminStats"></div>
+<div class="formMsg" id="adminMsg" aria-live="polite"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+<button class="btn btnNavy" id="adminRefreshBtn" type="button">তালিকা আবার লোড করুন</button>
+</div>
+<div class="dbList" id="adminPending"></div>
 </div>
 </section>
 </main>
@@ -873,16 +908,235 @@ route();
     if (/rate limit|too many/i.test(m)) return "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
     return "কাজটা হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
   }
+  // ---------- ভূমিকা (role) ও অ্যাডমিন প্যানেল ----------
+  var ROLE_BN = { admin: "অ্যাডমিন", editor: "সম্পাদক", moderator: "মডারেটর", member: "সদস্য" };
+  var ROLE_ORDER = ["admin", "editor", "moderator", "member"];
+  var currentRoles = [];
+  var authLoadSeq = 0;
+  var REVIEW_TABLES = [
+    { table: "blood_donors",    label: "রক্তদাতা",            title: ["full_name"] },
+    { table: "blood_requests",  label: "জরুরি রক্তের অনুরোধ", title: ["requester_name"] },
+    { table: "expatriates",     label: "প্রবাসী",              title: ["full_name"] },
+    { table: "residents",       label: "বাসিন্দা",             title: ["full_name"] },
+    { table: "professionals",   label: "পেশাজীবী",            title: ["full_name", "profession"] },
+    { table: "businesses",      label: "ব্যবসা",               title: ["business_name"] },
+    { table: "jobs",            label: "চাকরি",                title: ["title", "employer"] },
+    { table: "volunteers",      label: "স্বেচ্ছাসেবী",          title: ["full_name"] },
+    { table: "lost_found",      label: "হারানো-পাওয়া",        title: ["item_name"] },
+    { table: "help_requests",   label: "মানবিক সহায়তা",       title: ["title", "requester_name"] },
+    { table: "submissions",     label: "জনগণের তথ্য জমা",     title: ["title"] }
+  ];
+  function isReviewer(){
+    return currentRoles.indexOf("admin") >= 0
+      || currentRoles.indexOf("editor") >= 0
+      || currentRoles.indexOf("moderator") >= 0;
+  }
+  function bnNum(n){
+    try { return Number(n).toLocaleString("bn-BD"); } catch (e) { return String(n); }
+  }
+  function bnDate(iso){
+    if (!iso) return "";
+    try {
+      return new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "long", year: "numeric" })
+        .format(new Date(iso));
+    } catch (e) { return String(iso).slice(0, 10); }
+  }
+  function loadRolesAndPanel(){
+    var seq = ++authLoadSeq;
+    var roleBox = $("authRole"), panel = $("adminPanel");
+    if (!roleBox || !sb || !currentUser) return;
+    roleBox.innerHTML = '<span style="color:var(--muted)">আপনার ভূমিকা দেখা হচ্ছে…</span>';
+    Promise.all([
+      sb.from("user_roles").select("role,status").eq("user_id", currentUser.id),
+      sb.from("profiles").select("full_name").eq("id", currentUser.id).maybeSingle()
+    ]).then(function(results){
+      if (seq !== authLoadSeq || !currentUser) return;
+      var roleRes = results[0], profRes = results[1];
+      if (roleRes.error) {
+        currentRoles = [];
+        roleBox.innerHTML = '<span style="color:var(--muted)">লগইন ঠিক আছে, তবে ভূমিকা পড়া যায়নি। কিছুক্ষণ পরে পাতা আবার লোড করুন; তবু না হলে পরিচালককে জানান।</span>';
+        if (panel) panel.style.display = "none";
+        return;
+      }
+      currentRoles = (roleRes.data || [])
+        .filter(function(r){ return !r.status || r.status === "approved"; })
+        .map(function(r){ return r.role; });
+      var name = (profRes && profRes.data && profRes.data.full_name)
+        || (currentUser.user_metadata && currentUser.user_metadata.full_name) || "";
+      if (name) {
+        $("authWho").textContent = "লগইন করা আছে: " + name
+          + (currentUser.email ? " (" + currentUser.email + ")" : "");
+      }
+      var shown = ROLE_ORDER.filter(function(r){ return currentRoles.indexOf(r) >= 0; });
+      if (!shown.length) {
+        roleBox.innerHTML = '<span class="roleBadge member">সদস্য</span>'
+          + '<span style="color:var(--muted)">আপনার অ্যাকাউন্টে বিশেষ ভূমিকা দেওয়া হয়নি।</span>';
+      } else {
+        roleBox.innerHTML = '<span style="font-weight:700">আপনার ভূমিকা:</span>'
+          + shown.map(function(r){
+              return '<span class="roleBadge' + (r === "member" ? " member" : "") + '">'
+                + esc(ROLE_BN[r] || r) + "</span>";
+            }).join("");
+      }
+      var link = $("authNavLink");
+      if (link) link.textContent = currentRoles.indexOf("admin") >= 0
+        ? "আমার অ্যাকাউন্ট (অ্যাডমিন)" : "আমার অ্যাকাউন্ট";
+      if (panel) {
+        if (isReviewer()) { panel.style.display = ""; loadAdminPanel(); }
+        else { panel.style.display = "none"; }
+      }
+    }).catch(function(){
+      if (seq !== authLoadSeq) return;
+      roleBox.innerHTML = '<span style="color:var(--muted)">লগইন ঠিক আছে, তবে ভূমিকা পড়া যায়নি। কিছুক্ষণ পরে পাতা আবার লোড করুন।</span>';
+      if (panel) panel.style.display = "none";
+    });
+  }
+  function adminTitle(cfg, row){
+    var parts = cfg.title.map(function(f){ return row[f]; }).filter(Boolean);
+    return parts.length ? parts.join(" — ") : "(শিরোনাম নেই)";
+  }
+  function adminDetails(row){
+    var fields = [
+      ["blood_group", "রক্তের গ্রুপ"], ["bags_needed", "ব্যাগ লাগবে"],
+      ["hospital", "হাসপাতাল"], ["country", "দেশ"], ["city", "শহর"],
+      ["occupation", "পেশা"], ["profession", "পেশা"], ["workplace", "কর্মস্থল"],
+      ["category", "বিভাগ"], ["employer", "প্রতিষ্ঠান"], ["location", "স্থান"],
+      ["address", "ঠিকানা"], ["para", "পাড়া / এলাকা"], ["ward", "ওয়ার্ড"],
+      ["skills", "দক্ষতা"], ["kind", "ধরন"], ["contact_name", "যোগাযোগের নাম"],
+      ["submitter_name", "জমা দিয়েছেন"], ["submitter_email", "ইমেইল"],
+      ["urgency", "জরুরি মাত্রা"], ["description", "বিবরণ"],
+      ["details", "বিস্তারিত"], ["body", "লেখা"], ["notes", "নোট"]
+    ];
+    var html = "";
+    fields.forEach(function(pair){
+      var v = row[pair[0]];
+      if (v === null || v === undefined || v === "") return;
+      var text = String(v);
+      if (text.length > 300) text = text.slice(0, 300) + "…";
+      html += "<p><b>" + esc(pair[1]) + ":</b> " + esc(text) + "</p>";
+    });
+    if (row.phone) {
+      html += '<p><b>মোবাইল:</b> <a href="tel:' + esc(row.phone) + '">' + esc(row.phone) + "</a>"
+        + (row.consent_phone_public ? " (প্রকাশে সম্মতি আছে)" : " (প্রকাশে সম্মতি নেই)") + "</p>";
+    }
+    return html;
+  }
+  function loadAdminPanel(){
+    var box = $("adminPending"), stats = $("adminStats"), msg = $("adminMsg");
+    if (!box || !sb || !currentUser || !isReviewer()) return;
+    box.innerHTML = '<p style="color:var(--muted)">যাচাই বাকি তালিকা লোড হচ্ছে…</p>';
+    var pendingReqs = REVIEW_TABLES.map(function(cfg){
+      return sb.from(cfg.table).select("*").eq("status", "pending")
+        .order("created_at", { ascending: true }).limit(100);
+    });
+    var countReqs = [];
+    REVIEW_TABLES.forEach(function(cfg){
+      countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "pending"));
+      countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "approved"));
+    });
+    Promise.all([Promise.all(pendingReqs), Promise.all(countReqs)]).then(function(all){
+      if (!currentUser || !isReviewer()) return;
+      var pendingRes = all[0], countRes = all[1];
+      var totalPending = 0, totalApproved = 0, failed = 0;
+      countRes.forEach(function(r, i){
+        if (r.error) { failed++; return; }
+        if (i % 2 === 0) totalPending += (r.count || 0);
+        else totalApproved += (r.count || 0);
+      });
+      var items = [];
+      pendingRes.forEach(function(res, i){
+        if (res.error) { failed++; return; }
+        (res.data || []).forEach(function(row){
+          items.push({ cfg: REVIEW_TABLES[i], row: row });
+        });
+      });
+      items.sort(function(a, b){
+        return String(a.row.created_at || "").localeCompare(String(b.row.created_at || ""));
+      });
+      if (stats) {
+        stats.innerHTML =
+          '<div class="adminStat"><b>' + bnNum(totalPending) + '</b><span>যাচাই বাকি</span></div>'
+          + '<div class="adminStat"><b>' + bnNum(totalApproved) + '</b><span>অনুমোদিত</span></div>'
+          + '<div class="adminStat"><b>' + bnNum(REVIEW_TABLES.length) + '</b><span>তালিকার ধরন</span></div>';
+      }
+      if (msg && failed) {
+        msg.textContent = "কিছু তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার লোড করুন।";
+      }
+      if (!items.length) {
+        box.innerHTML = '<p style="color:var(--muted)">এখন যাচাই বাকি কোনো জমা নেই। নতুন জমা এলে এখানে দেখা যাবে।</p>';
+        return;
+      }
+      box.innerHTML = items.map(function(it){
+        var row = it.row;
+        return '<div class="adminItem">'
+          + '<div class="adminMeta"><span class="dbTag">' + esc(it.cfg.label) + '</span>'
+          + '<span class="badge pending">যাচাই বাকি</span>'
+          + (row.created_at ? '<span style="color:var(--muted);font-size:14px">জমা: ' + esc(bnDate(row.created_at)) + "</span>" : "")
+          + "</div>"
+          + "<h4>" + esc(adminTitle(it.cfg, row)) + "</h4>"
+          + adminDetails(row)
+          + '<div class="adminBtns">'
+          + '<button class="btnApprove" type="button" data-admin-action="approved" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">অনুমোদন করুন</button>'
+          + '<button class="btnReject" type="button" data-admin-action="rejected" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">বাতিল করুন</button>'
+          + "</div></div>";
+      }).join("");
+    }).catch(function(){
+      box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>';
+    });
+  }
+  function adminReview(table, id, action, btn){
+    var msg = $("adminMsg");
+    var word = action === "approved" ? "অনুমোদন" : "বাতিল";
+    if (!window.confirm("এই জমাটি " + word + " করবেন?")) return;
+    var card = btn.closest(".adminItem");
+    if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+    if (msg) msg.textContent = word + " করা হচ্ছে…";
+    sb.from(table).update({
+      status: action,
+      reviewed_by: currentUser.id,
+      reviewed_at: new Date().toISOString()
+    }).eq("id", id).select("id").then(function(res){
+      if (res.error || !res.data || !res.data.length) {
+        if (msg) msg.textContent = word + " হয়নি। আপনার ভূমিকা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+        if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
+        return;
+      }
+      if (msg) msg.textContent = "হয়ে গেছে — জমাটি " + (action === "approved" ? "অনুমোদিত হয়েছে।" : "বাতিল হয়েছে।");
+      loadAdminPanel();
+      loadDonors(currentGroup);
+      loadExpatriates();
+      loadMyStatus();
+    }).catch(function(){
+      if (msg) msg.textContent = word + " হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+      if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
+    });
+  }
+  if ($("adminRefreshBtn")) $("adminRefreshBtn").onclick = function(){ loadAdminPanel(); };
+  if ($("adminPending")) $("adminPending").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-admin-action]") : null;
+    if (!btn || btn.disabled) return;
+    adminReview(btn.getAttribute("data-table"), btn.getAttribute("data-id"),
+      btn.getAttribute("data-admin-action"), btn);
+  });
   function setAuthUI(){
     var out = $("authLoggedOut"), inn = $("authLoggedIn"), link = $("authNavLink");
     if (!out || !inn) return;
     if (currentUser) {
       out.style.display = "none"; inn.style.display = "";
-      $("authWho").textContent = "লগইন করা আছে: " + (currentUser.email || "");
+      var metaName = currentUser.user_metadata && currentUser.user_metadata.full_name;
+      $("authWho").textContent = "লগইন করা আছে: "
+        + (metaName ? metaName + " (" + (currentUser.email || "") + ")" : (currentUser.email || ""));
       if (link) link.textContent = "আমার অ্যাকাউন্ট";
       loadMyStatus();
+      loadRolesAndPanel();
     } else {
+      authLoadSeq++;
+      currentRoles = [];
       out.style.display = ""; inn.style.display = "none";
+      var panel = $("adminPanel");
+      if (panel) panel.style.display = "none";
+      if ($("adminPending")) $("adminPending").innerHTML = "";
+      if ($("authRole")) $("authRole").innerHTML = "";
       if (link) link.textContent = "লগইন / রেজিস্ট্রেশন";
     }
   }
