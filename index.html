@@ -223,7 +223,7 @@ html.introLock,html.introLock body{overflow:hidden}
 .roleBadge.member{background:var(--surface2);color:var(--gold2)}
 html[data-theme="dark"] .roleBadge.member{color:var(--gold)}
 #adminPanel{margin-top:20px;border-top:4px solid var(--gold)}
-.adminStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.adminStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
 .adminStat{background:var(--surface2);border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:14px;padding:16px;text-align:center}
 .adminStat b{font-family:"Tiro Bangla",serif;font-weight:400;font-size:30px;display:block;line-height:1.2;color:var(--navy)}
 html[data-theme="dark"] .adminStat b{color:var(--gold)}
@@ -238,7 +238,17 @@ html[data-theme="dark"] .adminItem h4{color:#F2EEE3}
 .btnReject{background:transparent;color:#B3261E;border:1px solid #B3261E;padding:10px 24px;border-radius:999px;font-weight:700;font-size:15.5px}
 html[data-theme="dark"] .btnReject{color:#FF9D94;border-color:#FF9D94}
 .btnApprove:disabled,.btnReject:disabled{opacity:.55;cursor:wait}
-@media(max-width:640px){.adminStats{grid-template-columns:1fr 1fr 1fr;gap:8px}.adminStat{padding:12px 6px}.adminStat b{font-size:24px}.adminBtns .btnApprove,.adminBtns .btnReject{flex:1}}
+.btnEdit{background:var(--navy);color:var(--gold);border:1px solid var(--gold);padding:10px 24px;border-radius:999px;font-weight:700;font-size:15.5px}
+.btnDelete{background:#B3261E;color:#fff;border:1px solid #B3261E;padding:10px 24px;border-radius:999px;font-weight:700;font-size:15.5px}
+.btnEdit:disabled,.btnDelete:disabled{opacity:.55;cursor:wait}
+.badge.rejected{background:#FDECEA;color:#B3261E;border-color:#F3C6C2}
+html[data-theme="dark"] .badge.rejected{background:var(--surface2);color:#FF9D94;border-color:#7A3A36}
+.adminFilters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.adminFilterBtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:8px 18px;border-radius:999px;font-weight:700;font-size:14.5px}
+.adminFilterBtn.active{background:var(--navy);color:var(--gold);border-color:var(--gold)}
+.adminEditForm label{display:block;margin-top:4px}
+.adminEditForm .consentRow{display:flex;gap:10px;align-items:flex-start;margin:10px 0 16px}
+@media(max-width:640px){.adminStats{grid-template-columns:1fr 1fr;gap:8px}.adminStat{padding:12px 6px}.adminStat b{font-size:24px}.adminBtns .btnApprove,.adminBtns .btnReject,.adminBtns .btnEdit,.adminBtns .btnDelete{flex:1 1 42%}.adminFilterBtn{flex:1 1 42%}}
 .logo{width:66px;height:66px;border-radius:16px;padding:2px;background:#fff}.logo img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;background:#fff}.brandLink{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-width:0}.brand b{font-size:clamp(17px,4.6vw,22px)}@media(max-width:640px){.logo{width:58px;height:58px;border-radius:14px}}
 
 .clbCard{margin-top:18px;background:linear-gradient(135deg,var(--navy),var(--mid));border:1px solid var(--gold);border-radius:20px;padding:28px;color:#F7F3EA;box-shadow:var(--shadow2);display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
@@ -538,8 +548,14 @@ html[data-theme="dark"] .btnReject{color:#FF9D94;border-color:#FF9D94}
 
 <div class="card" id="adminPanel" style="display:none">
 <h3>অ্যাডমিন প্যানেল</h3>
-<p style="color:var(--muted)">যাচাই বাকি সব জমা এখানে দেখা যাবে। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
+<p style="color:var(--muted)">সব অবস্থার জমা এখানে দেখা যাবে — যাচাই বাকি, অনুমোদিত ও বাতিল। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। প্রতিটি তথ্য সম্পাদনা করা ও মুছে ফেলাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
 <div class="adminStats" id="adminStats"></div>
+<div class="adminFilters" id="adminFilters" role="group" aria-label="অবস্থা অনুযায়ী দেখুন">
+<button class="adminFilterBtn active" type="button" data-admin-filter="all">সব</button>
+<button class="adminFilterBtn" type="button" data-admin-filter="pending">যাচাই বাকি</button>
+<button class="adminFilterBtn" type="button" data-admin-filter="approved">অনুমোদিত</button>
+<button class="adminFilterBtn" type="button" data-admin-filter="rejected">বাতিল</button>
+</div>
 <div class="formMsg" id="adminMsg" aria-live="polite"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
 <button class="btn btnNavy" id="adminRefreshBtn" type="button">তালিকা আবার লোড করুন</button>
@@ -1064,27 +1080,33 @@ route();
     }
     return html;
   }
+  var ADMIN_STATUS_BN = { pending: "যাচাই বাকি", approved: "অনুমোদিত", rejected: "বাতিল" };
+  var adminFilter = "all";
+  var adminItems = {};
   function loadAdminPanel(){
     var box = $("adminPending"), stats = $("adminStats"), msg = $("adminMsg");
     if (!box || !sb || !currentUser || !isReviewer()) return;
-    box.innerHTML = '<p style="color:var(--muted)">যাচাই বাকি তালিকা লোড হচ্ছে…</p>';
+    box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
     var pendingReqs = REVIEW_TABLES.map(function(cfg){
-      return sb.from(cfg.table).select("*").eq("status", "pending")
-        .order("created_at", { ascending: true }).limit(100);
+      var q = sb.from(cfg.table).select("*");
+      if (adminFilter !== "all") q = q.eq("status", adminFilter);
+      return q.order("created_at", { ascending: adminFilter === "pending" }).limit(100);
     });
     var countReqs = [];
     REVIEW_TABLES.forEach(function(cfg){
       countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "pending"));
       countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "approved"));
+      countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "rejected"));
     });
     Promise.all([Promise.all(pendingReqs), Promise.all(countReqs)]).then(function(all){
       if (!currentUser || !isReviewer()) return;
       var pendingRes = all[0], countRes = all[1];
-      var totalPending = 0, totalApproved = 0, failed = 0;
+      var totalPending = 0, totalApproved = 0, totalRejected = 0, failed = 0;
       countRes.forEach(function(r, i){
         if (r.error) { failed++; return; }
-        if (i % 2 === 0) totalPending += (r.count || 0);
-        else totalApproved += (r.count || 0);
+        if (i % 3 === 0) totalPending += (r.count || 0);
+        else if (i % 3 === 1) totalApproved += (r.count || 0);
+        else totalRejected += (r.count || 0);
       });
       var items = [];
       pendingRes.forEach(function(res, i){
@@ -1094,34 +1116,46 @@ route();
         });
       });
       items.sort(function(a, b){
-        return String(a.row.created_at || "").localeCompare(String(b.row.created_at || ""));
+        var c = String(a.row.created_at || "").localeCompare(String(b.row.created_at || ""));
+        return adminFilter === "pending" ? c : -c;
       });
+      adminItems = {};
+      items.forEach(function(it){ adminItems[it.cfg.table + ":" + it.row.id] = it; });
       if (stats) {
         stats.innerHTML =
           '<div class="adminStat"><b>' + bnNum(totalPending) + '</b><span>যাচাই বাকি</span></div>'
           + '<div class="adminStat"><b>' + bnNum(totalApproved) + '</b><span>অনুমোদিত</span></div>'
+          + '<div class="adminStat"><b>' + bnNum(totalRejected) + '</b><span>বাতিল</span></div>'
           + '<div class="adminStat"><b>' + bnNum(REVIEW_TABLES.length) + '</b><span>তালিকার ধরন</span></div>';
       }
       if (msg && failed) {
         msg.textContent = "কিছু তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার লোড করুন।";
       }
       if (!items.length) {
-        box.innerHTML = '<p style="color:var(--muted)">এখন যাচাই বাকি কোনো জমা নেই। নতুন জমা এলে এখানে দেখা যাবে।</p>';
+        box.innerHTML = '<p style="color:var(--muted)">'
+          + (adminFilter === "all"
+              ? "এখনো কোনো জমা নেই। নতুন জমা এলে এখানে দেখা যাবে।"
+              : "এই অবস্থায় এখন কোনো জমা নেই।")
+          + "</p>";
         return;
       }
       box.innerHTML = items.map(function(it){
         var row = it.row;
+        var st = row.status || "pending";
+        var btns = "";
+        if (st !== "approved") btns += '<button class="btnApprove" type="button" data-admin-action="approved" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">অনুমোদন করুন</button>';
+        if (st !== "rejected") btns += '<button class="btnReject" type="button" data-admin-action="rejected" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">বাতিল করুন</button>';
+        btns += '<button class="btnEdit" type="button" data-admin-edit="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">সম্পাদনা</button>';
+        btns += '<button class="btnDelete" type="button" data-admin-delete="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">মুছে ফেলুন</button>';
         return '<div class="adminItem">'
           + '<div class="adminMeta"><span class="dbTag">' + esc(it.cfg.label) + '</span>'
-          + '<span class="badge pending">যাচাই বাকি</span>'
+          + '<span class="badge' + (st === "pending" ? " pending" : st === "rejected" ? " rejected" : "") + '">'
+          + esc(ADMIN_STATUS_BN[st] || st) + "</span>"
           + (row.created_at ? '<span style="color:var(--muted);font-size:14px">জমা: ' + esc(bnDate(row.created_at)) + "</span>" : "")
           + "</div>"
           + "<h4>" + esc(adminTitle(it.cfg, row)) + "</h4>"
           + adminDetails(row)
-          + '<div class="adminBtns">'
-          + '<button class="btnApprove" type="button" data-admin-action="approved" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">অনুমোদন করুন</button>'
-          + '<button class="btnReject" type="button" data-admin-action="rejected" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">বাতিল করুন</button>'
-          + "</div></div>";
+          + '<div class="adminBtns">' + btns + "</div></div>";
       }).join("");
     }).catch(function(){
       box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>';
@@ -1154,12 +1188,228 @@ route();
       if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
     });
   }
+
+  // ---------- সম্পাদনা (edit) ও মুছে ফেলা (delete) ----------
+  var BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+  var WARD_OPTS = [["", "— বাছাই করুন —"], ["8", "৮ নং ওয়ার্ড"], ["9", "৯ নং ওয়ার্ড"], ["other", "অন্য"]];
+  var URGENCY_OPTS = [["normal", "সাধারণ"], ["urgent", "জরুরি"], ["critical", "অতি জরুরি"]];
+  // প্রতিটি টেবিলের সম্পাদনাযোগ্য কলাম: [কলাম, লেবেল, ধরন, অপশন/আবশ্যক]
+  // ধরন: text, textarea, number, date, select, checkbox; শেষের true মানে আবশ্যক
+  var EDIT_FIELDS = {
+    blood_donors: [
+      ["full_name", "পুরো নাম", "text", true], ["blood_group", "রক্তের গ্রুপ", "select", BLOOD_GROUPS],
+      ["phone", "মোবাইল নম্বর", "text", true], ["para", "পাড়া / এলাকা", "text"],
+      ["ward", "ওয়ার্ড", "select", WARD_OPTS], ["last_donation_date", "শেষ রক্তদানের তারিখ", "date"],
+      ["is_available", "এখন রক্ত দিতে পারবেন", "checkbox"], ["notes", "নোট", "textarea"]
+    ],
+    blood_requests: [
+      ["requester_name", "অনুরোধকারীর নাম", "text", true], ["blood_group", "রক্তের গ্রুপ", "select", BLOOD_GROUPS],
+      ["bags_needed", "কত ব্যাগ লাগবে", "number"], ["hospital", "হাসপাতাল", "text", true],
+      ["location", "স্থান", "text"], ["needed_by", "কবে লাগবে", "date"],
+      ["urgency", "জরুরি মাত্রা", "select", URGENCY_OPTS], ["phone", "মোবাইল নম্বর", "text", true],
+      ["details", "বিস্তারিত", "textarea"]
+    ],
+    expatriates: [
+      ["full_name", "পুরো নাম", "text", true], ["country", "দেশ", "text", true],
+      ["city", "শহর", "text"], ["occupation", "পেশা", "text"],
+      ["para", "পাড়া / এলাকা", "text"], ["ward", "ওয়ার্ড", "select", WARD_OPTS],
+      ["since_year", "কোন সাল থেকে প্রবাসে", "number"], ["phone", "মোবাইল নম্বর", "text"],
+      ["notes", "নোট", "textarea"]
+    ],
+    residents: [
+      ["full_name", "পুরো নাম", "text", true], ["para", "পাড়া / এলাকা", "text"],
+      ["ward", "ওয়ার্ড", "select", WARD_OPTS], ["occupation", "পেশা", "text"],
+      ["phone", "মোবাইল নম্বর", "text"], ["notes", "নোট", "textarea"]
+    ],
+    professionals: [
+      ["full_name", "পুরো নাম", "text", true], ["profession", "পেশা", "text", true],
+      ["workplace", "কর্মস্থল", "text"], ["service_area", "সেবার এলাকা", "text"],
+      ["experience_years", "অভিজ্ঞতা (বছর)", "number"], ["para", "পাড়া / এলাকা", "text"],
+      ["phone", "মোবাইল নম্বর", "text"], ["details", "বিস্তারিত", "textarea"]
+    ],
+    businesses: [
+      ["business_name", "ব্যবসার নাম", "text", true], ["owner_name", "মালিকের নাম", "text"],
+      ["category", "বিভাগ", "text"], ["address", "ঠিকানা", "text"],
+      ["para", "পাড়া / এলাকা", "text"], ["opening_hours", "খোলার সময়", "text"],
+      ["phone", "মোবাইল নম্বর", "text"], ["details", "বিস্তারিত", "textarea"]
+    ],
+    jobs: [
+      ["title", "পদের শিরোনাম", "text", true], ["employer", "প্রতিষ্ঠান", "text", true],
+      ["location", "স্থান", "text"],
+      ["job_type", "চাকরির ধরন", "select", [["", "— বাছাই করুন —"], ["full_time", "পূর্ণকালীন"], ["part_time", "খণ্ডকালীন"], ["contract", "চুক্তিভিত্তিক"], ["temporary", "অস্থায়ী"], ["other", "অন্য"]]],
+      ["salary_text", "বেতন", "text"], ["deadline", "আবেদনের শেষ তারিখ", "date"],
+      ["contact_name", "যোগাযোগের নাম", "text"], ["phone", "মোবাইল নম্বর", "text"],
+      ["details", "বিস্তারিত", "textarea"]
+    ],
+    volunteers: [
+      ["full_name", "পুরো নাম", "text", true], ["para", "পাড়া / এলাকা", "text"],
+      ["ward", "ওয়ার্ড", "select", WARD_OPTS], ["skills", "দক্ষতা", "text"],
+      ["availability", "কখন পাওয়া যাবে", "text"], ["phone", "মোবাইল নম্বর", "text"],
+      ["details", "বিস্তারিত", "textarea"]
+    ],
+    lost_found: [
+      ["kind", "ধরন", "select", [["lost", "হারিয়েছে"], ["found", "পাওয়া গেছে"]]],
+      ["item_name", "জিনিসের নাম", "text", true], ["description", "বিবরণ", "textarea"],
+      ["location", "স্থান", "text"], ["event_date", "তারিখ", "date"],
+      ["contact_name", "যোগাযোগের নাম", "text", true], ["phone", "মোবাইল নম্বর", "text", true]
+    ],
+    help_requests: [
+      ["requester_name", "অনুরোধকারীর নাম", "text", true], ["category", "বিভাগ", "text"],
+      ["title", "শিরোনাম", "text", true], ["description", "বিবরণ", "textarea"],
+      ["para", "পাড়া / এলাকা", "text"], ["urgency", "জরুরি মাত্রা", "select", URGENCY_OPTS],
+      ["phone", "মোবাইল নম্বর", "text"]
+    ],
+    submissions: [
+      ["category", "বিভাগ", "text"], ["title", "শিরোনাম", "text", true],
+      ["body", "লেখা", "textarea", true], ["submitter_name", "জমা দিয়েছেন", "text"],
+      ["submitter_email", "ইমেইল", "text"], ["phone", "মোবাইল নম্বর", "text"],
+      ["consent_publish", "প্রকাশে সম্মতি আছে", "checkbox"]
+    ]
+  };
+  function editFieldHtml(f, row){
+    var name = f[0], label = f[1], type = f[2], extra = f[3];
+    var v = row[name];
+    var id = "edit_" + name;
+    if (type === "checkbox") {
+      return '<div class="consentRow"><input type="checkbox" id="' + id + '" data-edit-field="' + name
+        + '" data-edit-type="checkbox"' + (v ? " checked" : "") + '><label for="' + id + '">'
+        + esc(label) + "</label></div>";
+    }
+    var req = extra === true;
+    var html = '<label for="' + id + '">' + esc(label) + (req ? " *" : "") + "</label>";
+    if (type === "textarea") {
+      html += '<textarea id="' + id + '" data-edit-field="' + name + '" data-edit-type="textarea" rows="4">'
+        + esc(v == null ? "" : v) + "</textarea>";
+    } else if (type === "select") {
+      var opts = (extra || []).map(function(o){
+        var val = Array.isArray(o) ? o[0] : o, txt = Array.isArray(o) ? o[1] : o;
+        return '<option value="' + esc(val) + '"' + (String(v == null ? "" : v) === String(val) ? " selected" : "")
+          + ">" + esc(txt) + "</option>";
+      }).join("");
+      html += '<select id="' + id + '" data-edit-field="' + name + '" data-edit-type="select">' + opts + "</select>";
+    } else {
+      html += '<input type="' + (type === "number" ? "number" : type === "date" ? "date" : "text")
+        + '" id="' + id + '" data-edit-field="' + name + '" data-edit-type="' + type + '" value="'
+        + esc(v == null ? "" : v) + '">';
+    }
+    return html;
+  }
+  function adminEditOpen(table, id){
+    var it = adminItems[table + ":" + id];
+    if (!it || !isReviewer()) return;
+    var row = it.row;
+    var fields = (EDIT_FIELDS[table] || []).map(function(f){ return editFieldHtml(f, row); }).join("");
+    var statusOpts = ["pending", "approved", "rejected"].map(function(s){
+      return '<option value="' + s + '"' + (row.status === s ? " selected" : "") + ">"
+        + esc(ADMIN_STATUS_BN[s]) + "</option>";
+    }).join("");
+    openModal(
+      '<span class="dbTag">' + esc(it.cfg.label) + "</span>"
+      + "<h3>সম্পাদনা: " + esc(adminTitle(it.cfg, row)) + "</h3>"
+      + '<form class="adminEditForm" id="adminEditForm">'
+      + fields
+      + '<label for="edit_status">অবস্থা</label>'
+      + '<select id="edit_status" data-edit-field="status" data-edit-type="select">' + statusOpts + "</select>"
+      + '<div class="consentRow"><input type="checkbox" id="edit_consent" data-edit-field="consent_phone_public" data-edit-type="checkbox"'
+      + (row.consent_phone_public ? " checked" : "")
+      + '><label for="edit_consent">ফোন নম্বর প্রকাশে সম্মতি আছে</label></div>'
+      + '<label for="edit_review_note">যাচাইয়ের নোট</label>'
+      + '<textarea id="edit_review_note" data-edit-field="review_note" data-edit-type="textarea" rows="2">'
+      + esc(row.review_note == null ? "" : row.review_note) + "</textarea>"
+      + '<div class="formMsg" id="adminEditMsg" aria-live="polite"></div>'
+      + '<div class="adminBtns">'
+      + '<button class="btnApprove" type="submit" id="adminEditSave">সংরক্ষণ করুন</button>'
+      + '<button class="btnReject" type="button" onclick="closeModal()">বাতিল</button>'
+      + "</div></form>"
+    );
+    $("adminEditForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      adminEditSave(table, id);
+    });
+  }
+  function adminEditSave(table, id){
+    var msg = $("adminEditMsg"), saveBtn = $("adminEditSave");
+    var defs = {};
+    (EDIT_FIELDS[table] || []).forEach(function(f){ defs[f[0]] = f; });
+    var payload = {}, missing = "";
+    document.querySelectorAll("#adminEditForm [data-edit-field]").forEach(function(el){
+      var name = el.getAttribute("data-edit-field");
+      var type = el.getAttribute("data-edit-type");
+      if (type === "checkbox") { payload[name] = !!el.checked; return; }
+      var v = String(el.value == null ? "" : el.value).trim();
+      var def = defs[name];
+      if (def && def[3] === true && !v && !missing) missing = def[1];
+      if (type === "number") payload[name] = v === "" ? null : parseInt(v, 10);
+      else payload[name] = v === "" ? null : v;
+    });
+    if (missing) {
+      if (msg) msg.textContent = "“" + missing + "” ঘরটি খালি রাখা যাবে না।";
+      return;
+    }
+    payload.reviewed_by = currentUser.id;
+    payload.reviewed_at = new Date().toISOString();
+    if (saveBtn) saveBtn.disabled = true;
+    if (msg) msg.textContent = "সংরক্ষণ করা হচ্ছে…";
+    sb.from(table).update(payload).eq("id", id).select("id").then(function(res){
+      if (res.error || !res.data || !res.data.length) {
+        if (msg) msg.textContent = "সংরক্ষণ হয়নি। লেখাগুলো ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+        if (saveBtn) saveBtn.disabled = false;
+        return;
+      }
+      closeModal();
+      var pmsg = $("adminMsg");
+      if (pmsg) pmsg.textContent = "হয়ে গেছে — তথ্যটি সম্পাদনা করে সংরক্ষণ করা হয়েছে।";
+      loadAdminPanel();
+      loadDonors(currentGroup);
+      loadExpatriates();
+      loadMyStatus();
+    }).catch(function(){
+      if (msg) msg.textContent = "সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+      if (saveBtn) saveBtn.disabled = false;
+    });
+  }
+  function adminDelete(table, id, btn){
+    var it = adminItems[table + ":" + id];
+    var title = it ? adminTitle(it.cfg, it.row) : "এই তথ্যটি";
+    if (!window.confirm("“" + title + "” — এই তথ্যটি একেবারে মুছে ফেলবেন? মুছে ফেললে আর ফিরে পাওয়া যাবে না।")) return;
+    var msg = $("adminMsg");
+    var card = btn.closest(".adminItem");
+    if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+    if (msg) msg.textContent = "মুছে ফেলা হচ্ছে…";
+    sb.from(table).delete().eq("id", id).select("id").then(function(res){
+      if (res.error || !res.data || !res.data.length) {
+        if (msg) msg.textContent = "মুছে ফেলা যায়নি। অ্যাডমিন হলে ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন; সম্পাদক বা মডারেটর হলে ডাটাবেসে admin-delete-policy.sql ফাইলটি একবার চালানো লাগতে পারে।";
+        if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
+        return;
+      }
+      if (msg) msg.textContent = "হয়ে গেছে — তথ্যটি মুছে ফেলা হয়েছে।";
+      loadAdminPanel();
+      loadDonors(currentGroup);
+      loadExpatriates();
+      loadMyStatus();
+    }).catch(function(){
+      if (msg) msg.textContent = "মুছে ফেলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+      if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
+    });
+  }
   if ($("adminRefreshBtn")) $("adminRefreshBtn").onclick = function(){ loadAdminPanel(); };
+  if ($("adminFilters")) $("adminFilters").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-admin-filter]") : null;
+    if (!btn) return;
+    adminFilter = btn.getAttribute("data-admin-filter");
+    $("adminFilters").querySelectorAll("[data-admin-filter]").forEach(function(b){
+      b.classList.toggle("active", b === btn);
+    });
+    loadAdminPanel();
+  });
   if ($("adminPending")) $("adminPending").addEventListener("click", function(ev){
-    var btn = ev.target.closest ? ev.target.closest("[data-admin-action]") : null;
+    var btn = ev.target.closest
+      ? ev.target.closest("[data-admin-action],[data-admin-edit],[data-admin-delete]") : null;
     if (!btn || btn.disabled) return;
-    adminReview(btn.getAttribute("data-table"), btn.getAttribute("data-id"),
-      btn.getAttribute("data-admin-action"), btn);
+    var table = btn.getAttribute("data-table"), id = btn.getAttribute("data-id");
+    if (btn.hasAttribute("data-admin-edit")) adminEditOpen(table, id);
+    else if (btn.hasAttribute("data-admin-delete")) adminDelete(table, id, btn);
+    else adminReview(table, id, btn.getAttribute("data-admin-action"), btn);
   });
   function setAuthUI(){
     var out = $("authLoggedOut"), inn = $("authLoggedIn"), link = $("authNavLink");
@@ -1179,6 +1429,7 @@ route();
       var panel = $("adminPanel");
       if (panel) panel.style.display = "none";
       if ($("adminPending")) $("adminPending").innerHTML = "";
+      adminItems = {};
       if ($("authRole")) $("authRole").innerHTML = "";
       if (link) link.textContent = "লগইন / রেজিস্ট্রেশন";
     }
