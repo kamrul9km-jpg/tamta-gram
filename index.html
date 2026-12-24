@@ -512,6 +512,13 @@ html[data-theme="dark"] .mobileNav a,html[data-theme="dark"] .mobileNav button{c
 #tamtaChatBtn{display:flex!important;right:12px;bottom:92px;padding:10px 15px 10px 12px;font-size:14.5px;z-index:1600}
 #tamtaChatPanel{bottom:150px!important}
 }
+
+/* Mobile bottom nav fix — horizontal row */
+@media(max-width:760px){
+.mobileNav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;left:0;right:0;bottom:0;top:auto;height:auto;max-height:84px;align-items:flex-end}
+.mobileNav a,.mobileNav button{flex:1 1 0}
+.mobileNav .mnHome{flex:none}
+}
 </style>
 </head>
 <body>
