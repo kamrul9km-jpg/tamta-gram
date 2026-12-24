@@ -701,6 +701,62 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 .homeChobiItem img{width:100%;height:170px;object-fit:cover;display:block;background:var(--surface2)}
 .homeChobiItem span{display:block;padding:10px 14px;font-weight:600;line-height:1.5}
 @media(max-width:760px){.chobiGrid{grid-template-columns:1fr}.chobiCard .chobiImg{height:230px}.homeChobiGrid{grid-template-columns:repeat(2,1fr)}.homeChobiItem img{height:128px}}
+/* ছবিঘর হাইলাইট, ফিড ও প্রোফাইল */
+#mainNav a.navChobi{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--mid)!important;font-weight:800;border-radius:999px}
+.chobiHeroPanel{background:linear-gradient(135deg,var(--navy),var(--mid));border:2px solid var(--gold);border-radius:22px;padding:24px 22px 18px;margin:22px 0;color:#F7F3EA;box-shadow:var(--shadow2)}
+.chobiHeroPanel h2{color:#fff;margin:0 0 6px;font-size:clamp(24px,4vw,34px)}
+.chobiHeroPanel h2 .goldWord{color:var(--gold)}
+.chobiHeroPanel p{margin:0 0 16px;color:#EDE8DA;font-size:16px;line-height:1.7}
+.btnBigChobi{font-size:18px;padding:15px 32px;border-radius:999px;font-weight:800;text-align:center}
+.chobiHeroPanel .btnGhost{border:1.5px solid var(--gold);color:var(--gold)}
+.homeChobiStrip{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.homeChobiStrip .homeChobiItem{flex:0 0 min(300px,78vw);scroll-snap-align:start;border-color:rgba(214,168,79,.55)}
+.homeChobiStrip .homeChobiItem img{height:200px}
+.homeChobiAuthor{display:flex;gap:10px;align-items:center;padding:10px 14px 2px}
+.homeChobiAuthor b{color:var(--navy);font-size:15px}
+html[data-theme="dark"] .homeChobiAuthor b{color:#F2EEE3}
+.homeChobiItem .homeChobiCaption{display:block;padding:4px 14px 12px;font-weight:600;line-height:1.5}
+.homeChobiEmpty{border:1.5px dashed rgba(214,168,79,.7);border-radius:16px;padding:22px;text-align:center;color:#EDE8DA;margin:6px 0 12px}
+.chobiGrid{grid-template-columns:1fr;max-width:680px;margin:16px auto;gap:22px}
+.chobiCard{border-radius:20px}
+.chobiAuthor{display:flex;gap:12px;align-items:center;padding:14px 16px 10px}
+.avatarWrap{position:relative;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--mid);font-weight:800;overflow:hidden;text-decoration:none}
+.avatarWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar48{width:48px;height:48px;font-size:20px;border:2px solid var(--gold)}
+.avatar36{width:36px;height:36px;font-size:15px;border:2px solid var(--gold)}
+.avatar28{width:28px;height:28px;font-size:13px;border:1.5px solid var(--gold)}
+.chobiAuthorName{font-weight:800;color:var(--navy);text-decoration:none;font-size:16.5px;line-height:1.35}
+html[data-theme="dark"] .chobiAuthorName{color:#F2EEE3}
+.chobiAuthorMeta{color:var(--muted);font-size:13.5px;line-height:1.5}
+.chobiCard .chobiImg{height:auto;aspect-ratio:4/3;max-height:560px}
+.chobiCaption{font-size:17px;margin:2px 0 4px;line-height:1.65;color:var(--text)}
+.chobiActions{border-top:1px solid var(--border);padding-top:12px}
+.chobiActions .chobiBtn{flex:1;justify-content:center;padding:11px 8px}
+.chobiComment{display:flex;gap:10px;align-items:flex-start}
+.chobiCommentBody{flex:1;min-width:0}
+.chobiComposerWho{display:flex;gap:12px;align-items:center;margin:6px 0 12px}
+.headerAvatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);display:block}
+.mobileNav .mnAvatar{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.mobileNav a.mnChobi{color:var(--gold2);font-weight:800}
+html[data-theme="dark"] .mobileNav a.mnChobi{color:var(--gold)}
+.profileHead{background:linear-gradient(135deg,var(--navy),var(--mid));border:2px solid var(--gold);border-radius:22px;padding:30px 22px;margin:18px 0;text-align:center;color:#F7F3EA;box-shadow:var(--shadow2)}
+.profileHead h2{color:#fff;margin:14px 0 4px;font-size:clamp(24px,4vw,32px)}
+.profileHead p{margin:0;color:#EDE8DA}
+.profileAvatarBig{width:112px;height:112px;font-size:44px;border:3px solid var(--gold);margin:0 auto}
+.profileStats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.profileStat{background:rgba(255,255,255,.08);border:1px solid rgba(214,168,79,.5);border-radius:14px;padding:10px 20px}
+.profileStat b{display:block;font-size:20px;color:var(--gold)}
+.profilePhotoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.profilePhotoItem{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);text-decoration:none;color:var(--text);display:block}
+.profilePhotoItem img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--surface2)}
+.profilePhotoItem span{display:block;padding:9px 12px;font-weight:600;font-size:14px;line-height:1.5}
+@media(max-width:760px){
+.chobiHeroPanel{padding:20px 16px 14px}
+.btnBigChobi{width:100%}
+.chobiHeroPanel .btns .btn{flex:1}
+.profilePhotoGrid{grid-template-columns:repeat(2,1fr)}
+.chobiCard .chobiImg{aspect-ratio:1}
+}
 </style>
 </head>
 <body>
@@ -720,7 +776,7 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 <button class="iconBtn" id="searchBtn" aria-label="খুঁজুন" title="খুঁজুন"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg></button>
 <button class="iconBtn" id="themeBtn" aria-label="ডার্ক মোড" title="ডার্ক / লাইট মোড"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'/></svg></button>
 <button class="iconBtn" id="menuBtn" aria-label="মেনু" title="মেনু" aria-controls="mainNav" aria-expanded="false"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16M4 12h16M4 17h16'/></svg></button>
-<a class="authHeaderBtn" id="authHeaderBtn" href="#/account" aria-label="লগইন বা নতুন অ্যাকাউন্ট খুলুন"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg></a>
+<a class="authHeaderBtn" id="authHeaderBtn" href="#/account" aria-label="লগইন বা নতুন অ্যাকাউন্ট খুলুন"><img class="headerAvatar" id="authHeaderAvatar" alt="আমার প্রোফাইল ছবি" style="display:none"><svg id="authHeaderIcon" viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg></a>
 </div>
 <nav id="mainNav" aria-label="প্রধান মেনু"></nav>
 </div></header>
@@ -742,6 +798,14 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 <a class="btn btnGhost" href="#/map">গ্রামের মানচিত্র দেখুন</a>
 </div>
 </div></div>
+
+<div class="chobiHeroPanel" id="homeChobiWrap">
+<h2>গ্রামের <span class="goldWord">ছবিঘর</span></h2>
+<p>গ্রামের সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — নিজের তোলা ছবি দিন, আপলোড করলেই সাথে সাথে প্রকাশ হবে। লাইক ও কমেন্ট করে সবাই মিলে গ্রামটাকে দেখুন।</p>
+<div class="btns"><a class="btn btnGold btnBigChobi" href="#/chobighor?add=1">আপনার ছবি দিন</a><a class="btn btnGhost btnBigChobi" href="#/chobighor">সব ছবি দেখুন</a></div>
+<div class="homeChobiStrip" id="homeChobi"></div>
+<div class="homeChobiEmpty" id="homeChobiEmpty">ছবিঘরে এখনো ছবি নেই। প্রথম ছবিটি আপনিই দিন — গ্রামের সবচেয়ে সুন্দর জায়গাটার ছবি তুলে পাঠান।</div>
+</div>
 
 <div class="stats">
 <div class="stat"><b>৮ ও ৯ নং</b><span>ওয়ার্ড, ইলিয়টগঞ্জ দক্ষিণ ইউনিয়ন</span></div>
@@ -783,11 +847,6 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 
 
 
-<div id="homeChobiWrap" style="display:none">
-<div class="secHead"><h2>গ্রামের ছবিঘর</h2><p>গ্রামের মানুষের দেওয়া সাম্প্রতিক ছবি। আপনিও ছবি দিন, আপলোড করলেই প্রকাশ হবে।</p></div>
-<div class="homeChobiGrid" id="homeChobi"></div>
-<div class="btns"><a class="btn btnGold" href="#/chobighor">ছবিঘরে যান</a><a class="btn btnNavy" href="#/chobighor">আপনার ছবি দিন</a></div>
-</div>
 
 <div id="homeGalleryWrap" style="display:none">
 <div class="secHead"><h2>গ্রামের ছবি</h2><p>ছবিতে চাপ দিলে বড় করে দেখা যাবে।</p></div>
@@ -1057,16 +1116,10 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 
 <div class="secHead"><h2>গ্রামের ছবিঘর</h2><p>টামটার সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — গ্রামের মানুষের নিজের দেওয়া ছবি। ছবি আপলোড করলেই সাথে সাথে প্রকাশ হবে।</p></div>
 
-<div class="notice chobiRules"><b>ছবি দেওয়ার নিয়ম</b>
-<ul>
-<li>শুধু এলাকার ছবি দিন — প্রকৃতি, কৃষি, মসজিদ-স্কুল-অনুষ্ঠান, পুরোনো স্মৃতি, প্রবাস থেকে বা গ্রামের উন্নয়নের ছবি।</li>
-<li>ব্যক্তিগত সেলফি, বিজ্ঞাপন, রাজনৈতিক প্রচার ও অন্যের তোলা ছবি দেওয়া যাবে না। ভিডিও দেওয়া যাবে না, শুধু ছবি।</li>
-<li>শিশুদের কাছের ছবি অভিভাবকের স্পষ্ট সম্মতি ছাড়া দেওয়া যাবে না। কারও মুখ স্পষ্ট থাকলে তাঁর অনুমতি নিন।</li>
-<li>দিনে সর্বোচ্চ ২টি ছবি দেওয়া যাবে। আপত্তিকর ছবি বা কমেন্ট মডারেটর লুকিয়ে রাখতে পারবেন।</li>
-</ul></div>
 
-<div class="card">
+<div class="card" id="chobiComposerCard">
 <h3>আপনার ছবি দিন</h3>
+<div class="chobiComposerWho" id="chobiComposerWho"></div>
 <p style="color:var(--muted)">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। ছবি আপলোড করলেই সাথে সাথে ছবিঘরে প্রকাশ হবে।</p>
 <label for="chobiPhoto">ছবি বেছে নিন *</label>
 <div class="photoPick"><img id="chobiPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="chobiPhoto" accept="image/jpeg,image/png,image/webp"></div></div>
@@ -1079,7 +1132,7 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 <button class="btn btnGold" id="chobiSubmit" type="button">ছবি প্রকাশ করুন</button>
 </div>
 
-<div class="secHead"><h2>সাম্প্রতিক ছবি</h2></div>
+<div class="secHead"><h2>ছবির ফিড</h2><p>নিচে স্ক্রল করে সবার ছবি দেখুন, লাইক ও কমেন্ট করুন।</p></div>
 <div class="chips" id="chobiChips">
 <button class="chip active" type="button" data-chobi-cat="">সব</button>
 <button class="chip" type="button" data-chobi-cat="প্রকৃতি ও সৌন্দর্য">প্রকৃতি ও সৌন্দর্য</button>
@@ -1092,6 +1145,14 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 <div class="formMsg" id="chobiMsg" aria-live="polite"></div>
 <div class="chobiGrid" id="chobiFeed"></div>
 <div class="btns"><button class="btn btnNavy" id="chobiMore" type="button" style="display:none">আরও ছবি দেখুন</button></div>
+<div class="notice chobiRules"><b>ছবি দেওয়ার নিয়ম</b>
+<ul>
+<li>শুধু এলাকার ছবি দিন — প্রকৃতি, কৃষি, মসজিদ-স্কুল-অনুষ্ঠান, পুরোনো স্মৃতি, প্রবাস থেকে বা গ্রামের উন্নয়নের ছবি।</li>
+<li>ব্যক্তিগত সেলফি, বিজ্ঞাপন, রাজনৈতিক প্রচার ও অন্যের তোলা ছবি দেওয়া যাবে না। ভিডিও দেওয়া যাবে না, শুধু ছবি।</li>
+<li>শিশুদের কাছের ছবি অভিভাবকের স্পষ্ট সম্মতি ছাড়া দেওয়া যাবে না। কারও মুখ স্পষ্ট থাকলে তাঁর অনুমতি নিন।</li>
+<li>দিনে সর্বোচ্চ ২টি ছবি দেওয়া যাবে। আপত্তিকর ছবি বা কমেন্ট মডারেটর লুকিয়ে রাখতে পারবেন।</li>
+</ul></div>
+
 
 <div id="myChobiWrap" style="display:none">
 <div class="secHead"><h2>আমার দেওয়া ছবি</h2></div>
@@ -1453,6 +1514,31 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 </section>
 
 
+<section class="view" id="view-profile">
+
+<div class="secHead"><h2>প্রোফাইল</h2><p>নিজের ছবি, নাম ও পাড়া সাজান। ফোন নম্বর এখানে সবার সামনে দেখানো হয় না।</p></div>
+<div id="profileHeadWrap"><p style="color:var(--muted)">প্রোফাইল লোড হচ্ছে…</p></div>
+
+<div class="card" id="profileEditCard" style="display:none">
+<h3>আমার প্রোফাইল সাজান</h3>
+<div class="profilePhotoRow">
+<img class="roundPhoto" id="profileEditPreview" alt="আমার প্রোফাইল ছবি" style="display:none">
+<div>
+<label for="profileEditPhoto" style="margin-top:0">প্রোফাইল ছবি</label>
+<input type="file" id="profileEditPhoto" accept="image/jpeg,image/png,image/webp">
+</div>
+</div>
+<label for="profileName">আপনার নাম</label><input id="profileName" maxlength="80" autocomplete="name" placeholder="যেমন: মোঃ হাসান মাহমুদ">
+<label for="profilePara">পাড়া / এলাকা</label><input id="profilePara" maxlength="80" placeholder="যেমন: পূর্ব পাড়া, টামটা">
+<div class="formMsg" id="profileEditMsg" aria-live="polite"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btnGold" id="profileSaveBtn" type="button">প্রোফাইল সংরক্ষণ করুন</button><a class="btn btnNavy" href="#/chobighor?add=1">ছবিঘরে ছবি দিন</a><a class="btn" href="#/account">অ্যাকাউন্ট ও লগআউট</a></div>
+</div>
+
+<div class="secHead"><h2 id="profilePhotosHead">দেওয়া ছবি</h2></div>
+<div class="formMsg" id="profilePhotosMsg" aria-live="polite"></div>
+<div class="profilePhotoGrid" id="profilePhotos"></div>
+</section>
+
 <section class="view" id="view-account">
 
 <div class="secHead"><h2>আমার অ্যাকাউন্ট</h2>
@@ -1683,10 +1769,10 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 <div class="toast" id="toast"></div>
 
 <script>
-const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["chobighor","গ্রামের ছবিঘর"],["probashi","প্রবাসী"],["probashi-service","প্রবাসী সেবা"],["blood","রক্তদাতা"],["prayer","নামাজের সময়"],["business","ব্যবসা"],["jobs","চাকরি"],["lost","হারানো-পাওয়া"],["help","সহায়তা"],["guide","সনদ গাইড"],["bhata","ভাতা ও উপবৃত্তি"],["remit","টাকার রেট"],["krishi","কৃষি ও আবহাওয়া"],["health","স্বাস্থ্য সেবা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
+const MENUS=[["","প্রথম পাতা"],["chobighor","গ্রামের ছবিঘর"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["probashi-service","প্রবাসী সেবা"],["blood","রক্তদাতা"],["prayer","নামাজের সময়"],["business","ব্যবসা"],["jobs","চাকরি"],["lost","হারানো-পাওয়া"],["help","সহায়তা"],["guide","সনদ গাইড"],["bhata","ভাতা ও উপবৃত্তি"],["remit","টাকার রেট"],["krishi","কৃষি ও আবহাওয়া"],["health","স্বাস্থ্য সেবা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["profile","আমার প্রোফাইল"],["contact","যোগাযোগ"]];
 const nav=document.getElementById('mainNav');
 MENUS.forEach(([id,label])=>{
-  const a=document.createElement('a');a.textContent=label;a.href='#/'+id;a.dataset.view=id||'home';nav.appendChild(a);
+  const a=document.createElement('a');a.textContent=label;a.href='#/'+id;a.dataset.view=id||'home';if(id==='chobighor')a.className='navChobi';nav.appendChild(a);
 });
 (function(){var h=document.querySelector('.brandLink .logo img'),f=document.getElementById('footLogoImg');if(h&&f)f.src=h.src;})();
 const menuBtn=document.getElementById('menuBtn');
@@ -1700,7 +1786,7 @@ function route(){
   nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.view===id));
   closeMenu();
   window.scrollTo({top:0,left:0,behavior:'auto'});
-  if(id==='map'){loadMap();} if(id==='gallery'){copyHero();}
+  if(id==='map'){loadMap();} if(id==='gallery'){copyHero();} if(id==='profile'&&window.loadProfilePage){window.loadProfilePage();} if(id==='chobighor'&&location.hash.indexOf('add=1')>-1){setTimeout(function(){var c=document.getElementById('chobiComposerCard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});},250);}
 }
 window.addEventListener('hashchange',route);
 /* মোবাইল ব্রাউজার আগের পাতার #/probashi জাতীয় hash ধরে রাখলে সাইট আবার খোলার সময় হোমে ফেরত যাবে।
@@ -2221,6 +2307,8 @@ route();
 
   // ---------- অ্যাকাউন্ট ----------
   var currentUser = null;
+  var myProfile = { name: "", para: "", avatar: "" };
+  var publicProfiles = {};
   function authErrorText(err){
     var m = (err && err.message) ? err.message : "";
     if (/invalid login credentials/i.test(m)) return "ইমেইল বা পাসওয়ার্ড মেলেনি। আবার দেখে লিখুন।";
@@ -2382,7 +2470,7 @@ route();
     roleBox.innerHTML = '<span style="color:var(--muted)">আপনার ভূমিকা দেখা হচ্ছে…</span>';
     Promise.all([
       sb.from("user_roles").select("role,status").eq("user_id", currentUser.id),
-      sb.from("profiles").select("full_name,avatar_url").eq("id", currentUser.id).maybeSingle(),
+      sb.from("profiles").select("full_name,avatar_url,para").eq("id", currentUser.id).maybeSingle(),
       sb.rpc("my_admin_level")
     ]).then(function(results){
       if (seq !== authLoadSeq || !currentUser) return;
@@ -2400,11 +2488,25 @@ route();
       isSuperAdminFlag = !!(levelRes && !levelRes.error
         && levelRes.data === "super_admin");
       var avatar = profRes && profRes.data && profRes.data.avatar_url;
+      myProfile.avatar = avatar || "";
+      myProfile.para = (profRes && profRes.data && profRes.data.para) || "";
+      myProfile.name = (profRes && profRes.data && profRes.data.full_name)
+        || (currentUser.user_metadata && currentUser.user_metadata.full_name) || "";
+      if (currentUser) publicProfiles[currentUser.id] = {
+        id: currentUser.id, full_name: myProfile.name,
+        para: myProfile.para, avatar_url: myProfile.avatar };
       var avatarImg = $("profilePhotoPreview");
       if (avatarImg) {
         if (avatar) { avatarImg.src = avatar; avatarImg.style.display = ""; }
         else { avatarImg.style.display = "none"; avatarImg.removeAttribute("src"); }
       }
+      var editPrev = $("profileEditPreview");
+      if (editPrev) {
+        if (avatar) { editPrev.src = avatar; editPrev.style.display = ""; }
+        else { editPrev.style.display = "none"; editPrev.removeAttribute("src"); }
+      }
+      if ($("profileName") && document.activeElement !== $("profileName")) $("profileName").value = myProfile.name;
+      if ($("profilePara") && document.activeElement !== $("profilePara")) $("profilePara").value = myProfile.para;
       var name = (profRes && profRes.data && profRes.data.full_name)
         || (currentUser.user_metadata && currentUser.user_metadata.full_name) || "";
       if (name) {
@@ -3555,17 +3657,38 @@ route();
   function updateAuthHeader(){
     var btn = $("authHeaderBtn"), lo = $("authHeaderLogout"),
         card = $("homeAuthCard");
+    var hAv = $("authHeaderAvatar"), hIcon = $("authHeaderIcon");
+    var mAv = $("mobileNavAvatar"), mIcon = $("mobileNavAccountIcon"),
+        mLink = $("mobileNavAccount"), mLabel = $("mobileNavAccountLabel");
     if (currentUser) {
-      var metaName = currentUser.user_metadata && currentUser.user_metadata.full_name;
-      var shown = [isSuperAdmin() ? "super_admin" : topRole(currentRoles)];
-      if (btn) btn.setAttribute("aria-label", "আমার অ্যাকাউন্ট");
+      if (btn) { btn.setAttribute("aria-label", "আমার প্রোফাইল"); btn.setAttribute("href", "#/profile"); }
       if (lo) lo.classList.add("show");
       if (card) card.style.display = "none";
+      if (mLink) mLink.setAttribute("href", "#/profile");
+      if (mLabel) mLabel.textContent = "প্রোফাইল";
+      if (myProfile.avatar) {
+        if (hAv) { hAv.src = myProfile.avatar; hAv.style.display = ""; }
+        if (hIcon) hIcon.style.display = "none";
+        if (mAv) { mAv.src = myProfile.avatar; mAv.style.display = ""; }
+        if (mIcon) mIcon.style.display = "none";
+      } else {
+        if (hAv) hAv.style.display = "none";
+        if (hIcon) hIcon.style.display = "";
+        if (mAv) mAv.style.display = "none";
+        if (mIcon) mIcon.style.display = "";
+      }
     } else {
-      if (btn) btn.setAttribute("aria-label", "লগইন বা নতুন অ্যাকাউন্ট খুলুন");
+      if (btn) { btn.setAttribute("aria-label", "লগইন বা নতুন অ্যাকাউন্ট খুলুন"); btn.setAttribute("href", "#/account"); }
       if (lo) lo.classList.remove("show");
       if (card) card.style.display = "";
+      if (mLink) mLink.setAttribute("href", "#/account");
+      if (mLabel) mLabel.textContent = "অ্যাকাউন্ট";
+      if (hAv) hAv.style.display = "none";
+      if (hIcon) hIcon.style.display = "";
+      if (mAv) mAv.style.display = "none";
+      if (mIcon) mIcon.style.display = "";
     }
+    updateComposerWho();
   }
   function setAuthUI(){
     var out = $("authLoggedOut"), inn = $("authLoggedIn"), link = $("authNavLink");
@@ -3582,6 +3705,7 @@ route();
       loadChobighor();
     } else {
       authLoadSeq++;
+      myProfile = { name: "", para: "", avatar: "" };
       currentRoles = [];
       isSuperAdminFlag = false;
       out.style.display = ""; inn.style.display = "none";
@@ -3813,6 +3937,13 @@ route();
           if (res.error) { msg.textContent = "ছবি সংরক্ষণ হয়নি। আবার চেষ্টা করুন।"; return; }
           var img = $("profilePhotoPreview");
           if (img) { img.src = url; img.style.display = ""; }
+          myProfile.avatar = url;
+          if (currentUser) publicProfiles[currentUser.id] = {
+            id: currentUser.id, full_name: myProfile.name,
+            para: myProfile.para, avatar_url: url };
+          var editPrev2 = $("profileEditPreview");
+          if (editPrev2) { editPrev2.src = url; editPrev2.style.display = ""; }
+          updateAuthHeader();
           msg.textContent = "হয়ে গেছে — আপনার প্রোফাইল ছবি বসানো হয়েছে।";
         });
     }).catch(function(){
@@ -3852,7 +3983,6 @@ route();
     if (!listBox && !homeBox) return;
     if (!sb) {
       if (msg) msg.textContent = DB_OFF_MSG;
-      if (homeWrap) homeWrap.style.display = "none";
       return;
     }
     sb.from("blood_requests")
@@ -4911,6 +5041,65 @@ route();
   function commentSvg(){
     return "<svg viewBox='0 0 24 24' width='17' height='17' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z'/></svg>";
   }
+
+  function profileOf(userId){
+    return (userId && publicProfiles[userId]) || null;
+  }
+  function avatarHtml(userId, name, cls){
+    var prof = profileOf(userId);
+    var url = prof && prof.avatar_url;
+    var initial = esc(String(name || "ট").trim().charAt(0) || "ট");
+    var inner = initial + (url
+      ? '<img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+      : "");
+    if (userId) {
+      return '<a class="avatarWrap ' + cls + '" href="#/profile?id=' + esc(userId)
+        + '" aria-label="' + esc(name || "প্রোফাইল") + '">' + inner + "</a>";
+    }
+    return '<span class="avatarWrap ' + cls + '">' + inner + "</span>";
+  }
+  function bnRelative(iso){
+    if (!iso) return "";
+    var diff = Date.now() - new Date(iso).getTime();
+    if (!(diff >= 0)) return bnDate(iso);
+    var min = Math.floor(diff / 60000);
+    if (min < 1) return "এইমাত্র";
+    if (min < 60) return bnNum(min) + " মিনিট আগে";
+    var hr = Math.floor(min / 60);
+    if (hr < 24) return bnNum(hr) + " ঘণ্টা আগে";
+    var day = Math.floor(hr / 24);
+    if (day < 7) return bnNum(day) + " দিন আগে";
+    return bnDate(iso);
+  }
+  function fetchPublicProfiles(ids){
+    var want = [];
+    (ids || []).forEach(function(id){
+      if (id && !publicProfiles[id] && want.indexOf(id) === -1) want.push(id);
+    });
+    if (!want.length || !sb) return Promise.resolve();
+    // SQL এখনো চালু না থাকলে নীরবে বাদ — নাম ও প্রথম অক্ষরেই ফিড চলবে
+    return sb.rpc("public_profiles", { p_ids: want.slice(0, 200) })
+      .then(function(res){
+        if (res.error) return;
+        (res.data || []).forEach(function(p){ publicProfiles[p.id] = p; });
+      }).catch(function(){});
+  }
+  function updateComposerWho(){
+    var box = $("chobiComposerWho");
+    if (!box) return;
+    if (!currentUser) {
+      box.innerHTML = '<span style="color:var(--muted)">ছবি দিতে আগে <a href="#/account"><b>লগইন</b></a> করুন। লগইন করলে আপনার ছবি ও নামসহ পোস্ট হবে।</span>';
+      return;
+    }
+    var name = myProfile.name
+      || (currentUser.user_metadata && currentUser.user_metadata.full_name)
+      || "গ্রামের সদস্য";
+    box.innerHTML = avatarHtml(currentUser.id, name, "avatar48")
+      + '<div><div class="chobiAuthorName">' + esc(name) + "</div>"
+      + '<div class="chobiAuthorMeta">'
+      + (myProfile.para ? esc(myProfile.para) + " · " : "")
+      + '<a href="#/profile">প্রোফাইল সাজান</a></div></div>';
+  }
   function chobiCardHtml(p, mine){
     var liked = !!chobiMyLikes[p.id];
     var likeCount = chobiLikes[p.id] || 0;
@@ -4947,15 +5136,23 @@ route();
     } else if (myBtns) {
       actions = '<div class="chobiActions">' + myBtns + "</div>";
     }
+    var prof = profileOf(p.owner_id);
+    var authorName = (prof && prof.full_name) || p.author_name || "গ্রামের সদস্য";
+    var para = (prof && prof.para) || "";
+    var metaParts = [];
+    if (para) metaParts.push(para);
+    if (p.place_name && p.place_name !== para) metaParts.push(p.place_name);
+    if (p.created_at) metaParts.push(bnRelative(p.created_at));
+    if (p.category) metaParts.push(p.category);
     return '<article class="chobiCard" id="chobi-' + esc(p.id) + '">'
+      + '<div class="chobiAuthor">' + avatarHtml(p.owner_id, authorName, "avatar48")
+      + '<div style="min-width:0"><a class="chobiAuthorName" href="#/profile?id='
+      + esc(p.owner_id) + '">' + esc(authorName) + "</a>"
+      + '<div class="chobiAuthorMeta">' + esc(metaParts.join(" · ")) + "</div></div>"
+      + statusNote + "</div>"
       + '<img class="chobiImg" src="' + esc(p.photo_url) + '" alt="' + esc(p.caption)
       + '" loading="lazy" data-chobi-zoom="' + esc(p.id) + '" onerror="this.style.display=\'none\'">'
-      + '<div class="chobiBody">' + statusNote
-      + '<span class="dbTag">' + esc(p.category) + "</span>"
-      + "<h3>" + esc(p.caption) + "</h3>"
-      + '<div class="chobiMeta">' + esc(p.author_name || "গ্রামের সদস্য")
-      + (p.place_name ? " · " + esc(p.place_name) : "")
-      + (p.created_at ? " · " + esc(bnDate(p.created_at)) : "") + "</div>"
+      + '<div class="chobiBody"><p class="chobiCaption">' + esc(p.caption) + "</p>"
       + actions + "</div></article>";
   }
   function renderChobiFeed(rows){
@@ -4997,40 +5194,50 @@ route();
         if (msg) msg.textContent = isMissingChobiTable(res.error)
           ? CHOBI_SETUP_MSG : "ছবিঘরের ছবি লোড করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।";
         feed.innerHTML = "";
-        if (homeWrap) homeWrap.style.display = "none";
         if (myWrap) myWrap.style.display = "none";
         return;
       }
       var rows = res.data || [];
       chobiRows = {};
       rows.forEach(function(p){ chobiRows[p.id] = p; });
-      // হোম পাতায় সাম্প্রতিক ছবি (বিভাগ বাছাই থাকলেও সব ছবি থেকে)
-      if (!chobiCat && homeWrap && homeGrid) {
+      fetchPublicProfiles(rows.map(function(p){ return p.owner_id; })).then(function(){
+        renderHomeChobi(rows);
+      });
+      function renderHomeChobi(rows){
+      if (!chobiCat && homeGrid) {
+        var emptyBox = $("homeChobiEmpty");
         if (rows.length) {
-          homeWrap.style.display = "";
-          homeGrid.innerHTML = rows.slice(0, 6).map(function(p){
-            return '<a class="homeChobiItem" href="#/chobighor"><img src="' + esc(p.photo_url)
+          if (emptyBox) emptyBox.style.display = "none";
+          homeGrid.innerHTML = rows.slice(0, 8).map(function(p){
+            var prof = profileOf(p.owner_id);
+            var nm = (prof && prof.full_name) || p.author_name || "গ্রামের সদস্য";
+            return '<a class="homeChobiItem" href="#/chobighor?post=' + esc(p.id) + '">'
+              + '<img src="' + esc(p.photo_url)
               + '" alt="' + esc(p.caption) + '" loading="lazy" onerror="this.style.display=\'none\'">'
-              + "<span>" + esc(p.caption) + "</span></a>";
+              + '<span class="homeChobiAuthor">' + avatarHtml(p.owner_id, nm, "avatar28")
+              + "<b>" + esc(nm) + "</b></span>"
+              + '<span class="homeChobiCaption">' + esc(p.caption) + "</span></a>";
           }).join("");
         } else {
-          homeWrap.style.display = "none";
           homeGrid.innerHTML = "";
+          if (emptyBox) emptyBox.style.display = "";
         }
+      }
       }
       var ids = rows.map(function(p){ return p.id; });
       if (!ids.length) { renderChobiFeed(rows); loadMyChobi(); return; }
       Promise.all([
+        fetchPublicProfiles(rows.map(function(p){ return p.owner_id; })),
         sb.from("photo_likes").select("post_id,user_id").in("post_id", ids).limit(5000),
         sb.from("photo_comments").select("post_id").in("post_id", ids)
           .eq("is_hidden", false).limit(5000)
       ]).then(function(results){
         chobiLikes = {}; chobiMyLikes = {}; chobiCommentCounts = {};
-        ((results[0] && results[0].data) || []).forEach(function(l){
+        ((results[1] && results[1].data) || []).forEach(function(l){
           chobiLikes[l.post_id] = (chobiLikes[l.post_id] || 0) + 1;
           if (currentUser && l.user_id === currentUser.id) chobiMyLikes[l.post_id] = true;
         });
-        ((results[1] && results[1].data) || []).forEach(function(c){
+        ((results[2] && results[2].data) || []).forEach(function(c){
           chobiCommentCounts[c.post_id] = (chobiCommentCounts[c.post_id] || 0) + 1;
         });
         renderChobiFeed(rows);
@@ -5064,7 +5271,9 @@ route();
         }
         myWrap.style.display = "";
         res.data.forEach(function(p){ if (!chobiRows[p.id]) chobiRows[p.id] = p; });
-        myGrid.innerHTML = res.data.map(function(p){ return chobiCardHtml(p, true); }).join("");
+        fetchPublicProfiles([currentUser.id]).then(function(){
+          myGrid.innerHTML = res.data.map(function(p){ return chobiCardHtml(p, true); }).join("");
+        });
       }).catch(function(){ myWrap.style.display = "none"; });
   }
   function loadChobiComments(postId){
@@ -5086,6 +5295,14 @@ route();
           return !c.is_hidden || isReviewer()
             || (currentUser && c.owner_id === currentUser.id);
         });
+        fetchPublicProfiles(rows.map(function(c){ return c.owner_id; })).then(function(){
+        renderChobiComments(box, postId, rows);
+        });
+      }).catch(function(){
+        box.innerHTML = '<p style="color:var(--muted);margin:0">কমেন্ট লোড করা যায়নি।</p>';
+      });
+  }
+  function renderChobiComments(box, postId, rows){
         var html = rows.length ? rows.map(function(c){
           var btns = "";
           if (currentUser && c.owner_id === currentUser.id) {
@@ -5101,10 +5318,14 @@ route();
               + (c.is_hidden ? "1" : "0") + '">'
               + (c.is_hidden ? "আবার দেখান" : "লুকিয়ে রাখুন") + "</button>";
           }
-          return '<div class="chobiComment"><b>' + esc(c.author_name || "গ্রামের সদস্য") + "</b>"
+          var cprof = profileOf(c.owner_id);
+          var cname = (cprof && cprof.full_name) || c.author_name || "গ্রামের সদস্য";
+          return '<div class="chobiComment">' + avatarHtml(c.owner_id, cname, "avatar36")
+            + '<div class="chobiCommentBody"><a class="chobiAuthorName" href="#/profile?id='
+            + esc(c.owner_id) + '">' + esc(cname) + "</a>"
             + (c.is_hidden ? ' <span class="badge pending">লুকানো</span>' : "")
             + "<p>" + esc(c.body) + "</p>"
-            + '<div class="chobiMeta">' + esc(bnDate(c.created_at)) + btns + "</div></div>";
+            + '<div class="chobiMeta">' + esc(bnRelative(c.created_at)) + btns + "</div></div></div>";
         }).join("")
           : '<p style="color:var(--muted);margin:0">এখনো কমেন্ট নেই। প্রথম কমেন্টটি আপনিই লিখুন।</p>';
         if (currentUser) {
@@ -5116,9 +5337,6 @@ route();
           html += '<p style="margin:0">কমেন্ট করতে <a href="#/account"><b>লগইন</b></a> করুন।</p>';
         }
         box.innerHTML = html;
-      }).catch(function(){
-        box.innerHTML = '<p style="color:var(--muted);margin:0">কমেন্ট লোড করা যায়নি।</p>';
-      });
   }
   function chobiReportOpen(postId, commentId){
     if (!currentUser) { location.hash = "#/account"; return; }
@@ -5413,6 +5631,132 @@ route();
     });
   };
 
+
+  // ----- প্রোফাইল পাতা -----
+  function loadProfilePage(){
+    var head = $("profileHeadWrap"), grid = $("profilePhotos"),
+        msg = $("profilePhotosMsg"), edit = $("profileEditCard"),
+        headTitle = $("profilePhotosHead");
+    if (!head || !grid) return;
+    var m = /[?&]id=([0-9a-f-]{36})/i.exec(location.hash || "");
+    var targetId = m ? m[1] : (currentUser ? currentUser.id : null);
+    var isOwn = !!(currentUser && targetId === currentUser.id);
+    if (edit) edit.style.display = isOwn ? "" : "none";
+    if (!targetId) {
+      head.innerHTML = '<div class="profileHead"><h2>আমার প্রোফাইল</h2>'
+        + '<p>নিজের প্রোফাইল দেখতে আগে লগইন করুন। লগইন করলে নিজের ছবি, নাম ও পাড়া সাজাতে পারবেন।</p>'
+        + '<div class="btns" style="justify-content:center;margin-top:16px">'
+        + '<a class="btn btnGold btnBigChobi" href="#/account">লগইন / নতুন অ্যাকাউন্ট</a></div></div>';
+      grid.innerHTML = "";
+      if (msg) msg.textContent = "";
+      if (headTitle) headTitle.textContent = "আমার দেওয়া ছবি";
+      return;
+    }
+    if (!sb) { head.innerHTML = '<p style="color:var(--muted)">' + DB_OFF_MSG + "</p>"; return; }
+    head.innerHTML = '<p style="color:var(--muted)">প্রোফাইল লোড হচ্ছে…</p>';
+    if (msg) msg.textContent = "";
+    var photoQ = sb.from("photo_posts")
+      .select("id,owner_id,author_name,caption,category,place_name,photo_url,status,created_at")
+      .eq("owner_id", targetId)
+      .order("created_at", { ascending: false }).limit(60);
+    if (!isOwn) photoQ = photoQ.eq("status", "approved");
+    Promise.all([
+      fetchPublicProfiles([targetId]),
+      photoQ
+    ]).then(function(results){
+      var photos = (results[1] && results[1].data) || [];
+      var prof = profileOf(targetId);
+      var name = (prof && prof.full_name)
+        || (isOwn ? myProfile.name : "")
+        || (photos[0] && photos[0].author_name) || "গ্রামের সদস্য";
+      var para = (prof && prof.para) || (isOwn ? myProfile.para : "") || "";
+      if (isOwn && prof) {
+        myProfile.name = prof.full_name || myProfile.name;
+        myProfile.para = prof.para || "";
+        myProfile.avatar = prof.avatar_url || myProfile.avatar;
+        if ($("profileName")) $("profileName").value = myProfile.name;
+        if ($("profilePara")) $("profilePara").value = myProfile.para;
+        var ep = $("profileEditPreview");
+        if (ep && myProfile.avatar) { ep.src = myProfile.avatar; ep.style.display = ""; }
+        updateAuthHeader();
+      }
+      head.innerHTML = '<div class="profileHead">'
+        + avatarHtml(targetId, name, "profileAvatarBig avatarWrap")
+        + "<h2>" + esc(name) + "</h2>"
+        + (para ? "<p>" + esc(para) + "</p>" : "")
+        + '<div class="profileStats"><div class="profileStat"><b>' + bnNum(photos.length)
+        + "</b><span>ছবিঘরে ছবি</span></div></div></div>";
+      if (headTitle) headTitle.textContent = isOwn ? "আমার দেওয়া ছবি" : "দেওয়া ছবি";
+      if (!photos.length) {
+        grid.innerHTML = "";
+        if (msg) msg.innerHTML = isOwn
+          ? 'এখনো ছবি দেননি। <a href="#/chobighor?add=1"><b>প্রথম ছবিটি দিন</b></a>।'
+          : "এখনো ছবি দেননি।";
+        return;
+      }
+      photos.forEach(function(p){ chobiRows[p.id] = p; });
+      grid.innerHTML = photos.map(function(p){
+        var badge = (isOwn && p.status !== "approved")
+          ? ' <span class="badge' + (p.status === "rejected" ? " rejected" : " pending") + '">'
+            + esc(p.status === "hidden" ? "লুকানো" : p.status === "rejected" ? "বাতিল" : "যাচাই বাকি")
+            + "</span>" : "";
+        return '<a class="profilePhotoItem" href="#/chobighor?post=' + esc(p.id) + '">'
+          + '<img src="' + esc(p.photo_url) + '" alt="' + esc(p.caption)
+          + '" loading="lazy" onerror="this.style.display=\'none\'">'
+          + "<span>" + esc(p.caption) + badge + "</span></a>";
+      }).join("");
+    }).catch(function(){
+      head.innerHTML = '<p style="color:var(--muted)">প্রোফাইল লোড করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।</p>';
+    });
+  }
+  window.loadProfilePage = loadProfilePage;
+  bindPhotoPreview("profileEditPhoto", "profileEditPreview");
+  if ($("profileSaveBtn")) $("profileSaveBtn").onclick = function(){
+    var msg = $("profileEditMsg"), btn = $("profileSaveBtn");
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    var name = val("profileName"), para = val("profilePara");
+    if (name.length < 2) { msg.textContent = "আপনার নাম লিখুন।"; return; }
+    var f = $("profileEditPhoto") && $("profileEditPhoto").files
+      && $("profileEditPhoto").files[0];
+    if (f && photoFileError(f)) { msg.textContent = photoFileError(f); return; }
+    btn.disabled = true;
+    msg.textContent = "প্রোফাইল সংরক্ষণ হচ্ছে…";
+    var upload = f ? uploadPhoto(f, "profile") : Promise.resolve(myProfile.avatar || null);
+    upload.then(function(url){
+      if (f && !url) {
+        btn.disabled = false;
+        msg.textContent = PHOTO_OFF_MSG;
+        return;
+      }
+      var payload = { id: currentUser.id, full_name: name, para: para || null };
+      if (url) payload.avatar_url = url;
+      return sb.from("profiles").upsert(payload).then(function(res){
+        btn.disabled = false;
+        if (res.error) {
+          msg.textContent = "প্রোফাইল সংরক্ষণ হয়নি। আবার চেষ্টা করুন।";
+          return;
+        }
+        myProfile.name = name;
+        myProfile.para = para;
+        if (url) myProfile.avatar = url;
+        publicProfiles[currentUser.id] = {
+          id: currentUser.id, full_name: name, para: para,
+          avatar_url: myProfile.avatar };
+        var ap = $("profilePhotoPreview");
+        if (ap && myProfile.avatar) { ap.src = myProfile.avatar; ap.style.display = ""; }
+        updateAuthHeader();
+        loadProfilePage();
+        loadChobighor();
+        msg.textContent = "হয়ে গেছে — আপনার প্রোফাইল সংরক্ষণ হয়েছে।";
+      });
+    }).catch(function(){
+      btn.disabled = false;
+      msg.textContent = "প্রোফাইল সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+    });
+  };
+  updateComposerWho();
+
   function loadBatch2Lists(){
     loadList("businesses");
     loadList("jobs");
@@ -5560,10 +5904,10 @@ route();
 })();
 </script>
 <nav class="mobileNav" aria-label="মোবাইল নেভিগেশন">
-<a href="#/government"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><rect x='3' y='3' width='8' height='8' rx='2'/><rect x='13' y='3' width='8' height='8' rx='2'/><rect x='3' y='13' width='8' height='8' rx='2'/><rect x='13' y='13' width='8' height='8' rx='2'/></svg><span>সেবা</span></a>
+<a class="mnChobi" href="#/chobighor"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='M3 17l5-4 4 3 3-2 6 4'/></svg><span>ছবিঘর</span></a>
 <a href="tel:999"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.25a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z'/></svg><span>জরুরি</span></a>
 <a class="mnHome" href="#/" aria-label="প্রথম পাতা"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6h-2v6H7a1 1 0 0 1-1-1v-9H3z'/></svg></a>
-<a href="#/account"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z'/></svg><span>অ্যাকাউন্ট</span></a>
+<a href="#/account" id="mobileNavAccount"><img class="mnAvatar" id="mobileNavAvatar" alt="আমার প্রোফাইল ছবি" style="display:none"><svg id="mobileNavAccountIcon" viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z'/></svg><span id="mobileNavAccountLabel">অ্যাকাউন্ট</span></a>
 <button type="button" id="mobileMenuBtn" aria-label="সব পাতার মেনু"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16M4 12h16M4 17h16'/></svg><span>মেনু</span></button>
 </nav>
 <script>(function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mobileMenuBtn');if(b){var c=document.getElementById('menuBtn');if(c){c.click();window.scrollTo({top:0,behavior:'smooth'});}}});function mark(){var h=location.hash||'#/';document.querySelectorAll('.mobileNav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===h);});}window.addEventListener('hashchange',mark);mark();})();</script>
