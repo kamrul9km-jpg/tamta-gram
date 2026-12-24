@@ -285,6 +285,33 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 .groupCard p{opacity:.88;max-width:720px;margin:8px 0 0}
 .groupCard .btns{margin-top:18px}
 @media(max-width:640px){.groupCard{grid-template-columns:1fr;text-align:center;padding:24px 20px}.groupIcon{margin:0 auto;width:96px;height:96px}.groupCard p{margin-left:auto;margin-right:auto}.groupCard .btns{justify-content:center}}
+
+/* ফিচার ব্যাচ ১: জরুরি রক্ত, গ্রামের খবর, জরুরি নম্বর */
+.urgentGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}
+.urgentCard{background:var(--surface);border:1px solid #E8C4C0;border-left:5px solid #B3261E;border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.urgentCard h3{margin:6px 0;color:var(--navy)}
+html[data-theme="dark"] .urgentCard h3{color:#F2EEE3}
+.urgentCard p{color:var(--muted);margin:4px 0}
+.bloodTag{display:inline-block;background:#B3261E;color:#fff;border-radius:999px;padding:2px 14px;font-weight:700;font-size:14px}
+.urgencyTag{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:700;font-size:12.5px;border:1px solid var(--border);background:var(--surface2);color:var(--muted)}
+.urgencyTag.critical{background:#FDECEA;color:#B3261E;border-color:#F3C6C2}
+.urgencyTag.urgent{background:#FBF3DF;color:var(--gold2);border-color:#EBD9AC}
+html[data-theme="dark"] .urgencyTag.critical{background:var(--surface2);color:#FF9D94}
+.villageNewsCard{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:start;text-align:left;width:100%}
+.villageNewsCard img{width:170px;height:128px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);background:var(--surface2)}
+.newsNoPhoto{width:170px;height:128px;border-radius:14px;border:1px solid var(--border);background:linear-gradient(135deg,var(--navy),var(--mid));color:var(--gold);display:grid;place-items:center;font-family:"Tiro Bangla",serif;font-size:19px;text-align:center;padding:10px}
+.modalPhoto{width:100%;max-height:340px;object-fit:cover;border-radius:16px;border:2px solid var(--gold);margin:10px 0}
+.emgNumCard{text-align:center}
+.emgNumCard .bigNum{font-family:"Tiro Bangla",serif;font-size:38px;line-height:1.2;color:var(--navy);display:block;margin:6px 0}
+html[data-theme="dark"] .emgNumCard .bigNum{color:var(--gold)}
+.emgNumCard .pendingNum{color:var(--muted);font-weight:700}
+.adminBox{border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:14px;padding:16px 18px;background:var(--surface);box-shadow:var(--shadow);margin:16px 0}
+.adminBox h4{font-size:19px;margin:0 0 4px;color:var(--navy)}
+html[data-theme="dark"] .adminBox h4{color:#F2EEE3}
+.emgAdminRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--surface2)}
+.emgAdminRow b{color:var(--navy)}
+html[data-theme="dark"] .emgAdminRow b{color:#F2EEE3}
+@media(max-width:640px){.urgentGrid{grid-template-columns:1fr}.villageNewsCard{grid-template-columns:1fr}.villageNewsCard img,.newsNoPhoto{width:100%;height:180px}}
 </style>
 </head>
 <body>
@@ -339,8 +366,15 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 <div class="secHead"><div class="kicker">Quick Access</div><h2>যা যা আছে এখানে</h2><p>যেকোনো কার্ডে চাপ দিন — বিস্তারিত আলাদা পাতায় খুলবে।</p></div>
 <div class="grid" id="homeGrid"></div>
 
+<div id="homeBloodWrap" style="display:none">
+<div class="secHead"><div class="kicker">Urgent Blood</div><h2>জরুরি রক্ত প্রয়োজন</h2><p>নিচের অনুরোধগুলোতে রক্ত লাগবে — গ্রুপ মিললে সরাসরি কল করুন।</p></div>
+<div class="urgentGrid" id="homeBloodRequests"></div>
+<div class="btns"><a class="btn btnGold" href="#/blood">সব অনুরোধ ও রক্তদাতা দেখুন</a></div>
+</div>
+
 <div class="secHead"><div class="kicker">Latest News</div><h2>সাম্প্রতিক সংবাদ</h2></div>
-<div style="display:grid;gap:16px" id="homeNews"></div>
+<div style="display:grid;gap:16px" id="homeVillageNews"></div>
+<div style="display:grid;gap:16px;margin-top:16px" id="homeNews"></div>
 <div class="btns"><a class="btn btnNavy" href="#/news">সব সংবাদ দেখুন</a></div>
 
 
@@ -396,6 +430,22 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 <section class="view" id="view-news">
 <div class="crumb"><a href="#/">প্রথম পাতা</a> › সংবাদ</div>
 <div class="secHead"><div class="kicker">News Portal</div><h2>সংবাদ ও ২০২৬ আপডেট</h2><p>যাচাই করা তথ্য, সূত্রসহ। কার্ডে চাপ দিলে বিস্তারিত খুলবে। যা যাচাই করা যায়নি, তা এখানে বসানো হয়নি।</p></div>
+<div class="secHead" style="margin-top:10px"><div class="kicker">Village News</div><h2 style="font-size:clamp(24px,3.6vw,32px)">গ্রামের খবর</h2><p>গ্রামের মানুষের পাঠানো ও পরিচালকের প্রকাশিত খবর — যাচাই ও অনুমোদনের পর এখানে ওঠে। কার্ডে চাপ দিলে বিস্তারিত খুলবে।</p></div>
+<div class="notice" id="villageNewsMsg">গ্রামের খবর লোড হচ্ছে…</div>
+<div style="display:grid;gap:16px" id="villageNewsList"></div>
+<div style="height:18px"></div>
+<details class="card"><summary>গ্রামের খবর পাঠান</summary><div class="body">
+<p>খবর পাঠাতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। খবর জমা পড়বে, যাচাই ও অনুমোদনের পর প্রকাশ হবে। সত্য ও যাচাই করা তথ্যই পাঠান।</p>
+<label for="newsTitle">খবরের শিরোনাম *</label><input id="newsTitle">
+<label for="newsCategory">বিভাগ</label><select id="newsCategory"><option>গ্রামের খবর</option><option>কৃষি</option><option>শিক্ষা</option><option>খেলাধুলা</option><option>ধর্মীয়</option><option>উন্নয়ন</option><option>অন্যান্য</option></select>
+<label for="newsBody">বিস্তারিত লিখুন *</label><textarea id="newsBody" rows="5"></textarea>
+<label for="newsPhoto">ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><img id="newsPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="newsPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি দিলে অনুমোদনের পর খবরের সঙ্গে দেখা যাবে। ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
+<div class="err" id="newsErr"></div>
+<div class="formMsg" id="newsMsg"></div>
+<button class="btn btnGold" id="newsSubmit" type="button">খবর জমা দিন</button>
+</div></details>
+<div class="secHead"><div class="kicker">Verified Updates</div><h2 style="font-size:clamp(24px,3.6vw,32px)">যাচাই করা সংবাদ ও আপডেট</h2></div>
 <input class="search" id="newsSearch" type="search" placeholder="সংবাদ খুঁজুন…" aria-label="সংবাদ খুঁজুন">
 <div style="height:18px"></div>
 <div style="display:grid;gap:16px" id="newsList"></div>
@@ -456,7 +506,12 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 <section class="view" id="view-blood">
 <div class="crumb"><a href="#/">প্রথম পাতা</a> › রক্তদাতা</div>
 <div class="secHead"><div class="kicker">Blood Donors</div><h2>রক্তের বন্ধন — রক্তদাতা খুঁজুন</h2><p>রক্তের গ্রুপ বেছে নিন। আসল দাতাদের নাম ও নম্বর অনুমতি নিয়ে, যাচাই করে যোগ হবে — বানানো নাম-নম্বর এখানে নেই।</p></div>
+<div class="secHead" style="margin-top:10px"><div class="kicker">Urgent Requests</div><h2 style="font-size:clamp(24px,3.6vw,32px)">জরুরি রক্তের অনুরোধ</h2><p>অনুমোদিত অনুরোধগুলো এখানে আছে — গ্রুপ মিললে সরাসরি কল করুন। নিজের বা পরিচিতের জন্য নিচের ফর্মে অনুরোধ জমা দিন।</p></div>
+<div class="notice" id="bloodReqMsg">অনুরোধের তালিকা লোড হচ্ছে…</div>
+<div class="urgentGrid" id="bloodRequestList"></div>
+<div class="secHead"><div class="kicker">Find Donors</div><h2 style="font-size:clamp(24px,3.6vw,32px)">রক্তদাতা খুঁজুন</h2><p>রক্তের গ্রুপ বেছে নিন, চাইলে নাম বা পাড়া লিখে খুঁজুন।</p></div>
 <div class="chips" id="bloodChips"></div>
+<input class="search" id="donorSearch" type="search" placeholder="দাতার নাম বা পাড়া লিখে খুঁজুন…" aria-label="রক্তদাতা খুঁজুন">
 <div class="notice" id="bloodMsg">তালিকা লোড হচ্ছে… জরুরি রক্ত লাগলে জাতীয় জরুরি নম্বর <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।</div>
 <div class="dbList" id="donorList"></div>
 <div style="display:grid;gap:16px">
@@ -476,24 +531,42 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 <div class="out" id="donOut" style="margin-top:14px">তথ্য লিখলেই এখানে সাজানো লেখা দেখা যাবে।</div>
 <button class="btn btnNavy" onclick="copyOut('donOut')"> লেখা কপি করুন</button>
 </div></details>
-<details class="card"><summary>জরুরি রক্তের পোস্টার বানান</summary><div class="body">
+<details class="card"><summary>জরুরি রক্তের অনুরোধ জমা দিন</summary><div class="body">
+<p>অনুরোধ জমা দিতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। যাচাই ও অনুমোদনের পর অনুরোধটি এই পাতায় ও প্রথম পাতায় জরুরি কার্ডে দেখা যাবে। খুব জরুরি হলে পাশাপাশি <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।</p>
+<label for="reqName">আপনার নাম (অনুরোধকারী) *</label><input id="reqName">
+<label for="reqPatient">রোগীর নাম (ঐচ্ছিক)</label><input id="reqPatient">
 <label for="needGroup">রক্তের গ্রুপ</label><select id="needGroup"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
 <label for="needBag">কত ব্যাগ *</label><input id="needBag" inputmode="numeric">
 <label for="needPlace">হাসপাতাল / জায়গা *</label><input id="needPlace">
+<label for="reqLocation">এলাকা / ঠিকানা</label><input id="reqLocation">
+<label for="reqDate">কবে লাগবে</label><input id="reqDate" type="date">
+<label for="reqUrgency">জরুরি মাত্রা</label><select id="reqUrgency"><option value="normal">সাধারণ</option><option value="urgent">জরুরি</option><option value="critical">অতি জরুরি</option></select>
 <label for="needPhone">যোগাযোগের নম্বর *</label><input id="needPhone" inputmode="tel">
+<label for="reqDetails">বিস্তারিত (ঐচ্ছিক)</label><textarea id="reqDetails" rows="3"></textarea>
+<label class="consentRow"><input type="checkbox" id="reqConsent"><span>আমি সম্মতি দিচ্ছি — অনুমোদনের পর এই অনুরোধ ও আমার ফোন নম্বর ওয়েবসাইটে প্রকাশ করা যাবে, যাতে রক্তদাতারা কল করতে পারেন। *</span></label>
 <div class="err" id="needErr"></div>
-<div class="out" id="needOut">তথ্য লিখলেই পোস্টারের লেখা তৈরি হবে — কপি করে ফেসবুকে পোস্ট করুন।</div>
-<button class="btn btnGold" onclick="copyOut('needOut')"> লেখা কপি করুন</button>
+<div class="formMsg" id="reqMsg"></div>
+<button class="btn btnGold" id="reqSubmit" type="button">অনুরোধ জমা দিন</button>
+<div class="out" id="needOut" style="margin-top:14px">তথ্য লিখলেই পোস্টারের লেখা তৈরি হবে — কপি করে ফেসবুকে পোস্ট করুন।</div>
+<button class="btn btnNavy" onclick="copyOut('needOut')">পোস্টারের লেখা কপি করুন</button>
 </div></details>
 </div>
 <p style="color:var(--muted);margin-top:16px">রক্ত দেওয়ার আগে দাতার শেষ রক্তদানের তারিখ ও শারীরিক সুস্থতা জেনে নিন। সাধারণত সুস্থ প্রাপ্তবয়স্ক মানুষ প্রতি ৩–৪ মাসে একবার রক্ত দিতে পারেন।</p>
+</section>
+
+<section class="view" id="view-emergency">
+<div class="crumb"><a href="#/">প্রথম পাতা</a> › জরুরি নম্বর</div>
+<div class="secHead"><div class="kicker">Emergency Numbers</div><h2>জরুরি নম্বর</h2><p>নম্বরে চাপ দিলেই কল যাবে। জাতীয় জরুরি সেবা <a href="tel:999"><b>৯৯৯</b></a> সারা দেশে টোল ফ্রি — পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্সের জন্য। স্থানীয় নম্বর যাচাই করা হলেই এখানে বসবে, অনুমান করে কোনো নম্বর দেওয়া হয়নি।</p></div>
+<div class="notice" id="emergencyMsg">নম্বরের তালিকা লোড হচ্ছে…</div>
+<div class="grid" id="emergencyGrid"></div>
+<p style="color:var(--muted);margin-top:16px">কোনো নম্বর জানা থাকলে বা ভুল দেখলে পরিচালককে জানান — যাচাই করে অ্যাডমিন প্যানেল থেকে বসানো হবে।</p>
 </section>
 
 <section class="view" id="view-government">
 <div class="crumb"><a href="#/">প্রথম পাতা</a> › সরকারি সেবা</div>
 <div class="secHead"><div class="kicker">Government Services</div><h2>সরকারি সেবা ও জরুরি নম্বর</h2><p>দালাল ছাড়া সরাসরি সরকারি ওয়েবসাইটে যান — ঠিকানা .gov.bd কিনা দেখে নিন, কারও পাঠানো লিংকে পরিচয়পত্রের তথ্য বা ওটিপি দেবেন না।</p></div>
 <div class="grid" id="govtGrid"></div>
-<div class="secHead"><h2>জরুরি নম্বর</h2><p>নম্বরে চাপ দিলেই কল যাবে।</p></div>
+<div class="secHead"><h2>জরুরি নম্বর</h2><p>নম্বরে চাপ দিলেই কল যাবে। সব জরুরি ও স্থানীয় নম্বর একসঙ্গে পেতে <a href="#/emergency"><b>জরুরি নম্বরের পাতা</b></a> দেখুন।</p></div>
 <div class="grid" id="emgGrid"></div>
 </section>
 
@@ -600,6 +673,35 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 <div class="card" id="adminPanel" style="display:none">
 <h3>অ্যাডমিন প্যানেল</h3>
 <p style="color:var(--muted)">সব অবস্থার জমা এখানে দেখা যাবে — যাচাই বাকি, অনুমোদিত ও বাতিল। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। প্রতিটি তথ্য সম্পাদনা করা ও মুছে ফেলাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
+<div class="adminBox" id="adminNewsBox">
+<h4>গ্রামের খবর পোস্ট করুন</h4>
+<p style="color:var(--muted);margin:0">পরিচালক হিসেবে খবর সরাসরি প্রকাশ হবে। ছবি দিলে খবরের সঙ্গে দেখা যাবে। সাধারণ ব্যবহারকারীর পাঠানো খবর নিচের তালিকায় যাচাই বাকি অবস্থায় আসবে।</p>
+<label for="adminNewsTitle">খবরের শিরোনাম *</label><input id="adminNewsTitle">
+<label for="adminNewsCategory">বিভাগ</label><select id="adminNewsCategory"><option>গ্রামের খবর</option><option>কৃষি</option><option>শিক্ষা</option><option>খেলাধুলা</option><option>ধর্মীয়</option><option>উন্নয়ন</option><option>অন্যান্য</option></select>
+<label for="adminNewsBody">বিস্তারিত লিখুন *</label><textarea id="adminNewsBody" rows="5"></textarea>
+<label for="adminNewsPhoto">ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><img id="adminNewsPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="adminNewsPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
+<label for="adminNewsStatus">অবস্থা</label><select id="adminNewsStatus"><option value="approved">সরাসরি প্রকাশ করুন</option><option value="pending">যাচাই বাকি রাখুন</option></select>
+<div class="err" id="adminNewsErr"></div>
+<div class="formMsg" id="adminNewsMsg"></div>
+<button class="btn btnGold" id="adminNewsSubmit" type="button">খবর পোস্ট করুন</button>
+</div>
+<div class="adminBox" id="adminEmergencyBox">
+<h4>জরুরি নম্বর ব্যবস্থাপনা</h4>
+<p style="color:var(--muted);margin:0">যাচাই করা নম্বরই বসান। নম্বর খালি রাখলে ওয়েবসাইটে “তথ্য যাচাই চলছে” দেখাবে।</p>
+<div id="adminEmergencyList"><p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p></div>
+<label for="emgLabel">নাম *</label><input id="emgLabel" placeholder="যেমন: ফায়ার সার্ভিস (দাউদকান্দি)">
+<label for="emgNumber">নম্বর</label><input id="emgNumber" inputmode="tel" placeholder="যাচাই করা নম্বর লিখুন">
+<label for="emgNote">নোট</label><input id="emgNote">
+<label for="emgSort">ক্রম (ছোট সংখ্যা আগে)</label><input id="emgSort" inputmode="numeric">
+<label class="consentRow"><input type="checkbox" id="emgVerified"><span>এই নম্বরটি যাচাই করা</span></label>
+<div class="err" id="emgErr"></div>
+<div class="formMsg" id="emgMsg"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btnGold" id="emgSaveBtn" type="button">নম্বর সংরক্ষণ করুন</button>
+<button class="btn" id="emgCancelBtn" type="button" style="display:none">সম্পাদনা বাতিল</button>
+</div>
+</div>
 <div class="visitorBox" id="visitorBox">
 <h4>ভিজিটর হিসাব</h4>
 <p style="color:var(--muted);margin:0">ওয়েবসাইট কয়জন দেখছেন — আজকের ও মোট হিসাব, বাংলাদেশ সময় অনুযায়ী। কারো ব্যক্তিগত তথ্য রাখা হয় না।</p>
@@ -665,7 +767,7 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 <div class="toast" id="toast"></div>
 
 <script>
-const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["blood","রক্তদাতা"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
+const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["blood","রক্তদাতা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
 const nav=document.getElementById('mainNav'),foot=document.getElementById('footNav');
 MENUS.forEach(([id,label])=>{
   const a=document.createElement('a');a.textContent=label;a.href='#/'+id;a.dataset.view=id||'home';nav.appendChild(a);
@@ -856,7 +958,7 @@ const EMG=[["<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke=
 document.getElementById('emgGrid').innerHTML=EMG.map(([ic,n,d,tel])=>
 `<a class="card" href="tel:${tel}"><div class="icon">${ic}</div><h3>${n}</h3><p>${d}</p><span class="more"> কল করুন</span></a>`).join('');
 
-const GROUPS=["A+","A-","B+","B-","O+","O-","AB+","AB-"];
+const GROUPS=["সব","A+","A-","B+","B-","O+","O-","AB+","AB-"];
 const bc=document.getElementById('bloodChips');
 GROUPS.forEach(g=>{const b=document.createElement('button');b.className='chip';b.textContent=g;
 b.onclick=()=>{bc.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));b.classList.add('active');
@@ -1029,7 +1131,7 @@ route();
       ? "<p>শেষ রক্তদান: " + esc(d.last_donation_date) + "</p>" : "";
     var avail = d.is_available === false
       ? "<p>এখন রক্ত দিতে পারছেন না বলে জানিয়েছেন।</p>" : "";
-    return '<div class="dbCard"><div class="dbCardHead">' + roundPhotoHtml(d.photo_url, d.full_name)
+    return '<div class="dbCard" data-donor-search="' + esc(((d.full_name || "") + " " + (d.para || "") + " " + (d.blood_group || "")).toLowerCase()) + '"><div class="dbCardHead">' + roundPhotoHtml(d.photo_url, d.full_name)
       + '<div><span class="dbTag">' + esc(d.blood_group) + '</span>'
       + "<h3>" + esc(d.full_name) + "</h3></div></div>"
       + (d.para ? "<p>পাড়া / এলাকা: " + esc(d.para) + "</p>" : "")
@@ -1073,7 +1175,8 @@ route();
     b.onclick = function(){
       document.querySelectorAll("#bloodChips .chip").forEach(function(c){ c.classList.remove("active"); });
       b.classList.add("active");
-      loadDonors(b.textContent.trim());
+      var g = b.textContent.trim();
+      loadDonors(g === "সব" ? null : g);
     };
   });
 
@@ -1137,7 +1240,8 @@ route();
     { table: "volunteers",      label: "স্বেচ্ছাসেবী",          title: ["full_name"] },
     { table: "lost_found",      label: "হারানো-পাওয়া",        title: ["item_name"] },
     { table: "help_requests",   label: "মানবিক সহায়তা",       title: ["title", "requester_name"] },
-    { table: "submissions",     label: "জনগণের তথ্য জমা",     title: ["title"] }
+    { table: "submissions",     label: "জনগণের তথ্য জমা",     title: ["title"] },
+    { table: "news_posts",      label: "গ্রামের খবর",          title: ["title"] }
   ];
   function isReviewer(){
     return currentRoles.indexOf("admin") >= 0
@@ -1291,6 +1395,7 @@ route();
   function adminDetails(row){
     var fields = [
       ["blood_group", "রক্তের গ্রুপ"], ["bags_needed", "ব্যাগ লাগবে"],
+      ["patient_name", "রোগীর নাম"], ["needed_by", "কবে লাগবে"],
       ["hospital", "হাসপাতাল"], ["country", "দেশ"], ["city", "শহর"],
       ["occupation", "পেশা"], ["profession", "পেশা"], ["workplace", "কর্মস্থল"],
       ["category", "বিভাগ"], ["employer", "প্রতিষ্ঠান"], ["location", "স্থান"],
@@ -1418,6 +1523,9 @@ route();
       loadAdminPanel();
       loadDonors(currentGroup);
       loadExpatriates();
+      loadBloodRequests();
+      loadVillageNews();
+      loadEmergencyNumbers();
       loadMyStatus();
     }).catch(function(){
       if (msg) msg.textContent = word + " হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
@@ -1494,6 +1602,11 @@ route();
       ["title", "শিরোনাম", "text", true], ["description", "বিবরণ", "textarea"],
       ["para", "পাড়া / এলাকা", "text"], ["urgency", "জরুরি মাত্রা", "select", URGENCY_OPTS],
       ["phone", "মোবাইল নম্বর", "text"]
+    ],
+    news_posts: [
+      ["title", "শিরোনাম", "text", true],
+      ["category", "বিভাগ", "select", ["গ্রামের খবর", "কৃষি", "শিক্ষা", "খেলাধুলা", "ধর্মীয়", "উন্নয়ন", "অন্যান্য"]],
+      ["body", "বিস্তারিত", "textarea", true]
     ],
     submissions: [
       ["category", "বিভাগ", "text"], ["title", "শিরোনাম", "text", true],
@@ -1618,6 +1731,9 @@ route();
         loadAdminPanel();
         loadDonors(currentGroup);
         loadExpatriates();
+        loadBloodRequests();
+        loadVillageNews();
+        loadEmergencyNumbers();
         loadMyStatus();
       }).catch(function(){
         if (msg) msg.textContent = "সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
@@ -1660,6 +1776,9 @@ route();
       loadAdminPanel();
       loadDonors(currentGroup);
       loadExpatriates();
+      loadBloodRequests();
+      loadVillageNews();
+      loadEmergencyNumbers();
       loadMyStatus();
     }).catch(function(){
       if (msg) msg.textContent = "মুছে ফেলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
@@ -1715,10 +1834,13 @@ route();
     box.innerHTML = '<p style="color:var(--muted)">আপনার জমা দেওয়া তথ্যের অবস্থা লোড হচ্ছে…</p>';
     Promise.all([
       sb.from("blood_donors").select("blood_group,status").eq("owner_id", currentUser.id),
-      sb.from("expatriates").select("country,status").eq("owner_id", currentUser.id)
+      sb.from("expatriates").select("country,status").eq("owner_id", currentUser.id),
+      sb.from("blood_requests").select("blood_group,status").eq("owner_id", currentUser.id),
+      sb.from("news_posts").select("title,status").eq("owner_id", currentUser.id)
     ]).then(function(results){
       var html = "";
       var donors = results[0].data || [], exps = results[1].data || [];
+      var reqs = (results[2] && results[2].data) || [], myNews = (results[3] && results[3].data) || [];
       donors.forEach(function(d){
         html += '<div class="dbCard"><h3>রক্তদাতা (' + esc(d.blood_group) + ')</h3><p>অবস্থা: '
           + esc(STATUS_BN[d.status] || d.status) + "</p></div>";
@@ -1726,6 +1848,14 @@ route();
       exps.forEach(function(x){
         html += '<div class="dbCard"><h3>প্রবাসী — ' + esc(x.country) + '</h3><p>অবস্থা: '
           + esc(STATUS_BN[x.status] || x.status) + "</p></div>";
+      });
+      reqs.forEach(function(r){
+        html += '<div class="dbCard"><h3>জরুরি রক্তের অনুরোধ (' + esc(r.blood_group) + ')</h3><p>অবস্থা: '
+          + esc(STATUS_BN[r.status] || r.status) + "</p></div>";
+      });
+      myNews.forEach(function(n){
+        html += '<div class="dbCard"><h3>গ্রামের খবর: ' + esc(n.title) + '</h3><p>অবস্থা: '
+          + esc(STATUS_BN[n.status] || n.status) + "</p></div>";
       });
       box.innerHTML = html || '<p style="color:var(--muted)">এখনো কোনো তালিকায় নাম লেখাননি।</p>';
     }).catch(function(){ box.innerHTML = ""; });
@@ -1879,6 +2009,426 @@ route();
     });
   };
 
+  // ---------- ফিচার ব্যাচ ১: জরুরি রক্ত, গ্রামের খবর, জরুরি নম্বর ----------
+  var SETUP_MSG = "এই সুবিধাটি চালু করতে পরিচালককে Supabase-এর SQL Editor-এ feature-batch1-setup.sql ফাইলটি একবার চালাতে হবে।";
+  var URGENCY_BN = { normal: "সাধারণ", urgent: "জরুরি", critical: "অতি জরুরি" };
+  function isMissingTable(err){
+    var m = String((err && (err.message || err.code)) || "");
+    return /relation|table|schema cache|PGRST205|42P01/i.test(m)
+      && /does not exist|not find|not found|PGRST205|42P01/i.test(m);
+  }
+
+  // ----- জরুরি রক্তের অনুরোধ তালিকা -----
+  function bloodRequestCard(r){
+    var urg = r.urgency || "normal";
+    return '<div class="urgentCard">'
+      + '<span class="bloodTag">' + esc(r.blood_group) + '</span> '
+      + '<span class="urgencyTag ' + esc(urg) + '">' + esc(URGENCY_BN[urg] || urg) + "</span>"
+      + "<h3>" + esc(r.blood_group) + " রক্ত লাগবে — " + bnNum(r.bags_needed || 1) + " ব্যাগ</h3>"
+      + (r.patient_name ? "<p>রোগী: " + esc(r.patient_name) + "</p>" : "")
+      + "<p>হাসপাতাল / জায়গা: " + esc(r.hospital || "") + (r.location ? ", " + esc(r.location) : "") + "</p>"
+      + (r.needed_by ? "<p>কবে লাগবে: " + esc(bnDate(r.needed_by)) + "</p>" : "")
+      + (r.details ? "<p>" + esc(r.details) + "</p>" : "")
+      + "<p>অনুরোধকারী: " + esc(r.requester_name || "") + "</p>"
+      + '<p><a class="smallBtn" href="tel:' + esc(r.phone) + '">কল করুন: ' + esc(r.phone) + "</a></p></div>";
+  }
+  function loadBloodRequests(){
+    var listBox = $("bloodRequestList"), msg = $("bloodReqMsg");
+    var homeWrap = $("homeBloodWrap"), homeBox = $("homeBloodRequests");
+    if (!listBox && !homeBox) return;
+    if (!sb) {
+      if (msg) msg.textContent = DB_OFF_MSG;
+      if (homeWrap) homeWrap.style.display = "none";
+      return;
+    }
+    sb.from("blood_requests")
+      .select("requester_name,patient_name,blood_group,bags_needed,hospital,location,needed_by,urgency,phone,details,created_at")
+      .eq("status", "approved").eq("consent_phone_public", true)
+      .order("created_at", { ascending: false }).limit(60)
+      .then(function(res){
+        if (res.error) {
+          // patient_name কলাম না থাকলে সেটি ছাড়া আবার চেষ্টা
+          if (/patient_name/i.test(String(res.error.message || ""))) {
+            return sb.from("blood_requests")
+              .select("requester_name,blood_group,bags_needed,hospital,location,needed_by,urgency,phone,details,created_at")
+              .eq("status", "approved").eq("consent_phone_public", true)
+              .order("created_at", { ascending: false }).limit(60);
+          }
+          return res;
+        }
+        return res;
+      }).then(function(res){
+        if (res.error) {
+          if (msg) msg.textContent = isMissingTable(res.error) ? SETUP_MSG : DB_OFF_MSG;
+          if (listBox) listBox.innerHTML = "";
+          if (homeWrap) homeWrap.style.display = "none";
+          return;
+        }
+        var rank = { critical: 0, urgent: 1, normal: 2 };
+        var rows = (res.data || []).slice().sort(function(a, b){
+          var d = (rank[a.urgency] == null ? 2 : rank[a.urgency])
+                - (rank[b.urgency] == null ? 2 : rank[b.urgency]);
+          if (d) return d;
+          return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+        });
+        if (!rows.length) {
+          if (msg) msg.innerHTML = "এখন কোনো অনুমোদিত জরুরি রক্তের অনুরোধ নেই। প্রয়োজন হলে নিচের ফর্মে অনুরোধ জমা দিন, আর খুব জরুরি হলে "
+            + '<a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।';
+          if (listBox) listBox.innerHTML = "";
+          if (homeWrap) homeWrap.style.display = "none";
+          return;
+        }
+        if (msg) msg.innerHTML = "<b>" + bnNum(rows.length) + "</b>টি জরুরি রক্তের অনুরোধ আছে — গ্রুপ মিললে কল করুন।";
+        if (listBox) listBox.innerHTML = rows.map(bloodRequestCard).join("");
+        if (homeBox && homeWrap) {
+          homeBox.innerHTML = rows.slice(0, 4).map(bloodRequestCard).join("");
+          homeWrap.style.display = "";
+        }
+      }).catch(function(){
+        if (msg) msg.textContent = DB_OFF_MSG;
+        if (homeWrap) homeWrap.style.display = "none";
+      });
+  }
+
+  // ----- জরুরি রক্তের অনুরোধ জমা -----
+  if ($("reqSubmit")) $("reqSubmit").onclick = function(){
+    var msg = $("reqMsg"); msg.textContent = ""; $("needErr").textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    var name = $("reqName").value.trim(), phone = $("needPhone").value.trim();
+    var bags = parseInt($("needBag").value, 10), hospital = $("needPlace").value.trim();
+    if (!name || !hospital || phone.length < 6 || !(bags >= 1 && bags <= 50)) {
+      $("needErr").textContent = "আপনার নাম, হাসপাতাল/জায়গা, সঠিক মোবাইল নম্বর ও ব্যাগের সংখ্যা (১–৫০) লিখুন।";
+      return;
+    }
+    if (!$("reqConsent").checked) {
+      $("needErr").textContent = "প্রকাশে সম্মতির ঘরে টিক দিন, নইলে অনুরোধটি প্রকাশ করা যাবে না।";
+      return;
+    }
+    var payload = {
+      owner_id: currentUser.id,
+      requester_name: name,
+      patient_name: $("reqPatient").value.trim() || null,
+      blood_group: $("needGroup").value,
+      bags_needed: bags,
+      hospital: hospital,
+      location: $("reqLocation").value.trim() || null,
+      needed_by: $("reqDate").value || null,
+      urgency: $("reqUrgency").value,
+      phone: phone,
+      details: $("reqDetails").value.trim() || null,
+      consent_phone_public: true,
+      status: "pending"
+    };
+    $("reqSubmit").disabled = true;
+    msg.textContent = "অনুরোধ জমা দেওয়া হচ্ছে…";
+    sb.from("blood_requests").insert(payload).then(function(res){
+      if (res.error && /patient_name/i.test(String(res.error.message || ""))) {
+        var p2 = Object.assign({}, payload); delete p2.patient_name;
+        return sb.from("blood_requests").insert(p2).then(function(res2){
+          res2.patientDropped = true; return res2;
+        });
+      }
+      return res;
+    }).then(function(res){
+      $("reqSubmit").disabled = false;
+      if (res.error) { msg.textContent = "জমা হয়নি। " + DB_OFF_MSG; return; }
+      msg.textContent = "ধন্যবাদ, অনুরোধ জমা পড়েছে। যাচাই ও অনুমোদনের পর এই পাতায় ও প্রথম পাতায় জরুরি কার্ডে দেখা যাবে।"
+        + (res.patientDropped ? " " + SETUP_MSG : "");
+      loadMyStatus();
+    }).catch(function(){ $("reqSubmit").disabled = false; msg.textContent = DB_OFF_MSG; });
+  };
+
+  // ----- রক্তদাতা নাম/পাড়া দিয়ে খোঁজা -----
+  if ($("donorSearch")) $("donorSearch").addEventListener("input", function(){
+    var q = $("donorSearch").value.trim().toLowerCase();
+    document.querySelectorAll("#donorList [data-donor-search]").forEach(function(card){
+      card.style.display = (!q || card.getAttribute("data-donor-search").indexOf(q) >= 0) ? "" : "none";
+    });
+  });
+
+  // ----- গ্রামের খবর -----
+  var villageNewsCache = {};
+  function villageNewsCard(n){
+    var photo = n.photo_url
+      ? '<img src="' + esc(n.photo_url) + '" alt="' + esc(n.title) + '" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;newsNoPhoto&quot;>গ্রামের খবর</div>\'">'
+      : '<div class="newsNoPhoto">গ্রামের খবর</div>';
+    return '<button class="card villageNewsCard" type="button" data-village-news="' + esc(n.id) + '">'
+      + photo
+      + "<div><span class=\"badge\">" + esc(n.category || "গ্রামের খবর") + "</span> "
+      + '<span class="badge pending">' + esc(bnDate(n.created_at)) + "</span>"
+      + '<h3 style="margin-top:8px">' + esc(n.title) + "</h3>"
+      + "<p>" + esc(String(n.body || "").slice(0, 160)) + (String(n.body || "").length > 160 ? "…" : "") + "</p>"
+      + '<span class="more">বিস্তারিত পড়ুন</span></div></button>';
+  }
+  function villageNewsDetail(id){
+    var n = villageNewsCache[id];
+    if (!n) return;
+    openModal(
+      '<span class="badge">' + esc(n.category || "গ্রামের খবর") + '</span> '
+      + '<span class="badge pending">' + esc(bnDate(n.created_at)) + "</span>"
+      + "<h3>" + esc(n.title) + "</h3>"
+      + (n.photo_url ? '<img class="modalPhoto" src="' + esc(n.photo_url) + '" alt="' + esc(n.title) + '" onerror="this.style.display=\'none\'">' : "")
+      + String(n.body || "").split(/\n+/).map(function(p){ return "<p>" + esc(p) + "</p>"; }).join("")
+      + '<div class="placeBtns"><button class="smallBtn alt" type="button" id="villageNewsShare">শেয়ার করুন</button>'
+      + '<button class="smallBtn alt" type="button" id="villageNewsCopy">লিংক কপি</button></div>'
+    );
+    var sh = $("villageNewsShare"), cp = $("villageNewsCopy");
+    if (sh) sh.onclick = function(){ if (window.sharePage) sharePage(n.title); };
+    if (cp) cp.onclick = function(){ if (window.copyText) copyText(location.href); };
+  }
+  document.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-village-news]") : null;
+    if (btn) villageNewsDetail(btn.getAttribute("data-village-news"));
+  });
+  function loadVillageNews(){
+    var listBox = $("villageNewsList"), msg = $("villageNewsMsg"), homeBox = $("homeVillageNews");
+    if (!listBox && !homeBox) return;
+    if (!sb) {
+      if (msg) msg.textContent = DB_OFF_MSG;
+      return;
+    }
+    sb.from("news_posts")
+      .select("id,title,body,category,photo_url,created_at")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false }).limit(30)
+      .then(function(res){
+        if (res.error) {
+          if (msg) msg.textContent = isMissingTable(res.error) ? SETUP_MSG : DB_OFF_MSG;
+          if (listBox) listBox.innerHTML = "";
+          if (homeBox) homeBox.innerHTML = "";
+          return;
+        }
+        var rows = res.data || [];
+        villageNewsCache = {};
+        rows.forEach(function(n){ villageNewsCache[n.id] = n; });
+        if (!rows.length) {
+          if (msg) msg.textContent = "গ্রামের খবর এখনো প্রকাশ হয়নি। নিচের ফর্মে খবর পাঠান — যাচাই ও অনুমোদনের পর এখানে দেখা যাবে।";
+          if (listBox) listBox.innerHTML = "";
+          if (homeBox) homeBox.innerHTML = "";
+          return;
+        }
+        if (msg) msg.innerHTML = "<b>" + bnNum(rows.length) + "</b>টি গ্রামের খবর প্রকাশিত হয়েছে।";
+        if (listBox) listBox.innerHTML = rows.map(villageNewsCard).join("");
+        if (homeBox) homeBox.innerHTML = rows.slice(0, 3).map(villageNewsCard).join("");
+      }).catch(function(){
+        if (msg) msg.textContent = DB_OFF_MSG;
+      });
+  }
+  function submitVillageNews(opts){
+    var msg = $(opts.msgId); msg.textContent = ""; $(opts.errId).textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    var title = $(opts.titleId).value.trim(), body = $(opts.bodyId).value.trim();
+    if (title.length < 2 || body.length < 2) {
+      $(opts.errId).textContent = "শিরোনাম ও বিস্তারিত লেখা দুটোই লিখুন।";
+      return;
+    }
+    var photoFile = $(opts.photoId) && $(opts.photoId).files && $(opts.photoId).files[0];
+    if (photoFile && photoFileError(photoFile)) { $(opts.errId).textContent = photoFileError(photoFile); return; }
+    var btn = $(opts.btnId); btn.disabled = true;
+    msg.textContent = photoFile ? "ছবি আপলোড হচ্ছে…" : "খবর জমা দেওয়া হচ্ছে…";
+    uploadPhoto(photoFile, "news_posts").then(function(photoUrl){
+      var payload = {
+        owner_id: currentUser.id,
+        title: title,
+        body: body,
+        category: $(opts.categoryId).value,
+        status: opts.status
+      };
+      if (photoUrl) payload.photo_url = photoUrl;
+      return sb.from("news_posts").insert(payload).then(function(res){
+        btn.disabled = false;
+        if (res.error) {
+          msg.textContent = isMissingTable(res.error) ? SETUP_MSG : ("জমা হয়নি। " + DB_OFF_MSG);
+          return;
+        }
+        msg.textContent = opts.status === "approved"
+          ? "হয়ে গেছে — খবরটি প্রকাশিত হয়েছে।"
+          : "ধন্যবাদ, খবর জমা পড়েছে। যাচাই ও অনুমোদনের পর প্রকাশ হবে।";
+        if (photoFile && !photoUrl) msg.textContent += " " + PHOTO_OFF_MSG;
+        $(opts.titleId).value = ""; $(opts.bodyId).value = "";
+        if ($(opts.photoId)) $(opts.photoId).value = "";
+        var prev = $(opts.previewId);
+        if (prev) { prev.style.display = "none"; prev.removeAttribute("src"); }
+        loadVillageNews();
+        loadMyStatus();
+        if (isReviewer()) loadAdminPanel();
+      });
+    }).catch(function(){ btn.disabled = false; msg.textContent = DB_OFF_MSG; });
+  }
+  bindPhotoPreview("newsPhoto", "newsPhotoPreview");
+  bindPhotoPreview("adminNewsPhoto", "adminNewsPhotoPreview");
+  if ($("newsSubmit")) $("newsSubmit").onclick = function(){
+    submitVillageNews({
+      titleId: "newsTitle", bodyId: "newsBody", categoryId: "newsCategory",
+      photoId: "newsPhoto", previewId: "newsPhotoPreview",
+      btnId: "newsSubmit", msgId: "newsMsg", errId: "newsErr", status: "pending"
+    });
+  };
+  if ($("adminNewsSubmit")) $("adminNewsSubmit").onclick = function(){
+    if (!isReviewer()) { $("adminNewsMsg").textContent = "শুধু পরিচালকেরা এখান থেকে খবর পোস্ট করতে পারবেন।"; return; }
+    submitVillageNews({
+      titleId: "adminNewsTitle", bodyId: "adminNewsBody", categoryId: "adminNewsCategory",
+      photoId: "adminNewsPhoto", previewId: "adminNewsPhotoPreview",
+      btnId: "adminNewsSubmit", msgId: "adminNewsMsg", errId: "adminNewsErr",
+      status: $("adminNewsStatus").value
+    });
+  };
+
+  // ----- জরুরি নম্বর -----
+  var EMERGENCY_FALLBACK = [
+    { label: "জাতীয় জরুরি সেবা", number: "999", note: "পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স — সারা দেশে টোল ফ্রি", is_verified: true },
+    { label: "ফায়ার সার্ভিস (দাউদকান্দি)", number: null, note: "স্থানীয় স্টেশনের নম্বর যাচাই চলছে", is_verified: false },
+    { label: "হাসপাতাল / অ্যাম্বুলেন্স", number: null, note: "কাছের হাসপাতালের নম্বর যাচাই চলছে", is_verified: false },
+    { label: "পুলিশ (দাউদকান্দি থানা)", number: null, note: "থানার নম্বর যাচাই চলছে", is_verified: false },
+    { label: "ইলিয়টগঞ্জ দক্ষিণ ইউনিয়ন পরিষদ", number: null, note: "ইউনিয়ন পরিষদের নম্বর যাচাই চলছে", is_verified: false },
+    { label: "কৃষি কল সেন্টার", number: "16123", note: "কৃষি পরামর্শের জাতীয় কল সেন্টার", is_verified: true },
+    { label: "প্রবাসবন্ধু কল সেন্টার", number: "16135", note: "প্রবাসীদের জন্য টোল ফ্রি কল সেন্টার", is_verified: true }
+  ];
+  var emergencyCache = {};
+  var emergencyEditId = null;
+  function bnDigits(t){
+    return String(t == null ? "" : t).replace(/[0-9]/g, function(d){ return "০১২৩৪৫৬৭৮৯"[Number(d)]; });
+  }
+  function emergencyCard(n){
+    var num = n.number ? String(n.number).trim() : "";
+    var inner = '<div class="icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></div>'
+      + "<h3>" + esc(n.label) + "</h3>"
+      + (num
+          ? '<span class="bigNum">' + esc(bnDigits(num)) + "</span>"
+          : '<p class="pendingNum">তথ্য যাচাই চলছে</p>')
+      + (n.note ? "<p>" + esc(n.note) + "</p>" : "")
+      + (num
+          ? '<span class="badge">' + (n.is_verified ? "যাচাই করা নম্বর" : "নম্বর") + '</span> <span class="more">কল করুন</span>'
+          : '<span class="badge pending">যাচাই বাকি</span>');
+    return num
+      ? '<a class="card emgNumCard" href="tel:' + esc(num.replace(/[^0-9+]/g, "")) + '">' + inner + "</a>"
+      : '<div class="card emgNumCard">' + inner + "</div>";
+  }
+  function renderEmergency(rows, setupNeeded){
+    var grid = $("emergencyGrid"), msg = $("emergencyMsg");
+    if (grid) grid.innerHTML = rows.map(emergencyCard).join("");
+    if (msg) {
+      msg.innerHTML = setupNeeded
+        ? SETUP_MSG + ' এর মধ্যে জরুরি প্রয়োজনে <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।'
+        : 'নম্বরে চাপ দিলেই কল যাবে। যাচাই করা নম্বরে “যাচাই করা নম্বর” লেখা আছে; বাকিগুলোর তথ্য যাচাই চলছে।';
+    }
+    renderAdminEmergency(rows, setupNeeded);
+  }
+  function renderAdminEmergency(rows, setupNeeded){
+    var box = $("adminEmergencyList");
+    if (!box) return;
+    if (setupNeeded) {
+      box.innerHTML = '<p style="color:var(--muted)">' + SETUP_MSG + "</p>";
+      return;
+    }
+    if (!rows.length) {
+      box.innerHTML = '<p style="color:var(--muted)">এখনো কোনো নম্বর বসানো হয়নি। নিচের ফর্মে যোগ করুন।</p>';
+      return;
+    }
+    box.innerHTML = rows.map(function(n){
+      return '<div class="emgAdminRow"><div style="flex:1;min-width:180px"><b>' + esc(n.label) + "</b>"
+        + '<div style="color:var(--muted);font-size:14px">'
+        + (n.number ? esc(bnDigits(n.number)) + (n.is_verified ? " · যাচাই করা" : " · যাচাই বাকি") : "নম্বর বসানো হয়নি — তথ্য যাচাই চলছে")
+        + (n.note ? "<br>" + esc(n.note) : "") + "</div></div>"
+        + '<button class="btnEdit" type="button" data-emg-edit="' + esc(n.id || "") + '">সম্পাদনা</button>'
+        + '<button class="btnDelete" type="button" data-emg-delete="' + esc(n.id || "") + '">মুছে ফেলুন</button></div>';
+    }).join("");
+  }
+  function loadEmergencyNumbers(){
+    if (!sb) { renderEmergency(EMERGENCY_FALLBACK, false); return; }
+    sb.from("emergency_numbers")
+      .select("id,label,number,note,category,sort_order,is_verified")
+      .order("sort_order", { ascending: true }).order("label", { ascending: true })
+      .then(function(res){
+        if (res.error) { renderEmergency(EMERGENCY_FALLBACK, isMissingTable(res.error)); return; }
+        var rows = res.data || [];
+        emergencyCache = {};
+        rows.forEach(function(n){ if (n.id) emergencyCache[n.id] = n; });
+        renderEmergency(rows.length ? rows : EMERGENCY_FALLBACK, false);
+      }).catch(function(){ renderEmergency(EMERGENCY_FALLBACK, false); });
+  }
+  function resetEmergencyForm(){
+    emergencyEditId = null;
+    ["emgLabel", "emgNumber", "emgNote", "emgSort"].forEach(function(id){ if ($(id)) $(id).value = ""; });
+    if ($("emgVerified")) $("emgVerified").checked = false;
+    if ($("emgCancelBtn")) $("emgCancelBtn").style.display = "none";
+    if ($("emgSaveBtn")) $("emgSaveBtn").textContent = "নম্বর সংরক্ষণ করুন";
+  }
+  if ($("adminEmergencyList")) $("adminEmergencyList").addEventListener("click", function(ev){
+    var editBtn = ev.target.closest ? ev.target.closest("[data-emg-edit]") : null;
+    var delBtn = ev.target.closest ? ev.target.closest("[data-emg-delete]") : null;
+    var msg = $("emgMsg");
+    if (editBtn) {
+      var n = emergencyCache[editBtn.getAttribute("data-emg-edit")];
+      if (!n) { if (msg) msg.textContent = SETUP_MSG; return; }
+      emergencyEditId = n.id;
+      $("emgLabel").value = n.label || "";
+      $("emgNumber").value = n.number || "";
+      $("emgNote").value = n.note || "";
+      $("emgSort").value = n.sort_order == null ? "" : n.sort_order;
+      $("emgVerified").checked = !!n.is_verified;
+      $("emgCancelBtn").style.display = "";
+      $("emgSaveBtn").textContent = "বদল সংরক্ষণ করুন";
+      $("emgLabel").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (delBtn) {
+      var row = emergencyCache[delBtn.getAttribute("data-emg-delete")];
+      if (!row) { if (msg) msg.textContent = SETUP_MSG; return; }
+      if (!window.confirm("“" + row.label + "” — এই নম্বরটি মুছে ফেলবেন?")) return;
+      delBtn.disabled = true;
+      sb.from("emergency_numbers").delete().eq("id", row.id).select("id").then(function(res){
+        if (res.error || !res.data || !res.data.length) {
+          if (msg) msg.textContent = "মুছে ফেলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+          delBtn.disabled = false;
+          return;
+        }
+        if (msg) msg.textContent = "হয়ে গেছে — নম্বরটি মুছে ফেলা হয়েছে।";
+        resetEmergencyForm();
+        loadEmergencyNumbers();
+      }).catch(function(){
+        if (msg) msg.textContent = "মুছে ফেলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+        delBtn.disabled = false;
+      });
+    }
+  });
+  if ($("emgCancelBtn")) $("emgCancelBtn").onclick = function(){ resetEmergencyForm(); $("emgMsg").textContent = ""; };
+  if ($("emgSaveBtn")) $("emgSaveBtn").onclick = function(){
+    var msg = $("emgMsg"); msg.textContent = ""; $("emgErr").textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser || !isReviewer()) { msg.textContent = "শুধু পরিচালকেরা জরুরি নম্বর বসাতে পারবেন।"; return; }
+    var label = $("emgLabel").value.trim();
+    if (label.length < 2) { $("emgErr").textContent = "নাম লিখুন।"; return; }
+    var sortVal = parseInt($("emgSort").value, 10);
+    var payload = {
+      label: label,
+      number: $("emgNumber").value.trim() || null,
+      note: $("emgNote").value.trim() || null,
+      sort_order: isNaN(sortVal) ? 100 : sortVal,
+      is_verified: !!$("emgVerified").checked,
+      updated_by: currentUser.id
+    };
+    $("emgSaveBtn").disabled = true;
+    msg.textContent = "সংরক্ষণ করা হচ্ছে…";
+    var req = emergencyEditId
+      ? sb.from("emergency_numbers").update(payload).eq("id", emergencyEditId).select("id")
+      : sb.from("emergency_numbers").insert(payload).select("id");
+    req.then(function(res){
+      $("emgSaveBtn").disabled = false;
+      if (res.error || !res.data || !res.data.length) {
+        msg.textContent = isMissingTable(res.error) ? SETUP_MSG
+          : "সংরক্ষণ হয়নি। একই নামে আগেই নম্বর থাকলে সেটি সম্পাদনা করুন, নয়তো ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+        return;
+      }
+      msg.textContent = "হয়ে গেছে — জরুরি নম্বর সংরক্ষণ করা হয়েছে।";
+      resetEmergencyForm();
+      loadEmergencyNumbers();
+    }).catch(function(){ $("emgSaveBtn").disabled = false; msg.textContent = DB_OFF_MSG; });
+  };
+
+
   // ---------- শুরু ----------
   if (sb) {
     sb.auth.getSession().then(function(res){
@@ -1896,6 +2446,9 @@ route();
   loadFooterVisitCount();
   loadDonors(null);
   loadExpatriates();
+  loadBloodRequests();
+  loadVillageNews();
+  loadEmergencyNumbers();
 })();
 </script>
 </body>
