@@ -275,6 +275,10 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 /* অ্যাডমিন সেকশন ট্যাব */
 .adminTabs{position:sticky;top:var(--headerH,140px);z-index:900;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin:14px -2px 4px;background:var(--surface);border-bottom:2px solid var(--gold);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .adminTabs::-webkit-scrollbar{display:none}
+.userRoleBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.userRoleBtns button{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 16px;font-weight:700;font-family:inherit;min-height:44px}
+.userRoleBtns button.on{background:var(--navy);color:var(--gold);border-color:var(--gold)}
+.userRoleBtns button:disabled{opacity:.45}
 .adminTabBtn{flex:none;display:flex;align-items:center;gap:8px;background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:12px 18px;border-radius:999px;font-weight:700;font-size:15.5px;min-height:48px;white-space:nowrap}
 .adminTabBtn.active{background:var(--navy);color:var(--gold);border-color:var(--gold)}
 .adminTabBadge{display:inline-block;background:var(--gold);color:var(--navy);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;line-height:1.5}
@@ -915,9 +919,9 @@ button.newsOpen:focus-visible,button.villageNewsOpen:focus-visible{outline:2px s
 </div>
 
 <div class="card" id="adminPanel" style="display:none">
-<h3>অ্যাডমিন প্যানেল</h3>
-<p style="color:var(--muted)">সবকিছু আলাদা আলাদা সেকশনে সাজানো — উপরের ট্যাবে চাপ দিলেই ওই সেকশন খুলবে, যেমন প্রবাসীরা প্রবাসী সেকশনে, রক্তদাতারা রক্তদাতা সেকশনে। প্রতিটি ট্যাবে মোট ও যাচাই-বাকি সংখ্যা দেখা যাবে। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। সম্পাদনা ও মোছাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
-<nav class="adminTabs" id="adminTabs" role="tablist" aria-label="অ্যাডমিন সেকশন"><button class="adminTabBtn active" type="button" role="tab" aria-selected="true" data-admin-section="summary">সারসংক্ষেপ<span class="adminTabBadge" data-admin-badge="summary">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_donors">রক্তদাতা<span class="adminTabBadge" data-admin-badge="blood_donors">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_requests">জরুরি রক্ত<span class="adminTabBadge" data-admin-badge="blood_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="expatriates">প্রবাসী<span class="adminTabBadge" data-admin-badge="expatriates">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="news_posts">গ্রামের খবর<span class="adminTabBadge" data-admin-badge="news_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="businesses">ব্যবসা<span class="adminTabBadge" data-admin-badge="businesses">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="jobs">চাকরি<span class="adminTabBadge" data-admin-badge="jobs">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="lost_found">হারানো-পাওয়া<span class="adminTabBadge" data-admin-badge="lost_found">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="help_requests">সহায়তা<span class="adminTabBadge" data-admin-badge="help_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="gallery_photos">গ্যালারি<span class="adminTabBadge" data-admin-badge="gallery_photos">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="emergency">জরুরি নম্বর<span class="adminTabBadge" data-admin-badge="emergency">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="submissions">যোগাযোগ/মতামত<span class="adminTabBadge" data-admin-badge="submissions">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="residents">বাসিন্দা<span class="adminTabBadge" data-admin-badge="residents">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="professionals">পেশাজীবী<span class="adminTabBadge" data-admin-badge="professionals">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="volunteers">স্বেচ্ছাসেবী<span class="adminTabBadge" data-admin-badge="volunteers">…</span></button></nav>
+<h3 id="adminPanelTitle">অ্যাডমিন প্যানেল</h3>
+<p style="color:var(--muted)" id="adminPanelIntro">সবকিছু আলাদা আলাদা সেকশনে সাজানো — উপরের ট্যাবে চাপ দিলেই ওই সেকশন খুলবে, যেমন প্রবাসীরা প্রবাসী সেকশনে, রক্তদাতারা রক্তদাতা সেকশনে। প্রতিটি ট্যাবে মোট ও যাচাই-বাকি সংখ্যা দেখা যাবে। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। সম্পাদনা ও মোছাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
+<nav class="adminTabs" id="adminTabs" role="tablist" aria-label="অ্যাডমিন সেকশন"><button class="adminTabBtn active" type="button" role="tab" aria-selected="true" data-admin-section="summary">সারসংক্ষেপ<span class="adminTabBadge" data-admin-badge="summary">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_donors">রক্তদাতা<span class="adminTabBadge" data-admin-badge="blood_donors">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_requests">জরুরি রক্ত<span class="adminTabBadge" data-admin-badge="blood_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="expatriates">প্রবাসী<span class="adminTabBadge" data-admin-badge="expatriates">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="news_posts">গ্রামের খবর<span class="adminTabBadge" data-admin-badge="news_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="businesses">ব্যবসা<span class="adminTabBadge" data-admin-badge="businesses">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="jobs">চাকরি<span class="adminTabBadge" data-admin-badge="jobs">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="lost_found">হারানো-পাওয়া<span class="adminTabBadge" data-admin-badge="lost_found">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="help_requests">সহায়তা<span class="adminTabBadge" data-admin-badge="help_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="gallery_photos">গ্যালারি<span class="adminTabBadge" data-admin-badge="gallery_photos">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="emergency">জরুরি নম্বর<span class="adminTabBadge" data-admin-badge="emergency">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="submissions">যোগাযোগ/মতামত<span class="adminTabBadge" data-admin-badge="submissions">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="residents">বাসিন্দা<span class="adminTabBadge" data-admin-badge="residents">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="professionals">পেশাজীবী<span class="adminTabBadge" data-admin-badge="professionals">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="volunteers">স্বেচ্ছাসেবী<span class="adminTabBadge" data-admin-badge="volunteers">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="users" id="adminUsersTab" style="display:none">ব্যবহারকারী ও ভূমিকা<span class="adminTabBadge" data-admin-badge="users">…</span></button></nav>
 <div class="adminToolbar" id="adminToolbar">
 <div class="adminSearchWrap" id="adminSearchWrap"><input id="adminSearch" type="search" placeholder="নাম, ফোন নম্বর বা পরিচয় লিখে খুঁজুন" aria-label="অ্যাডমিন প্যানেলে খুঁজুন"></div>
 <button class="btn btnNavy" id="adminRefreshBtn" type="button">তালিকা আবার লোড করুন</button>
@@ -970,6 +974,11 @@ button.newsOpen:focus-visible,button.villageNewsOpen:focus-visible{outline:2px s
 <button class="adminFilterBtn" type="button" data-admin-filter="rejected">বাতিল</button>
 </div>
 <div class="dbList" id="adminPending"></div>
+</div>
+<div id="adminSectionUsers" style="display:none">
+<h4 class="adminSectionTitle">ব্যবহারকারী ও ভূমিকা</h4>
+<p class="adminSectionHint">শুধু অ্যাডমিন এই অংশ দেখতে ও বদলাতে পারবেন। মডারেটর বানালে তিনি যাচাই বাকি তথ্য অনুমোদন বা বাতিল করতে পারবেন, কিন্তু তথ্য সম্পাদনা, মোছা বা ভূমিকা বদল করতে পারবেন না। সম্পাদক তথ্য সম্পাদনা ও মোছাও পারবেন। উপরের খোঁজার ঘরে নাম, ইমেইল বা ফোন লিখে খুঁজুন।</p>
+<div class="dbList" id="adminUsersList"><p style="color:var(--muted)">ব্যবহারকারীদের তালিকা লোড হচ্ছে…</p></div>
 </div>
 <div id="adminSectionEmergency" style="display:none">
 <h4 class="adminSectionTitle">জরুরি নম্বর</h4>
@@ -1625,6 +1634,13 @@ route();
       || currentRoles.indexOf("editor") >= 0
       || currentRoles.indexOf("moderator") >= 0;
   }
+  function isAdmin(){ return currentRoles.indexOf("admin") >= 0; }
+  // সম্পাদনা, মোছা, সরাসরি পোস্ট ও সেটিংস: শুধু অ্যাডমিন ও সম্পাদক
+  function canManage(){
+    return currentRoles.indexOf("admin") >= 0
+      || currentRoles.indexOf("editor") >= 0;
+  }
+  function isModeratorOnly(){ return isReviewer() && !canManage(); }
   function bnNum(n){
     try { return Number(n).toLocaleString("bn-BD"); } catch (e) { return String(n); }
   }
@@ -1673,10 +1689,10 @@ route();
   }
   function loadVisitorStats(){
     var box = $("visitorStats");
-    if (!box || !sb || !currentUser || !isReviewer()) return;
+    if (!box || !sb || !currentUser || !canManage()) return;
     box.innerHTML = '<p style="color:var(--muted)">ভিজিটর হিসাব লোড হচ্ছে…</p>';
     sb.rpc("visitor_stats").then(function(res){
-      if (!currentUser || !isReviewer()) return;
+      if (!currentUser || !canManage()) return;
       if (res.error || !res.data) {
         box.innerHTML = '<p style="color:var(--muted)">ভিজিটর হিসাব এখনো চালু হয়নি। পরিচালক Supabase-এর SQL Editor-এ visitor-analytics-setup.sql ফাইলটি একবার চালালেই হিসাব দেখা যাবে।</p>';
         return;
@@ -1755,6 +1771,15 @@ route();
       var link = $("authNavLink");
       if (link) link.textContent = currentRoles.indexOf("admin") >= 0
         ? "আমার অ্যাকাউন্ট (অ্যাডমিন)" : "আমার অ্যাকাউন্ট";
+      if ($("adminUsersTab")) $("adminUsersTab").style.display = isAdmin() ? "" : "none";
+      if ($("visitorBox")) $("visitorBox").style.display = canManage() ? "" : "none";
+      if ($("adminPanelTitle")) {
+        $("adminPanelTitle").textContent = isAdmin() ? "অ্যাডমিন প্যানেল"
+          : canManage() ? "সম্পাদক প্যানেল" : "মডারেটর প্যানেল";
+      }
+      if ($("adminPanelIntro") && isModeratorOnly()) {
+        $("adminPanelIntro").textContent = "মডারেটর হিসেবে আপনি যাচাই বাকি তথ্য দেখে অনুমোদন বা বাতিল করতে পারবেন। তথ্য সম্পাদনা, মোছা, সরাসরি পোস্ট ও ভূমিকা বদল শুধু অ্যাডমিন ও সম্পাদকের জন্য। উপরের ট্যাবে চাপ দিলে সেই সেকশন খুলবে, প্রতিটি ট্যাবে মোট ও যাচাই-বাকি সংখ্যা দেখা যাবে।";
+      }
       if (panel) {
         if (isReviewer()) { panel.style.display = ""; loadAdminPanel(); }
         else { panel.style.display = "none"; }
@@ -1814,7 +1839,8 @@ route();
     { key: "submissions", label: "যোগাযোগ/মতামত" },
     { key: "residents", label: "বাসিন্দা" },
     { key: "professionals", label: "পেশাজীবী" },
-    { key: "volunteers", label: "স্বেচ্ছাসেবী" }
+    { key: "volunteers", label: "স্বেচ্ছাসেবী" },
+    { key: "users", label: "ব্যবহারকারী ও ভূমিকা" }
   ];
   var adminSection = "summary";
   var adminSearch = "";
@@ -1861,7 +1887,7 @@ route();
   function renderAdminSummary(){
     var grid = $("adminSummaryGrid");
     if (!grid) return;
-    grid.innerHTML = ADMIN_SECTIONS.filter(function(s){ return s.key !== "summary"; })
+    grid.innerHTML = ADMIN_SECTIONS.filter(function(s){ return s.key !== "summary" && s.key !== "users"; })
       .map(function(s){
         var line, pendingLine = "";
         if (s.key === "emergency") {
@@ -1938,10 +1964,14 @@ route();
       var row = it.row;
       var st = row.status || "pending";
       var btns = "";
-      if (st !== "approved") btns += '<button class="btnApprove" type="button" data-admin-action="approved" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">অনুমোদন করুন</button>';
-      if (st !== "rejected") btns += '<button class="btnReject" type="button" data-admin-action="rejected" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">বাতিল করুন</button>';
-      btns += '<button class="btnEdit" type="button" data-admin-edit="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">সম্পাদনা</button>';
-      btns += '<button class="btnDelete" type="button" data-admin-delete="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">মুছে ফেলুন</button>';
+      if (canManage() || st === "pending") {
+        if (st !== "approved") btns += '<button class="btnApprove" type="button" data-admin-action="approved" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">অনুমোদন করুন</button>';
+        if (st !== "rejected") btns += '<button class="btnReject" type="button" data-admin-action="rejected" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">বাতিল করুন</button>';
+      }
+      if (canManage()) {
+        btns += '<button class="btnEdit" type="button" data-admin-edit="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">সম্পাদনা</button>';
+        btns += '<button class="btnDelete" type="button" data-admin-delete="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">মুছে ফেলুন</button>';
+      }
       return '<div class="adminItem">'
         + '<div class="adminMeta"><span class="dbTag">' + esc(it.cfg.label) + '</span>'
         + '<span class="badge' + (st === "pending" ? " pending" : st === "rejected" ? " rejected" : "") + '">'
@@ -1955,7 +1985,6 @@ route();
     }).join("");
   }
   function setAdminSection(key, scroll){
-    adminSection = key;
     document.querySelectorAll("[data-admin-section]").forEach(function(btn){
       var on = btn.getAttribute("data-admin-section") === key;
       btn.classList.toggle("active", on);
@@ -1964,21 +1993,32 @@ route();
         try { btn.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
       }
     });
-    var isSummary = key === "summary", isEmergency = key === "emergency";
+    if (key === "users" && !isAdmin()) key = "summary";
+    adminSection = key;
+    var isSummary = key === "summary", isEmergency = key === "emergency", isUsers = key === "users";
     if ($("adminSectionSummary")) $("adminSectionSummary").style.display = isSummary ? "" : "none";
-    if ($("adminSectionList")) $("adminSectionList").style.display = (!isSummary && !isEmergency) ? "" : "none";
+    if ($("adminSectionList")) $("adminSectionList").style.display = (!isSummary && !isEmergency && !isUsers) ? "" : "none";
     if ($("adminSectionEmergency")) $("adminSectionEmergency").style.display = isEmergency ? "" : "none";
+    if ($("adminSectionUsers")) $("adminSectionUsers").style.display = isUsers ? "" : "none";
     if ($("adminSearchWrap")) $("adminSearchWrap").style.display = isSummary ? "none" : "";
-    if ($("adminFilters")) $("adminFilters").style.display = (!isSummary && !isEmergency) ? "" : "none";
-    if ($("adminNewsBox")) $("adminNewsBox").style.display = key === "news_posts" ? "" : "none";
-    if ($("adminGalleryBox")) $("adminGalleryBox").style.display = key === "gallery_photos" ? "" : "none";
+    if ($("adminFilters")) $("adminFilters").style.display = (!isSummary && !isEmergency && !isUsers) ? "" : "none";
+    if ($("adminNewsBox")) $("adminNewsBox").style.display = (key === "news_posts" && canManage()) ? "" : "none";
+    if ($("adminGalleryBox")) $("adminGalleryBox").style.display = (key === "gallery_photos" && canManage()) ? "" : "none";
+    document.querySelectorAll("[data-admin-section]").forEach(function(btn){
+      var on = btn.getAttribute("data-admin-section") === key;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (isUsers) loadAdminUsers();
     var search = $("adminSearch");
     if (search) {
-      search.placeholder = isEmergency
+      search.placeholder = isUsers
+        ? "নাম, ইমেইল বা ফোন লিখে ব্যবহারকারী খুঁজুন"
+        : isEmergency
         ? "নম্বরের নাম বা নম্বর লিখে খুঁজুন"
         : adminSectionLabel(key) + " সেকশনে নাম, ফোন বা পরিচয় লিখে খুঁজুন";
     }
-    if (!isSummary && !isEmergency) {
+    if (!isSummary && !isEmergency && !isUsers) {
       if ($("adminSectionTitle")) $("adminSectionTitle").textContent = adminSectionLabel(key) + " সেকশন";
       var c = adminCounts[key];
       if ($("adminSectionHint")) {
@@ -2218,7 +2258,7 @@ route();
   }
   function adminEditOpen(table, id){
     var it = adminItems[table + ":" + id];
-    if (!it || !isReviewer()) return;
+    if (!it || !canManage()) return;
     var row = it.row;
     var fields = (EDIT_FIELDS[table] || []).map(function(f){ return editFieldHtml(f, row); }).join("");
     var statusOpts = ["pending", "approved", "rejected"].map(function(s){
@@ -2334,6 +2374,7 @@ route();
     }
   }
   function adminDelete(table, id, btn){
+    if (!canManage()) return;
     var it = adminItems[table + ":" + id];
     var title = it ? adminTitle(it.cfg, it.row) : "এই তথ্যটি";
     if (!window.confirm("“" + title + "” — এই তথ্যটি একেবারে মুছে ফেলবেন? মুছে ফেললে আর ফিরে পাওয়া যাবে না।")) return;
@@ -2361,6 +2402,95 @@ route();
       if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
     });
   }
+  // ---------- ব্যবহারকারী ও ভূমিকা (শুধু অ্যাডমিন) ----------
+  var adminUsersCache = [];
+  function loadAdminUsers(){
+    var box = $("adminUsersList");
+    if (!box || !sb || !currentUser || !isAdmin()) return;
+    box.innerHTML = '<p style="color:var(--muted)">ব্যবহারকারীদের তালিকা লোড হচ্ছে…</p>';
+    sb.rpc("admin_list_users").then(function(res){
+      if (!currentUser || !isAdmin()) return;
+      if (res.error || !Array.isArray(res.data)) {
+        box.innerHTML = '<p style="color:var(--muted)">ব্যবহারকারীদের তালিকা এখনো চালু হয়নি। Supabase-এর SQL Editor-এ moderator-system-setup.sql ফাইলটি একবার চালালেই তালিকা ও ভূমিকা বদল চালু হবে।</p>';
+        return;
+      }
+      adminUsersCache = res.data;
+      var badge = document.querySelector('[data-admin-badge="users"]');
+      if (badge) badge.textContent = bnNum(adminUsersCache.length) + " জন";
+      renderAdminUsers();
+    }).catch(function(){
+      box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>';
+    });
+  }
+  function renderAdminUsers(){
+    var box = $("adminUsersList");
+    if (!box) return;
+    var q = adminSearch.trim().toLowerCase();
+    var users = adminUsersCache.filter(function(u){
+      if (!q) return true;
+      return ((u.full_name || "") + " " + (u.email || "") + " " + (u.phone || "") + " " + (u.para || ""))
+        .toLowerCase().indexOf(q) >= 0;
+    });
+    if (!users.length) {
+      box.innerHTML = '<p style="color:var(--muted)">খোঁজা অনুযায়ী কোনো ব্যবহারকারী পাওয়া যায়নি।</p>';
+      return;
+    }
+    box.innerHTML = users.map(function(u){
+      var roles = Array.isArray(u.roles) ? u.roles : [];
+      var isSelf = currentUser && u.id === currentUser.id;
+      var badges = ROLE_ORDER.filter(function(r){ return roles.indexOf(r) >= 0; })
+        .map(function(r){
+          return '<span class="roleBadge' + (r === "member" ? " member" : "") + '">'
+            + esc(ROLE_BN[r] || r) + "</span>";
+        }).join("");
+      var btns = ["moderator", "editor", "admin"].map(function(r){
+        var has = roles.indexOf(r) >= 0;
+        var label = (has ? ROLE_BN[r] + " সরান" : ROLE_BN[r] + " বানান");
+        var dis = (isSelf && r === "admin" && has) ? " disabled" : "";
+        return '<button type="button" class="' + (has ? "on" : "") + '"' + dis
+          + ' data-role-user="' + esc(u.id) + '" data-role-name="' + r
+          + '" data-role-grant="' + (has ? "0" : "1") + '">' + esc(label) + "</button>";
+      }).join("");
+      return '<div class="adminItem">'
+        + '<div class="adminMeta">' + badges
+        + (isSelf ? '<span style="color:var(--muted);font-size:14px">আপনি নিজে</span>' : "")
+        + (u.created_at ? '<span style="color:var(--muted);font-size:14px">যোগ দিয়েছেন: ' + esc(bnDate(u.created_at)) + "</span>" : "")
+        + "</div>"
+        + "<h4>" + esc(u.full_name || "(নাম দেওয়া হয়নি)") + "</h4>"
+        + (u.email ? "<p><b>ইমেইল:</b> " + esc(u.email) + "</p>" : "")
+        + (u.phone ? '<p><b>মোবাইল:</b> <a href="tel:' + esc(u.phone) + '">' + esc(u.phone) + "</a></p>" : "")
+        + (u.para ? "<p><b>পাড়া / এলাকা:</b> " + esc(u.para) + "</p>" : "")
+        + '<div class="userRoleBtns">' + btns + "</div></div>";
+    }).join("");
+  }
+  if ($("adminUsersList")) $("adminUsersList").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-role-user]") : null;
+    if (!btn || btn.disabled || !isAdmin()) return;
+    var uid = btn.getAttribute("data-role-user");
+    var role = btn.getAttribute("data-role-name");
+    var grant = btn.getAttribute("data-role-grant") === "1";
+    var u = adminUsersCache.filter(function(x){ return x.id === uid; })[0];
+    var who = (u && (u.full_name || u.email)) || "এই ব্যবহারকারী";
+    var word = grant ? ROLE_BN[role] + " বানাবেন" : ROLE_BN[role] + " ভূমিকা সরাবেন";
+    if (!window.confirm("“" + who + "” — তাঁকে " + word + "?")) return;
+    btn.disabled = true;
+    var msg = $("adminMsg");
+    if (msg) msg.textContent = "ভূমিকা বদল করা হচ্ছে…";
+    sb.rpc("admin_set_role", { target_user: uid, role_name: role, grant_role: grant })
+      .then(function(res){
+        if (res.error) {
+          if (msg) msg.textContent = "ভূমিকা বদল হয়নি। moderator-system-setup.sql চালানো হয়েছে কিনা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+          btn.disabled = false;
+          return;
+        }
+        if (msg) msg.textContent = "হয়ে গেছে — “" + who + "” এখন "
+          + (grant ? ROLE_BN[role] + "।" : ROLE_BN[role] + " নন।");
+        loadAdminUsers();
+      }).catch(function(){
+        if (msg) msg.textContent = "ভূমিকা বদল হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+        btn.disabled = false;
+      });
+  });
   if ($("adminRefreshBtn")) $("adminRefreshBtn").onclick = function(){ loadAdminPanel(); };
   if ($("adminFilters")) $("adminFilters").addEventListener("click", function(ev){
     var btn = ev.target.closest ? ev.target.closest("[data-admin-filter]") : null;
@@ -2385,6 +2515,8 @@ route();
     adminSearch = ev.target.value || "";
     if (adminSection === "emergency") {
       if (typeof renderAdminEmergencySearch === "function") renderAdminEmergencySearch();
+    } else if (adminSection === "users") {
+      renderAdminUsers();
     } else if (adminSection !== "summary") {
       renderAdminList();
     }
@@ -2884,7 +3016,7 @@ route();
     });
   };
   if ($("adminNewsSubmit")) $("adminNewsSubmit").onclick = function(){
-    if (!isReviewer()) { $("adminNewsMsg").textContent = "শুধু পরিচালকেরা এখান থেকে খবর পোস্ট করতে পারবেন।"; return; }
+    if (!canManage()) { $("adminNewsMsg").textContent = "শুধু অ্যাডমিন ও সম্পাদক এখান থেকে সরাসরি খবর পোস্ট করতে পারবেন। মডারেটর যাচাই বাকি খবর অনুমোদন বা বাতিল করতে পারবেন।"; return; }
     submitVillageNews({
       titleId: "adminNewsTitle", bodyId: "adminNewsBody", categoryId: "adminNewsCategory",
       photoId: "adminNewsPhoto", previewId: "adminNewsPhotoPreview",
@@ -2965,6 +3097,8 @@ route();
   function renderAdminEmergency(rows, setupNeeded){
     var box = $("adminEmergencyList");
     if (!box) return;
+    document.querySelectorAll("#adminEmergencyBox label, #adminEmergencyBox input, #emgSaveBtn, #emgCancelBtn")
+      .forEach(function(el){ el.style.display = canManage() ? "" : "none"; });
     if (setupNeeded) {
       box.innerHTML = '<p style="color:var(--muted)">' + SETUP_MSG + "</p>";
       return;
@@ -2978,8 +3112,11 @@ route();
         + '<div style="color:var(--muted);font-size:14px">'
         + (n.number ? esc(bnDigits(n.number)) + (n.is_verified ? " · যাচাই করা" : " · যাচাই বাকি") : "নম্বর বসানো হয়নি — তথ্য যাচাই চলছে")
         + (n.note ? "<br>" + esc(n.note) : "") + "</div></div>"
-        + '<button class="btnEdit" type="button" data-emg-edit="' + esc(n.id || "") + '">সম্পাদনা</button>'
-        + '<button class="btnDelete" type="button" data-emg-delete="' + esc(n.id || "") + '">মুছে ফেলুন</button></div>';
+        + (canManage()
+          ? '<button class="btnEdit" type="button" data-emg-edit="' + esc(n.id || "") + '">সম্পাদনা</button>'
+            + '<button class="btnDelete" type="button" data-emg-delete="' + esc(n.id || "") + '">মুছে ফেলুন</button>'
+          : "")
+        + "</div>";
     }).join("");
   }
   function loadEmergencyNumbers(){
@@ -3044,7 +3181,7 @@ route();
   if ($("emgSaveBtn")) $("emgSaveBtn").onclick = function(){
     var msg = $("emgMsg"); msg.textContent = ""; $("emgErr").textContent = "";
     if (!sb) { msg.textContent = DB_OFF_MSG; return; }
-    if (!currentUser || !isReviewer()) { msg.textContent = "শুধু পরিচালকেরা জরুরি নম্বর বসাতে পারবেন।"; return; }
+    if (!currentUser || !canManage()) { msg.textContent = "শুধু অ্যাডমিন ও সম্পাদক জরুরি নম্বর বসাতে বা বদলাতে পারবেন।"; return; }
     var label = $("emgLabel").value.trim();
     if (label.length < 2) { $("emgErr").textContent = "নাম লিখুন।"; return; }
     var sortVal = parseInt($("emgSort").value, 10);
@@ -3566,7 +3703,7 @@ route();
     msg.textContent = ""; err.textContent = "";
     if (!sb) { msg.textContent = DB_OFF_MSG; return; }
     if (!currentUser) { needLogin(msg); return; }
-    if (!isReviewer()) { err.textContent = "গ্যালারিতে ছবি যোগ করা শুধু পরিচালকদের জন্য।"; return; }
+    if (!canManage()) { err.textContent = "গ্যালারিতে সরাসরি ছবি যোগ করা শুধু অ্যাডমিন ও সম্পাদকের জন্য।"; return; }
     var title = val("galTitle");
     var photoFile = $("galPhoto") && $("galPhoto").files && $("galPhoto").files[0];
     if (title.length < 2) { err.textContent = "ছবির শিরোনাম লিখুন।"; return; }
