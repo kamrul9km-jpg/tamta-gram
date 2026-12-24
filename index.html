@@ -757,6 +757,38 @@ html[data-theme="dark"] .mobileNav a.mnChobi{color:var(--gold)}
 .profilePhotoGrid{grid-template-columns:repeat(2,1fr)}
 .chobiCard .chobiImg{aspect-ratio:1}
 }
+
+/* ছবিঘর ফেসবুক ধাঁচ — হাসান মাহমুদের নির্দেশে সংস্কার */
+.chobiHeroPanel{background:transparent;border:0;border-radius:0;padding:0;margin:26px auto;color:var(--text);box-shadow:none;max-width:680px}
+.chobiHeroPanel h2{color:var(--navy);font-size:24px;margin:0}
+html[data-theme="dark"] .chobiHeroPanel h2{color:#F2EEE3}
+.chobiHeroPanel p{color:var(--muted);font-size:14.5px;line-height:1.6;margin:4px 0 0}
+.chobiHeroPanel .btns{margin-top:12px;gap:10px;flex-wrap:nowrap}
+.chobiHeroPanel .btnBigChobi{flex:1 1 0;width:auto;font-size:15px;padding:11px 10px;border-radius:12px;white-space:nowrap}
+.chobiHeroPanel .btnGhost{border:1.5px solid var(--gold2);color:var(--gold2)}
+html[data-theme="dark"] .chobiHeroPanel .btnGhost{color:var(--gold)}
+.homeChobiStrip{display:grid;gap:18px;overflow:visible;padding:16px 0 4px}
+.homeChobiItem{flex:none;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.homeChobiItem img{width:100%;height:auto;max-height:none;object-fit:contain;display:block;background:var(--surface)}
+.homeChobiAuthor{padding:12px 14px 0}
+.homeChobiAuthor b{font-size:15.5px}
+.homeChobiMeta{color:var(--muted);font-size:13px;line-height:1.45}
+.homeChobiItem .homeChobiCaption{padding:8px 14px 12px;font-size:15.5px;font-weight:400;line-height:1.65}
+.homeChobiFoot{display:flex;border-top:1px solid var(--border)}
+.homeChobiFoot a{flex:1;text-align:center;padding:11px 8px;font-weight:700;font-size:14.5px;color:var(--gold2);text-decoration:none}
+html[data-theme="dark"] .homeChobiFoot a{color:var(--gold)}
+.homeChobiEmpty{border:1.5px dashed var(--gold2);color:var(--muted);margin:16px 0 4px}
+.chobiCard .chobiImg{width:100%;height:auto;aspect-ratio:auto;max-height:none;object-fit:contain;display:block;background:var(--surface)}
+.chobiCaptionWrap{padding:0 16px 12px}
+.chobiCaption{margin:0}
+.chobiBody{padding:4px 16px 14px}
+@media(max-width:760px){
+.chobiHeroPanel{padding:0;margin:22px auto}
+.chobiCard .chobiImg{aspect-ratio:auto;height:auto}
+.chobiAuthor{padding:12px 14px 8px}
+.chobiCaptionWrap{padding:0 14px 10px}
+.chobiBody{padding:4px 14px 12px}
+}
 </style>
 </head>
 <body>
@@ -801,7 +833,7 @@ html[data-theme="dark"] .mobileNav a.mnChobi{color:var(--gold)}
 
 <div class="chobiHeroPanel" id="homeChobiWrap">
 <h2>গ্রামের <span class="goldWord">ছবিঘর</span></h2>
-<p>গ্রামের সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — নিজের তোলা ছবি দিন — সাধারণ সদস্যের ছবি অনুমোদনের পর প্রকাশ হবে, পরিচালকের ছবি সাথে সাথে। লাইক ও কমেন্ট করে সবাই মিলে গ্রামটাকে দেখুন।</p>
+<p>গ্রামের সৌন্দর্যের ছবি দিন, লাইক ও কমেন্ট করুন।</p>
 <div class="btns"><a class="btn btnGold btnBigChobi" href="#/chobighor?add=1">আপনার ছবি দিন</a><a class="btn btnGhost btnBigChobi" href="#/chobighor">সব ছবি দেখুন</a></div>
 <div class="homeChobiStrip" id="homeChobi"></div>
 <div class="homeChobiEmpty" id="homeChobiEmpty">ছবিঘরে এখনো ছবি নেই। প্রথম ছবিটি আপনিই দিন — গ্রামের সবচেয়ে সুন্দর জায়গাটার ছবি তুলে পাঠান।</div>
@@ -5155,10 +5187,10 @@ route();
       + esc(p.owner_id) + '">' + esc(authorName) + "</a>"
       + '<div class="chobiAuthorMeta">' + esc(metaParts.join(" · ")) + "</div></div>"
       + statusNote + "</div>"
+      + '<div class="chobiCaptionWrap"><p class="chobiCaption">' + esc(p.caption) + "</p></div>"
       + '<img class="chobiImg" src="' + esc(p.photo_url) + '" alt="' + esc(p.caption)
       + '" loading="lazy" data-chobi-zoom="' + esc(p.id) + '" onerror="this.style.display=\'none\'">'
-      + '<div class="chobiBody"><p class="chobiCaption">' + esc(p.caption) + "</p>"
-      + actions + "</div></article>";
+      + '<div class="chobiBody">' + actions + "</div></article>";
   }
   function renderChobiFeed(rows){
     var feed = $("chobiFeed"), msg = $("chobiMsg"), more = $("chobiMore");
@@ -5213,15 +5245,23 @@ route();
         var emptyBox = $("homeChobiEmpty");
         if (rows.length) {
           if (emptyBox) emptyBox.style.display = "none";
-          homeGrid.innerHTML = rows.slice(0, 8).map(function(p){
+          homeGrid.innerHTML = rows.slice(0, 2).map(function(p){
             var prof = profileOf(p.owner_id);
             var nm = (prof && prof.full_name) || p.author_name || "গ্রামের সদস্য";
-            return '<a class="homeChobiItem" href="#/chobighor?post=' + esc(p.id) + '">'
-              + '<img src="' + esc(p.photo_url)
-              + '" alt="' + esc(p.caption) + '" loading="lazy" onerror="this.style.display=\'none\'">'
-              + '<span class="homeChobiAuthor">' + avatarHtml(p.owner_id, nm, "avatar28")
-              + "<b>" + esc(nm) + "</b></span>"
-              + '<span class="homeChobiCaption">' + esc(p.caption) + "</span></a>";
+            var meta = [];
+            if (prof && prof.para) meta.push(prof.para);
+            if (p.place_name && (!prof || p.place_name !== prof.para)) meta.push(p.place_name);
+            if (p.created_at) meta.push(bnRelative(p.created_at));
+            return '<article class="homeChobiItem">'
+              + '<div class="homeChobiAuthor">' + avatarHtml(p.owner_id, nm, "avatar48")
+              + '<div style="min-width:0"><a class="chobiAuthorName" href="#/profile?id='
+              + esc(p.owner_id) + '">' + esc(nm) + "</a>"
+              + '<div class="homeChobiMeta">' + esc(meta.join(" · ")) + "</div></div></div>"
+              + '<div class="homeChobiCaption">' + esc(p.caption) + "</div>"
+              + '<a href="#/chobighor?post=' + esc(p.id) + '"><img src="' + esc(p.photo_url)
+              + '" alt="' + esc(p.caption) + '" loading="lazy" onerror="this.style.display=\'none\'"></a>'
+              + '<div class="homeChobiFoot"><a href="#/chobighor?post=' + esc(p.id)
+              + '">লাইক ও কমেন্ট করুন</a></div></article>';
           }).join("");
         } else {
           homeGrid.innerHTML = "";
