@@ -251,6 +251,16 @@ html[data-theme="dark"] .btnReject{color:#FF9D94;border-color:#FF9D94}
 .btnEdit:disabled,.btnDelete:disabled{opacity:.55;cursor:wait}
 .badge.rejected{background:#FDECEA;color:#B3261E;border-color:#F3C6C2}
 html[data-theme="dark"] .badge.rejected{background:var(--surface2);color:#FF9D94;border-color:#7A3A36}
+.visitorBox{border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:14px;padding:16px 18px;background:var(--surface);box-shadow:var(--shadow);margin:16px 0}
+.visitorBox h4{font-size:19px;margin:0 0 4px;color:var(--navy)}
+html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
+.visitorBox .adminStats{margin:12px 0}
+.visitorDays{display:grid;gap:8px;margin-top:6px}
+.visitorDay{display:grid;grid-template-columns:118px 1fr 92px;gap:10px;align-items:center;font-size:14.5px}
+.visitorDay .barTrack{background:var(--surface2);border:1px solid var(--border);border-radius:999px;height:14px;overflow:hidden}
+.visitorDay .barFill{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:999px;min-width:2px}
+.visitorDay .dayNum{text-align:right;color:var(--muted);white-space:nowrap}
+@media(max-width:640px){.visitorDay{grid-template-columns:92px 1fr 76px;gap:8px;font-size:13.5px}}
 .adminFilters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
 .adminFilterBtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:8px 18px;border-radius:999px;font-weight:700;font-size:14.5px}
 .adminFilterBtn.active{background:var(--navy);color:var(--gold);border-color:var(--gold)}
@@ -570,6 +580,11 @@ html[data-theme="dark"] .badge.rejected{background:var(--surface2);color:#FF9D94
 <div class="card" id="adminPanel" style="display:none">
 <h3>অ্যাডমিন প্যানেল</h3>
 <p style="color:var(--muted)">সব অবস্থার জমা এখানে দেখা যাবে — যাচাই বাকি, অনুমোদিত ও বাতিল। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। প্রতিটি তথ্য সম্পাদনা করা ও মুছে ফেলাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
+<div class="visitorBox" id="visitorBox">
+<h4>ভিজিটর হিসাব</h4>
+<p style="color:var(--muted);margin:0">ওয়েবসাইট কয়জন দেখছেন — আজকের ও মোট হিসাব, বাংলাদেশ সময় অনুযায়ী। কারো ব্যক্তিগত তথ্য রাখা হয় না।</p>
+<div id="visitorStats"><p style="color:var(--muted)">ভিজিটর হিসাব লোড হচ্ছে…</p></div>
+</div>
 <div class="adminStats" id="adminStats"></div>
 <div class="adminFilters" id="adminFilters" role="group" aria-label="অবস্থা অনুযায়ী দেখুন">
 <button class="adminFilterBtn active" type="button" data-admin-filter="all">সব</button>
@@ -608,7 +623,7 @@ html[data-theme="dark"] .badge.rejected{background:var(--surface2);color:#FF9D94
 <a href="tel:999">জরুরি: ৯৯৯</a>
 </div>
 </div>
-<div class="copy">© ২০২৬ আমাদের ডিজিটাল টামটা গ্রাম · তথ্য হালনাগাদ: ২৩ ডিসেম্বর ২০২৬ · বানানো তথ্য নয়, প্রতিটি তথ্যে উৎস ও যাচাইয়ের অবস্থা</div>
+<div class="copy">© ২০২৬ আমাদের ডিজিটাল টামটা গ্রাম · তথ্য হালনাগাদ: ২৩ ডিসেম্বর ২০২৬ · বানানো তথ্য নয়, প্রতিটি তথ্যে উৎস ও যাচাইয়ের অবস্থা<span id="footerVisitCount"></span></div>
 </div></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modalBox">
@@ -1118,6 +1133,80 @@ route();
         .format(new Date(iso));
     } catch (e) { return String(iso).slice(0, 10); }
   }
+  // ---------- ভিজিটর হিসাব ----------
+  var visitRecorded = false;
+  function recordVisit(){
+    if (visitRecorded || !sb) return;
+    visitRecorded = true;
+    try {
+      var vid = null;
+      try { vid = window.localStorage.getItem("tamta_visitor_id"); } catch (e) {}
+      if (!vid) {
+        vid = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+        try { window.localStorage.setItem("tamta_visitor_id", vid); } catch (e) {}
+      }
+      var page = (location.hash.replace("#/", "").replace("#", "") || "home").split("?")[0].slice(0, 120);
+      var ref = null;
+      try { if (document.referrer) ref = new URL(document.referrer).hostname.slice(0, 200) || null; } catch (e) {}
+      var ua = navigator.userAgent || "";
+      var device = /iPad|Tablet/i.test(ua) ? "tablet"
+        : (/Mobi|Android|iPhone/i.test(ua) || window.innerWidth < 768) ? "mobile" : "desktop";
+      // SQL এখনো চালু না থাকলে নীরবে ব্যর্থ হবে, সাইট আটকাবে না
+      sb.from("page_views").insert({
+        visitor_id: String(vid).slice(0, 80), page: page, referrer: ref, device: device
+      }).then(function(){}, function(){});
+    } catch (e) {}
+  }
+  function loadFooterVisitCount(){
+    var el = $("footerVisitCount");
+    if (!el || !sb) return;
+    try {
+      sb.rpc("public_visitor_total").then(function(res){
+        if (res.error || res.data === null || res.data === undefined) return;
+        el.textContent = " · মোট ভিজিট: " + bnNum(res.data);
+      }, function(){});
+    } catch (e) {}
+  }
+  function loadVisitorStats(){
+    var box = $("visitorStats");
+    if (!box || !sb || !currentUser || !isReviewer()) return;
+    box.innerHTML = '<p style="color:var(--muted)">ভিজিটর হিসাব লোড হচ্ছে…</p>';
+    sb.rpc("visitor_stats").then(function(res){
+      if (!currentUser || !isReviewer()) return;
+      if (res.error || !res.data) {
+        box.innerHTML = '<p style="color:var(--muted)">ভিজিটর হিসাব এখনো চালু হয়নি। পরিচালক Supabase-এর SQL Editor-এ visitor-analytics-setup.sql ফাইলটি একবার চালালেই হিসাব দেখা যাবে।</p>';
+        return;
+      }
+      var s = res.data;
+      var days = Array.isArray(s.last_7_days) ? s.last_7_days : [];
+      var maxViews = 0;
+      days.forEach(function(d){ maxViews = Math.max(maxViews, Number(d.views) || 0); });
+      var dayHtml = days.map(function(d){
+        var views = Number(d.views) || 0;
+        var pct = maxViews ? Math.round(views * 100 / maxViews) : 0;
+        var label = String(d.day || "");
+        try {
+          label = new Intl.DateTimeFormat("bn-BD", { weekday: "short", day: "numeric", month: "short" })
+            .format(new Date(String(d.day) + "T00:00:00"));
+        } catch (e) {}
+        return '<div class="visitorDay"><span>' + esc(label) + '</span>'
+          + '<span class="barTrack"><span class="barFill" style="width:' + pct + '%"></span></span>'
+          + '<span class="dayNum">' + bnNum(views) + " ভিজিট</span></div>";
+      }).join("");
+      box.innerHTML =
+        '<div class="adminStats">'
+        + '<div class="adminStat"><b>' + bnNum(s.today_views || 0) + '</b><span>আজকের ভিজিট</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(s.today_visitors || 0) + '</b><span>আজকের আলাদা ভিজিটর</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(s.total_views || 0) + '</b><span>মোট ভিজিট</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(s.total_visitors || 0) + '</b><span>মোট আলাদা ভিজিটর</span></div>'
+        + "</div>"
+        + (dayHtml ? '<p style="font-weight:700;margin:8px 0 4px">শেষ ৭ দিন</p><div class="visitorDays">' + dayHtml + "</div>" : "");
+    }).catch(function(){
+      box.innerHTML = '<p style="color:var(--muted)">ভিজিটর হিসাব লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার লোড করুন।</p>';
+    });
+  }
   function loadRolesAndPanel(){
     var seq = ++authLoadSeq;
     var roleBox = $("authRole"), panel = $("adminPanel");
@@ -1210,6 +1299,7 @@ route();
   function loadAdminPanel(){
     var box = $("adminPending"), stats = $("adminStats"), msg = $("adminMsg");
     if (!box || !sb || !currentUser || !isReviewer()) return;
+    loadVisitorStats();
     box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
     var pendingReqs = REVIEW_TABLES.map(function(cfg){
       var q = sb.from(cfg.table).select("*");
@@ -1781,6 +1871,8 @@ route();
   } else {
     setAuthUI();
   }
+  recordVisit();
+  loadFooterVisitCount();
   loadDonors(null);
   loadExpatriates();
 })();
