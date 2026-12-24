@@ -635,7 +635,8 @@ header{box-shadow:0 6px 22px rgba(16,24,43,.22)}
  .mobileNav .mnHome{flex:none;width:56px;height:56px;min-width:56px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--mid));border:3px solid var(--gold);color:#fff!important;display:grid;place-items:center;margin-top:-24px;box-shadow:0 8px 20px rgba(16,24,43,.3);padding:0}
  .mobileNav .mnHome svg{width:26px;height:26px}
  /* live chat above bottom nav, small, bottom-right */
- #tamtaChatBtn{display:flex!important;right:12px;bottom:100px!important;padding:8px 13px 8px 10px!important;font-size:13.5px!important;z-index:1600}
+ #tamtaChatBtn{display:flex!important;right:12px;bottom:98px!important;padding:6px 11px 6px 9px!important;font-size:12.5px!important;gap:6px!important;border-width:1.5px!important;z-index:1600}
+ #tamtaChatBtn svg{width:17px!important;height:17px!important}
  #tamtaChatBtn svg{width:20px!important;height:20px!important}
  #tamtaChatPanel{bottom:0!important}
 }
@@ -4216,8 +4217,8 @@ route();
 </script>
 <!-- লাইভ চ্যাট ইনবক্স -->
 <style>
-#tamtaChatBtn{position:fixed;right:18px;bottom:18px;z-index:3000;display:flex;align-items:center;gap:9px;background:var(--navy);color:#fff;border:2px solid var(--gold);border-radius:999px;padding:12px 18px 12px 14px;font-size:16px;font-weight:600;box-shadow:0 10px 28px rgba(23,29,51,.35)}
-#tamtaChatBtn svg{width:24px;height:24px;flex:none}
+#tamtaChatBtn{position:fixed;right:18px;bottom:18px;z-index:3000;display:flex;align-items:center;gap:7px;background:var(--navy);color:#fff;border:1.5px solid var(--gold);border-radius:999px;padding:9px 14px 9px 11px;font-size:14px;font-weight:600;box-shadow:0 8px 22px rgba(23,29,51,.32)}
+#tamtaChatBtn svg{width:20px;height:20px;flex:none}
 #tamtaChatBtn:hover{background:var(--mid)}
 #tamtaChatPanel{position:fixed;right:18px;bottom:84px;z-index:3001;width:380px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100dvh - 110px);background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 24px 60px rgba(23,29,51,.35);display:none;flex-direction:column;overflow:hidden}
 #tamtaChatPanel.open{display:flex}
