@@ -216,6 +216,14 @@ html.introLock,html.introLock body{overflow:hidden}
 .dbCard p{margin:4px 0}
 .dbTag{display:inline-block;background:var(--navy);color:var(--gold);border-radius:999px;padding:2px 14px;font-weight:700;font-size:14px}
 .formMsg{margin:12px 0;font-weight:600}
+.photoPick{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}
+.photoPick img,.roundPhoto{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:var(--surface2);flex:none}
+.photoPick .photoHint{color:var(--muted);font-size:14.5px;line-height:1.6;flex:1;min-width:200px}
+.photoPick input[type=file]{max-width:100%}
+.dbCardHead{display:flex;gap:14px;align-items:center}
+.dbCardHead .roundPhoto{width:64px;height:64px}
+.adminThumb{width:72px;height:72px;border-radius:14px;object-fit:cover;border:2px solid var(--gold);margin:6px 0}
+.profilePhotoRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
 
 /* অ্যাডমিন প্যানেল */
 .roleRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
@@ -403,6 +411,8 @@ html[data-theme="dark"] .badge.rejected{background:var(--surface2);color:#FF9D94
 <label for="expJob">পেশা</label><input id="expJob">
 <label for="expPara">গ্রামের পাড়া</label><input id="expPara">
 <label for="expPhone">মোবাইল / WhatsApp নম্বর</label><input id="expPhone" inputmode="tel">
+<label for="expPhoto">আপনার ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><img id="expPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="expPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি দিলে অনুমোদনের পর প্রবাসী তালিকায় নামের পাশে দেখা যাবে। ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
 <label class="consentRow"><input type="checkbox" id="expConsent"><span>আমি সম্মতি দিচ্ছি — অনুমোদনের পর আমার নাম ও ফোন নম্বর এই ওয়েবসাইটের প্রবাসী তালিকায় প্রকাশ করা যাবে। *</span></label>
 <div class="err" id="expErr"></div>
 <div class="formMsg" id="expMsg"></div>
@@ -427,6 +437,8 @@ html[data-theme="dark"] .badge.rejected{background:var(--surface2);color:#FF9D94
 <label for="donPara">পাড়া / এলাকা</label><input id="donPara">
 <label for="donPhone">মোবাইল নম্বর *</label><input id="donPhone" inputmode="tel">
 <label for="donLast">শেষ রক্তদানের তারিখ (জানা থাকলে)</label><input id="donLast" type="date">
+<label for="donPhoto">আপনার ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><img id="donPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="donPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি দিলে অনুমোদনের পর রক্তদাতা তালিকায় নামের পাশে দেখা যাবে। ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
 <label class="consentRow"><input type="checkbox" id="donConsent"><span>আমি সম্মতি দিচ্ছি — অনুমোদনের পর আমার নাম ও ফোন নম্বর রক্তদাতা তালিকায় প্রকাশ করা যাবে, যাতে প্রয়োজনে মানুষ কল করতে পারে। *</span></label>
 <div class="err" id="donErr"></div>
 <div class="formMsg" id="donMsg"></div>
@@ -538,6 +550,15 @@ html[data-theme="dark"] .badge.rejected{background:var(--surface2);color:#FF9D94
 <h3>স্বাগতম</h3>
 <p id="authWho"></p>
 <div class="roleRow" id="authRole" aria-live="polite"></div>
+<div class="profilePhotoRow">
+<img class="roundPhoto" id="profilePhotoPreview" alt="আমার প্রোফাইল ছবি" style="display:none">
+<div>
+<label for="profilePhoto" style="margin-top:0">আমার ছবি</label>
+<input type="file" id="profilePhoto" accept="image/jpeg,image/png,image/webp">
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn btnNavy" id="profilePhotoBtn" type="button">ছবি আপলোড করুন</button></div>
+<div class="formMsg" id="profilePhotoMsg" aria-live="polite"></div>
+</div>
+</div>
 <div class="dbList" id="myStatus"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
 <a class="btn btnGold" href="#/blood">রক্তদাতা হিসেবে নাম লেখান</a>
@@ -879,6 +900,90 @@ route();
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
       .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
+  // ---------- ছবি আপলোড ----------
+  var PHOTO_BUCKET = "tamta-photos";
+  var PHOTO_OFF_MSG = "ছবি আপলোড এখনো চালু হয়নি, তাই ছবি ছাড়াই জমা দেওয়া হয়েছে। পরিচালক photo-upload-setup.sql ফাইলটি চালালেই ছবি আপলোড চালু হবে।";
+  function photoFileError(file){
+    if (!file) return "";
+    if (["image/jpeg", "image/png", "image/webp"].indexOf(file.type) < 0)
+      return "শুধু JPG, PNG বা WebP ছবি দেওয়া যাবে।";
+    if (file.size > 10 * 1024 * 1024)
+      return "ছবিটা অনেক বড় (১০ MB-এর বেশি)। ছোট ছবি বেছে নিন।";
+    return "";
+  }
+  function bindPhotoPreview(inputId, previewId){
+    var inp = $(inputId), img = $(previewId);
+    if (!inp || !img) return;
+    inp.addEventListener("change", function(){
+      var f = inp.files && inp.files[0];
+      if (!f) { img.style.display = "none"; img.removeAttribute("src"); return; }
+      var err = photoFileError(f);
+      if (err) { window.alert(err); inp.value = ""; img.style.display = "none"; return; }
+      img.src = URL.createObjectURL(f);
+      img.style.display = "";
+    });
+  }
+  // ব্রাউজারেই ছবি ছোট করা: সর্বোচ্চ প্রস্থ ৮০০px, JPEG — ফ্রি স্টোরেজ বাঁচে
+  function shrinkPhoto(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var scale = Math.min(1, 800 / img.naturalWidth);
+          var w = Math.max(1, Math.round(img.naturalWidth * scale));
+          var hh = Math.max(1, Math.round(img.naturalHeight * scale));
+          var cv = document.createElement("canvas");
+          cv.width = w; cv.height = hh;
+          cv.getContext("2d").drawImage(img, 0, 0, w, hh);
+          URL.revokeObjectURL(url);
+          cv.toBlob(function(blob){
+            if (blob) resolve(blob); else reject(new Error("shrink failed"));
+          }, "image/jpeg", 0.82);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("bad image")); };
+      img.src = url;
+    });
+  }
+  // সফল হলে ছবির প্রকাশ্য ঠিকানা, না হলে null (ফর্ম আটকাবে না)
+  function uploadPhoto(file, folder){
+    if (!file) return Promise.resolve(null);
+    if (!sb || !currentUser) return Promise.resolve(null);
+    if (photoFileError(file)) return Promise.resolve(null);
+    return shrinkPhoto(file).then(function(blob){
+      var path = currentUser.id + "/" + folder + "-" + Date.now() + "-"
+        + Math.random().toString(36).slice(2, 8) + ".jpg";
+      return sb.storage.from(PHOTO_BUCKET)
+        .upload(path, blob, { contentType: "image/jpeg", upsert: false })
+        .then(function(res){
+          if (res.error) return null;
+          var pub = sb.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+          return (pub && pub.data && pub.data.publicUrl) || null;
+        });
+    }).catch(function(){ return null; });
+  }
+  function isMissingPhotoColumn(err){
+    var m = String((err && (err.message || err.code)) || "");
+    return /photo_url/i.test(m) && /column|schema|PGRST204|42703/i.test(m);
+  }
+  // photo_url কলাম এখনো না থাকলে ছবি ছাড়া আবার জমা — ফর্ম আটকায় না
+  function insertWithPhoto(table, payload){
+    return sb.from(table).insert(payload).then(function(res){
+      if (res.error && payload.photo_url && isMissingPhotoColumn(res.error)) {
+        var p2 = Object.assign({}, payload); delete p2.photo_url;
+        return sb.from(table).insert(p2).then(function(res2){
+          res2.photoDropped = true; return res2;
+        });
+      }
+      return res;
+    });
+  }
+  function roundPhotoHtml(url, alt){
+    if (!url) return "";
+    return '<img class="roundPhoto" src="' + esc(url) + '" alt="' + esc(alt || "ছবি")
+      + '" loading="lazy" onerror="this.style.display=\'none\'">';
+  }
   var DB_OFF_MSG = "ডাটাবেস এখনো চালু হয়নি বা সংযোগ পাওয়া যাচ্ছে না। কিছুক্ষণ পরে আবার দেখুন। জরুরি প্রয়োজনে ৯৯৯-এ কল করুন।";
 
   // ---------- রক্তদাতা তালিকা ----------
@@ -888,8 +993,9 @@ route();
       ? "<p>শেষ রক্তদান: " + esc(d.last_donation_date) + "</p>" : "";
     var avail = d.is_available === false
       ? "<p>এখন রক্ত দিতে পারছেন না বলে জানিয়েছেন।</p>" : "";
-    return '<div class="dbCard"><span class="dbTag">' + esc(d.blood_group) + '</span>'
-      + "<h3>" + esc(d.full_name) + "</h3>"
+    return '<div class="dbCard"><div class="dbCardHead">' + roundPhotoHtml(d.photo_url, d.full_name)
+      + '<div><span class="dbTag">' + esc(d.blood_group) + '</span>'
+      + "<h3>" + esc(d.full_name) + "</h3></div></div>"
       + (d.para ? "<p>পাড়া / এলাকা: " + esc(d.para) + "</p>" : "")
       + last + avail
       + '<p><a class="smallBtn" href="tel:' + esc(d.phone) + '">কল করুন: ' + esc(d.phone) + "</a></p></div>";
@@ -900,12 +1006,18 @@ route();
     if (!box) return;
     if (!sb) { msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
     box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
-    var q = sb.from("blood_donors")
-      .select("full_name,blood_group,phone,para,last_donation_date,is_available")
-      .eq("status", "approved").eq("consent_phone_public", true)
-      .order("created_at", { ascending: false }).limit(200);
-    if (group) q = q.eq("blood_group", group);
-    q.then(function(res){
+    function donorQuery(withPhoto){
+      var q = sb.from("blood_donors")
+        .select("full_name,blood_group,phone,para,last_donation_date,is_available" + (withPhoto ? ",photo_url" : ""))
+        .eq("status", "approved").eq("consent_phone_public", true)
+        .order("created_at", { ascending: false }).limit(200);
+      if (group) q = q.eq("blood_group", group);
+      return q;
+    }
+    donorQuery(true).then(function(res){
+      if (res.error && isMissingPhotoColumn(res.error)) return donorQuery(false);
+      return res;
+    }).then(function(res){
       if (res.error) { msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
       var rows = res.data || [];
       if (!rows.length) {
@@ -934,11 +1046,16 @@ route();
     var box = $("expList");
     if (!box) return;
     if (!sb) { box.innerHTML = '<p style="color:var(--muted)">' + DB_OFF_MSG + "</p>"; return; }
-    sb.from("expatriates")
-      .select("full_name,country,city,occupation,para,phone")
-      .eq("status", "approved").eq("consent_phone_public", true)
-      .order("created_at", { ascending: false }).limit(200)
-      .then(function(res){
+    function expQuery(withPhoto){
+      return sb.from("expatriates")
+        .select("full_name,country,city,occupation,para,phone" + (withPhoto ? ",photo_url" : ""))
+        .eq("status", "approved").eq("consent_phone_public", true)
+        .order("created_at", { ascending: false }).limit(200);
+    }
+    expQuery(true).then(function(res){
+        if (res.error && isMissingPhotoColumn(res.error)) return expQuery(false);
+        return res;
+      }).then(function(res){
         if (res.error) { box.innerHTML = '<p style="color:var(--muted)">' + DB_OFF_MSG + "</p>"; return; }
         var rows = res.data || [];
         if (!rows.length) {
@@ -946,7 +1063,8 @@ route();
           return;
         }
         box.innerHTML = rows.map(function(x){
-          return '<div class="dbCard"><h3>' + esc(x.full_name) + "</h3>"
+          return '<div class="dbCard"><div class="dbCardHead">' + roundPhotoHtml(x.photo_url, x.full_name)
+            + "<h3>" + esc(x.full_name) + "</h3></div>"
             + "<p>" + esc(x.country) + (x.city ? ", " + esc(x.city) : "") + "</p>"
             + (x.occupation ? "<p>পেশা: " + esc(x.occupation) + "</p>" : "")
             + (x.para ? "<p>গ্রামের পাড়া: " + esc(x.para) + "</p>" : "")
@@ -1007,7 +1125,7 @@ route();
     roleBox.innerHTML = '<span style="color:var(--muted)">আপনার ভূমিকা দেখা হচ্ছে…</span>';
     Promise.all([
       sb.from("user_roles").select("role,status").eq("user_id", currentUser.id),
-      sb.from("profiles").select("full_name").eq("id", currentUser.id).maybeSingle()
+      sb.from("profiles").select("full_name,avatar_url").eq("id", currentUser.id).maybeSingle()
     ]).then(function(results){
       if (seq !== authLoadSeq || !currentUser) return;
       var roleRes = results[0], profRes = results[1];
@@ -1020,6 +1138,12 @@ route();
       currentRoles = (roleRes.data || [])
         .filter(function(r){ return !r.status || r.status === "approved"; })
         .map(function(r){ return r.role; });
+      var avatar = profRes && profRes.data && profRes.data.avatar_url;
+      var avatarImg = $("profilePhotoPreview");
+      if (avatarImg) {
+        if (avatar) { avatarImg.src = avatar; avatarImg.style.display = ""; }
+        else { avatarImg.style.display = "none"; avatarImg.removeAttribute("src"); }
+      }
       var name = (profRes && profRes.data && profRes.data.full_name)
         || (currentUser.user_metadata && currentUser.user_metadata.full_name) || "";
       if (name) {
@@ -1154,6 +1278,7 @@ route();
           + (row.created_at ? '<span style="color:var(--muted);font-size:14px">জমা: ' + esc(bnDate(row.created_at)) + "</span>" : "")
           + "</div>"
           + "<h4>" + esc(adminTitle(it.cfg, row)) + "</h4>"
+          + (row.photo_url ? '<img class="adminThumb" src="' + esc(row.photo_url) + '" alt="জমা দেওয়া ছবি" loading="lazy" onerror="this.style.display=\'none\'">' : "")
           + adminDetails(row)
           + '<div class="adminBtns">' + btns + "</div></div>";
       }).join("");
@@ -1308,8 +1433,17 @@ route();
       + "<h3>সম্পাদনা: " + esc(adminTitle(it.cfg, row)) + "</h3>"
       + '<form class="adminEditForm" id="adminEditForm">'
       + fields
-      + '<label for="edit_status">অবস্থা</label>'
-      + '<select id="edit_status" data-edit-field="status" data-edit-type="select">' + statusOpts + "</select>"
+      + '<label for="edit_photo_file">ছবি বদলান (ঐচ্ছিক)</label>'
+      + '<div class="photoPick">'
+      + (row.photo_url
+          ? '<img src="' + esc(row.photo_url) + '" alt="বর্তমান ছবি" onerror="this.style.display=\'none\'">'
+          : "")
+      + '<div class="photoHint"><input type="file" id="edit_photo_file" accept="image/jpeg,image/png,image/webp">'
+      + '<br>নতুন ছবি বেছে নিলে আগের ছবি বদলে যাবে। ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>'
+      + (row.photo_url
+          ? '<div class="consentRow"><input type="checkbox" id="edit_photo_remove"><label for="edit_photo_remove">বর্তমান ছবি সরিয়ে দিন</label></div>'
+          : "")
+      + '<label for="edit_status">অবস্থা</label>'       + '<select id="edit_status" data-edit-field="status" data-edit-type="select">' + statusOpts + "</select>"
       + '<div class="consentRow"><input type="checkbox" id="edit_consent" data-edit-field="consent_phone_public" data-edit-type="checkbox"'
       + (row.consent_phone_public ? " checked" : "")
       + '><label for="edit_consent">ফোন নম্বর প্রকাশে সম্মতি আছে</label></div>'
@@ -1350,23 +1484,52 @@ route();
     payload.reviewed_at = new Date().toISOString();
     if (saveBtn) saveBtn.disabled = true;
     if (msg) msg.textContent = "সংরক্ষণ করা হচ্ছে…";
-    sb.from(table).update(payload).eq("id", id).select("id").then(function(res){
-      if (res.error || !res.data || !res.data.length) {
-        if (msg) msg.textContent = "সংরক্ষণ হয়নি। লেখাগুলো ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+    var photoInput = $("edit_photo_file");
+    var photoFile = photoInput && photoInput.files && photoInput.files[0];
+    var removePhoto = $("edit_photo_remove") && $("edit_photo_remove").checked;
+    var photoNote = "";
+    function doUpdate(){
+      sb.from(table).update(payload).eq("id", id).select("id").then(function(res){
+        if (res.error && payload.photo_url !== undefined && isMissingPhotoColumn(res.error)) {
+          delete payload.photo_url;
+          photoNote = " তবে ছবির কলাম এখনো তৈরি হয়নি — photo-upload-setup.sql চালালে ছবি বসবে।";
+          doUpdate();
+          return;
+        }
+        if (res.error || !res.data || !res.data.length) {
+          if (msg) msg.textContent = "সংরক্ষণ হয়নি। লেখাগুলো ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+          if (saveBtn) saveBtn.disabled = false;
+          return;
+        }
+        closeModal();
+        var pmsg = $("adminMsg");
+        if (pmsg) pmsg.textContent = "হয়ে গেছে — তথ্যটি সম্পাদনা করে সংরক্ষণ করা হয়েছে।" + photoNote;
+        loadAdminPanel();
+        loadDonors(currentGroup);
+        loadExpatriates();
+        loadMyStatus();
+      }).catch(function(){
+        if (msg) msg.textContent = "সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+        if (saveBtn) saveBtn.disabled = false;
+      });
+    }
+    if (photoFile) {
+      var ferr = photoFileError(photoFile);
+      if (ferr) {
+        if (msg) msg.textContent = ferr;
         if (saveBtn) saveBtn.disabled = false;
         return;
       }
-      closeModal();
-      var pmsg = $("adminMsg");
-      if (pmsg) pmsg.textContent = "হয়ে গেছে — তথ্যটি সম্পাদনা করে সংরক্ষণ করা হয়েছে।";
-      loadAdminPanel();
-      loadDonors(currentGroup);
-      loadExpatriates();
-      loadMyStatus();
-    }).catch(function(){
-      if (msg) msg.textContent = "সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
-      if (saveBtn) saveBtn.disabled = false;
-    });
+      if (msg) msg.textContent = "ছবি আপলোড হচ্ছে…";
+      uploadPhoto(photoFile, table).then(function(url){
+        if (url) payload.photo_url = url;
+        else photoNote = " তবে ছবি আপলোড হয়নি — " + PHOTO_OFF_MSG;
+        doUpdate();
+      });
+    } else {
+      if (removePhoto) payload.photo_url = null;
+      doUpdate();
+    }
   }
   function adminDelete(table, id, btn){
     var it = adminItems[table + ":" + id];
@@ -1514,20 +1677,28 @@ route();
     var name = $("donName").value.trim(), phone = $("donPhone").value.trim();
     if (!name || phone.length < 6) { $("donErr").textContent = "নাম ও সঠিক মোবাইল নম্বর লিখুন।"; return; }
     if (!$("donConsent").checked) { $("donErr").textContent = "প্রকাশে সম্মতির ঘরে টিক দিন, নইলে তালিকায় প্রকাশ করা যাবে না।"; return; }
+    var donPhotoFile = $("donPhoto") && $("donPhoto").files && $("donPhoto").files[0];
+    if (donPhotoFile && photoFileError(donPhotoFile)) { $("donErr").textContent = photoFileError(donPhotoFile); return; }
     $("donSubmit").disabled = true;
-    sb.from("blood_donors").insert({
-      owner_id: currentUser.id,
-      full_name: name,
-      blood_group: $("donGroup").value,
-      phone: phone,
-      para: $("donPara").value.trim() || null,
-      last_donation_date: $("donLast").value || null,
-      consent_phone_public: true,
-      status: "pending"
-    }).then(function(res){
-      $("donSubmit").disabled = false;
-      if (res.error) { msg.textContent = "জমা হয়নি। " + DB_OFF_MSG; return; }
-      msg.textContent = "ধন্যবাদ, তথ্য জমা পড়েছে। যাচাই ও অনুমোদনের পর রক্তদাতা তালিকায় দেখা যাবে।";
+    if (donPhotoFile) msg.textContent = "ছবি আপলোড হচ্ছে…";
+    uploadPhoto(donPhotoFile, "blood_donors").then(function(photoUrl){
+      var payload = {
+        owner_id: currentUser.id,
+        full_name: name,
+        blood_group: $("donGroup").value,
+        phone: phone,
+        para: $("donPara").value.trim() || null,
+        last_donation_date: $("donLast").value || null,
+        consent_phone_public: true,
+        status: "pending"
+      };
+      if (photoUrl) payload.photo_url = photoUrl;
+      return insertWithPhoto("blood_donors", payload).then(function(res){
+        $("donSubmit").disabled = false;
+        if (res.error) { msg.textContent = "জমা হয়নি। " + DB_OFF_MSG; return; }
+        msg.textContent = "ধন্যবাদ, তথ্য জমা পড়েছে। যাচাই ও অনুমোদনের পর রক্তদাতা তালিকায় দেখা যাবে।"
+          + (donPhotoFile && (!photoUrl || res.photoDropped) ? " " + PHOTO_OFF_MSG : "");
+      });
     }).catch(function(){ $("donSubmit").disabled = false; msg.textContent = DB_OFF_MSG; });
   };
 
@@ -1538,22 +1709,63 @@ route();
     var name = $("expName").value.trim(), country = $("expCountry").value.trim();
     if (!name || !country) { $("expErr").textContent = "নাম ও কোন দেশে আছেন, লিখুন।"; return; }
     if (!$("expConsent").checked) { $("expErr").textContent = "প্রকাশে সম্মতির ঘরে টিক দিন, নইলে তালিকায় প্রকাশ করা যাবে না।"; return; }
+    var expPhotoFile = $("expPhoto") && $("expPhoto").files && $("expPhoto").files[0];
+    if (expPhotoFile && photoFileError(expPhotoFile)) { $("expErr").textContent = photoFileError(expPhotoFile); return; }
     $("expSubmit").disabled = true;
-    sb.from("expatriates").insert({
-      owner_id: currentUser.id,
-      full_name: name,
-      country: country,
-      city: $("expCity").value.trim() || null,
-      occupation: $("expJob").value.trim() || null,
-      para: $("expPara").value.trim() || null,
-      phone: $("expPhone").value.trim() || null,
-      consent_phone_public: true,
-      status: "pending"
-    }).then(function(res){
-      $("expSubmit").disabled = false;
-      if (res.error) { msg.textContent = "জমা হয়নি। " + DB_OFF_MSG; return; }
-      msg.textContent = "ধন্যবাদ, তথ্য জমা পড়েছে। যাচাই ও অনুমোদনের পর প্রবাসী তালিকায় দেখা যাবে।";
+    if (expPhotoFile) msg.textContent = "ছবি আপলোড হচ্ছে…";
+    uploadPhoto(expPhotoFile, "expatriates").then(function(photoUrl){
+      var payload = {
+        owner_id: currentUser.id,
+        full_name: name,
+        country: country,
+        city: $("expCity").value.trim() || null,
+        occupation: $("expJob").value.trim() || null,
+        para: $("expPara").value.trim() || null,
+        phone: $("expPhone").value.trim() || null,
+        consent_phone_public: true,
+        status: "pending"
+      };
+      if (photoUrl) payload.photo_url = photoUrl;
+      return insertWithPhoto("expatriates", payload).then(function(res){
+        $("expSubmit").disabled = false;
+        if (res.error) { msg.textContent = "জমা হয়নি। " + DB_OFF_MSG; return; }
+        msg.textContent = "ধন্যবাদ, তথ্য জমা পড়েছে। যাচাই ও অনুমোদনের পর প্রবাসী তালিকায় দেখা যাবে।"
+          + (expPhotoFile && (!photoUrl || res.photoDropped) ? " " + PHOTO_OFF_MSG : "");
+      });
     }).catch(function(){ $("expSubmit").disabled = false; msg.textContent = DB_OFF_MSG; });
+  };
+
+  // ---------- প্রোফাইল ছবি ----------
+  bindPhotoPreview("donPhoto", "donPhotoPreview");
+  bindPhotoPreview("expPhoto", "expPhotoPreview");
+  bindPhotoPreview("profilePhoto", "profilePhotoPreview");
+  if ($("profilePhotoBtn")) $("profilePhotoBtn").onclick = function(){
+    var msg = $("profilePhotoMsg");
+    var f = $("profilePhoto") && $("profilePhoto").files && $("profilePhoto").files[0];
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    if (!f) { msg.textContent = "আগে একটি ছবি বেছে নিন।"; return; }
+    if (photoFileError(f)) { msg.textContent = photoFileError(f); return; }
+    $("profilePhotoBtn").disabled = true;
+    msg.textContent = "ছবি আপলোড হচ্ছে…";
+    uploadPhoto(f, "profile").then(function(url){
+      if (!url) {
+        $("profilePhotoBtn").disabled = false;
+        msg.textContent = PHOTO_OFF_MSG;
+        return;
+      }
+      return sb.from("profiles").upsert({ id: currentUser.id, avatar_url: url })
+        .then(function(res){
+          $("profilePhotoBtn").disabled = false;
+          if (res.error) { msg.textContent = "ছবি সংরক্ষণ হয়নি। আবার চেষ্টা করুন।"; return; }
+          var img = $("profilePhotoPreview");
+          if (img) { img.src = url; img.style.display = ""; }
+          msg.textContent = "হয়ে গেছে — আপনার প্রোফাইল ছবি বসানো হয়েছে।";
+        });
+    }).catch(function(){
+      $("profilePhotoBtn").disabled = false;
+      msg.textContent = "ছবি আপলোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+    });
   };
 
   // ---------- শুরু ----------
