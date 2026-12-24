@@ -801,7 +801,7 @@ html[data-theme="dark"] .mobileNav a.mnChobi{color:var(--gold)}
 
 <div class="chobiHeroPanel" id="homeChobiWrap">
 <h2>গ্রামের <span class="goldWord">ছবিঘর</span></h2>
-<p>গ্রামের সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — নিজের তোলা ছবি দিন, আপলোড করলেই সাথে সাথে প্রকাশ হবে। লাইক ও কমেন্ট করে সবাই মিলে গ্রামটাকে দেখুন।</p>
+<p>গ্রামের সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — নিজের তোলা ছবি দিন — সাধারণ সদস্যের ছবি অনুমোদনের পর প্রকাশ হবে, পরিচালকের ছবি সাথে সাথে। লাইক ও কমেন্ট করে সবাই মিলে গ্রামটাকে দেখুন।</p>
 <div class="btns"><a class="btn btnGold btnBigChobi" href="#/chobighor?add=1">আপনার ছবি দিন</a><a class="btn btnGhost btnBigChobi" href="#/chobighor">সব ছবি দেখুন</a></div>
 <div class="homeChobiStrip" id="homeChobi"></div>
 <div class="homeChobiEmpty" id="homeChobiEmpty">ছবিঘরে এখনো ছবি নেই। প্রথম ছবিটি আপনিই দিন — গ্রামের সবচেয়ে সুন্দর জায়গাটার ছবি তুলে পাঠান।</div>
@@ -1114,13 +1114,13 @@ html[data-theme="dark"] .mobileNav a.mnChobi{color:var(--gold)}
 
 <section class="view" id="view-chobighor">
 
-<div class="secHead"><h2>গ্রামের ছবিঘর</h2><p>টামটার সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — গ্রামের মানুষের নিজের দেওয়া ছবি। ছবি আপলোড করলেই সাথে সাথে প্রকাশ হবে।</p></div>
+<div class="secHead"><h2>গ্রামের ছবিঘর</h2><p>টামটার সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — গ্রামের মানুষের নিজের দেওয়া ছবি। সাধারণ সদস্যের ছবি অনুমোদনের পর প্রকাশ হবে, যাতে আপত্তিকর ছবি সরাসরি না আসে।</p></div>
 
 
 <div class="card" id="chobiComposerCard">
 <h3>আপনার ছবি দিন</h3>
 <div class="chobiComposerWho" id="chobiComposerWho"></div>
-<p style="color:var(--muted)">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। ছবি আপলোড করলেই সাথে সাথে ছবিঘরে প্রকাশ হবে।</p>
+<p style="color:var(--muted)" id="chobiComposerNote">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। সাধারণ সদস্যের ছবি অনুমোদনের পর প্রকাশ হবে; অ্যাডমিন ও মডারেটরের ছবি সাথে সাথে প্রকাশ হবে।</p>
 <label for="chobiPhoto">ছবি বেছে নিন *</label>
 <div class="photoPick"><img id="chobiPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="chobiPhoto" accept="image/jpeg,image/png,image/webp"></div></div>
 <label for="chobiCaption">ছবির কথা *</label><textarea id="chobiCaption" rows="2" maxlength="300" placeholder="যেমন: সকালের আলোয় বাঙ্গি ক্ষেত"></textarea>
@@ -1150,7 +1150,7 @@ html[data-theme="dark"] .mobileNav a.mnChobi{color:var(--gold)}
 <li>শুধু এলাকার ছবি দিন — প্রকৃতি, কৃষি, মসজিদ-স্কুল-অনুষ্ঠান, পুরোনো স্মৃতি, প্রবাস থেকে বা গ্রামের উন্নয়নের ছবি।</li>
 <li>ব্যক্তিগত সেলফি, বিজ্ঞাপন, রাজনৈতিক প্রচার ও অন্যের তোলা ছবি দেওয়া যাবে না। ভিডিও দেওয়া যাবে না, শুধু ছবি।</li>
 <li>শিশুদের কাছের ছবি অভিভাবকের স্পষ্ট সম্মতি ছাড়া দেওয়া যাবে না। কারও মুখ স্পষ্ট থাকলে তাঁর অনুমতি নিন।</li>
-<li>দিনে সর্বোচ্চ ২টি ছবি দেওয়া যাবে। আপত্তিকর ছবি বা কমেন্ট মডারেটর লুকিয়ে রাখতে পারবেন।</li>
+<li>দিনে সর্বোচ্চ ২টি ছবি দেওয়া যাবে। সাধারণ সদস্যের ছবি অনুমোদনের পর প্রকাশ হবে; অ্যাডমিন ও মডারেটরের ছবি সাথে সাথে প্রকাশ হবে। আপত্তিকর ছবি বা কমেন্ট মডারেটর লুকিয়ে রাখতে পারবেন।</li>
 </ul></div>
 
 
@@ -1789,19 +1789,18 @@ function route(){
   if(id==='map'){loadMap();} if(id==='gallery'){copyHero();} if(id==='profile'&&window.loadProfilePage){window.loadProfilePage();} if(id==='chobighor'&&location.hash.indexOf('add=1')>-1){setTimeout(function(){var c=document.getElementById('chobiComposerCard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});},250);}
 }
 window.addEventListener('hashchange',route);
-/* মোবাইল ব্রাউজার আগের পাতার #/probashi জাতীয় hash ধরে রাখলে সাইট আবার খোলার সময় হোমে ফেরত যাবে।
-   নতুন ট্যাবে শেয়ার করা নির্দিষ্ট পাতার লিংক খুললে সেই পাতাই থাকবে। */
+/* ওয়েবসাইট খুললেই হোম পেজ আসবে — মোবাইল ব্রাউজার আগের পাতার
+   #/probashi জাতীয় hash ধরে রাখলেও। শুধু শেয়ার করা নির্দিষ্ট ছবি বা
+   প্রোফাইলের লিংক আর লগইন/পাসওয়ার্ড ফেরত লিংক সেই পাতাতেই থাকবে। */
 (function normalizeInitialRoute(){
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   const match=location.hash.match(/^#\/([^/?#]+)/);
   const initialId=match?match[1]:'home';
-  let seenThisTab=false;
-  try{seenThisTab=sessionStorage.getItem('tamta-opened')==='1';sessionStorage.setItem('tamta-opened','1');}catch(e){}
-  let navType='';
-  try{const entry=performance.getEntriesByType('navigation')[0];navType=entry?entry.type:'';}catch(e){}
+  if(initialId==='home'||!document.getElementById('view-'+initialId))return;
   const authReturn=initialId==='account'&&(location.search.length>1||location.hash.includes('access_token')||location.hash.includes('type='));
-  const reopened=seenThisTab||navType==='reload'||navType==='back_forward';
-  if(initialId!=='home'&&document.getElementById('view-'+initialId)&&reopened&&!authReturn){
+  const sharedContent=(initialId==='chobighor'&&/[?&]post=[0-9a-f-]{36}/i.test(location.hash))
+    ||(initialId==='profile'&&/[?&]id=[0-9a-f-]{36}/i.test(location.hash));
+  if(!authReturn&&!sharedContent){
     history.replaceState(null,'',location.pathname+location.search+'#/');
   }
 })();
@@ -5091,6 +5090,12 @@ route();
       box.innerHTML = '<span style="color:var(--muted)">ছবি দিতে আগে <a href="#/account"><b>লগইন</b></a> করুন। লগইন করলে আপনার ছবি ও নামসহ পোস্ট হবে।</span>';
       return;
     }
+    var note = $("chobiComposerNote");
+    if (note) {
+      note.textContent = (isAdmin() || currentRoles.indexOf("moderator") >= 0)
+        ? "আপনি পরিচালক — আপনার ছবি আপলোড করলেই সাথে সাথে প্রকাশ হবে, অনুমোদন লাগবে না।"
+        : "ছবি জমা দিলে অনুমোদনের পর ছবিঘরে প্রকাশ হবে। অনুমোদন হলে আপনার ছবি ফিডে দেখা যাবে।";
+    }
     var name = myProfile.name
       || (currentUser.user_metadata && currentUser.user_metadata.full_name)
       || "গ্রামের সদস্য";
@@ -5600,15 +5605,19 @@ route();
         place_name: valOrNull("chobiPlace"),
         photo_url: photoUrl,
         consent_confirmed: true,
-        status: "approved"
-      }).select("id").then(function(res){
+        status: (isAdmin() || currentRoles.indexOf("moderator") >= 0)
+          ? "approved" : "pending"
+      }).select("id,status").then(function(res){
         btn.disabled = false;
         if (res.error || !(res.data || []).length) {
           msg.textContent = chobiErrText(res.error,
             "ছবি প্রকাশ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
           return;
         }
-        msg.textContent = "হয়ে গেছে — আপনার ছবি ছবিঘরে প্রকাশ হয়েছে।";
+        var published = res.data[0].status === "approved";
+        msg.textContent = published
+          ? "হয়ে গেছে — আপনার ছবি ছবিঘরে প্রকাশ হয়েছে।"
+          : "ধন্যবাদ — আপনার ছবি জমা হয়েছে। অনুমোদনের পর ছবিঘরে প্রকাশ হবে। নিচে “আমার দেওয়া ছবি”-তে অবস্থা দেখতে পারবেন।";
         clearFields(["chobiCaption", "chobiPlace", "chobiPhoto"]);
         $("chobiConsent").checked = false;
         var pv = $("chobiPhotoPreview");
@@ -5619,7 +5628,7 @@ route();
         });
         loadChobighor();
         loadMyStatus();
-        var feed = $("chobiFeed");
+        var feed = published ? $("chobiFeed") : $("myChobiWrap");
         if (feed) feed.scrollIntoView({ block: "start", behavior: "smooth" });
       }).catch(function(){
         btn.disabled = false;
