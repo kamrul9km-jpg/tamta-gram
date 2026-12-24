@@ -266,6 +266,31 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 .adminFilterBtn.active{background:var(--navy);color:var(--gold);border-color:var(--gold)}
 .adminEditForm label{display:block;margin-top:4px}
 .adminEditForm .consentRow{display:flex;gap:10px;align-items:flex-start;margin:10px 0 16px}
+/* অ্যাডমিন সেকশন ট্যাব */
+.adminTabs{position:sticky;top:var(--headerH,140px);z-index:900;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin:14px -2px 4px;background:var(--surface);border-bottom:2px solid var(--gold);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.adminTabs::-webkit-scrollbar{display:none}
+.adminTabBtn{flex:none;display:flex;align-items:center;gap:8px;background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:12px 18px;border-radius:999px;font-weight:700;font-size:15.5px;min-height:48px;white-space:nowrap}
+.adminTabBtn.active{background:var(--navy);color:var(--gold);border-color:var(--gold)}
+.adminTabBadge{display:inline-block;background:var(--gold);color:var(--navy);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;line-height:1.5}
+.adminTabBtn.active .adminTabBadge{background:var(--gold);color:var(--navy)}
+.adminToolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.adminSearchWrap{flex:1 1 240px}
+.adminSearchWrap input{width:100%;padding:13px 18px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--text);font-size:16px;font-family:inherit}
+.adminSectionTitle{font-size:22px;margin:14px 0 2px;color:var(--navy)}
+html[data-theme="dark"] .adminSectionTitle{color:#F2EEE3}
+.adminSectionHint{color:var(--muted);margin:0 0 8px}
+.adminSummaryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.adminSummaryCard{text-align:left;background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:14px;padding:16px 18px;color:var(--text);font-family:inherit;width:100%}
+.adminSummaryCard:hover{border-color:var(--gold)}
+.adminSummaryCard b{font-size:17.5px;color:var(--navy);display:block;line-height:1.4}
+html[data-theme="dark"] .adminSummaryCard b{color:#F2EEE3}
+.adminSummaryCard span{color:var(--muted);font-size:14.5px;display:block;margin-top:2px}
+.adminSummaryCard .pendingNote{color:var(--gold2);font-weight:700}
+html[data-theme="dark"] .adminSummaryCard .pendingNote{color:var(--gold)}
+#adminPanel{scroll-margin-top:calc(var(--headerH,140px) + 8px)}
+@media(max-width:900px){.adminSummaryGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.adminSummaryGrid{grid-template-columns:1fr 1fr;gap:8px}.adminSummaryCard{padding:12px}.adminTabBtn{padding:12px 16px;font-size:15px}.adminToolbar .btn{flex:1 1 100%}}
+
 @media(max-width:640px){.adminStats{grid-template-columns:1fr 1fr;gap:8px}.adminStat{padding:12px 6px}.adminStat b{font-size:24px}.adminBtns .btnApprove,.adminBtns .btnReject,.adminBtns .btnEdit,.adminBtns .btnDelete{flex:1 1 42%}.adminFilterBtn{flex:1 1 42%}}
 .logo{width:66px;height:66px;border-radius:16px;padding:2px;background:#fff}.logo img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;background:#fff}.brandLink{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-width:0}.brand b{font-size:clamp(17px,4.6vw,22px)}@media(max-width:640px){.logo{width:58px;height:58px;border-radius:14px}}
 
@@ -830,7 +855,27 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 
 <div class="card" id="adminPanel" style="display:none">
 <h3>অ্যাডমিন প্যানেল</h3>
-<p style="color:var(--muted)">সব অবস্থার জমা এখানে দেখা যাবে — যাচাই বাকি, অনুমোদিত ও বাতিল। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। প্রতিটি তথ্য সম্পাদনা করা ও মুছে ফেলাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
+<p style="color:var(--muted)">সবকিছু আলাদা আলাদা সেকশনে সাজানো — উপরের ট্যাবে চাপ দিলেই ওই সেকশন খুলবে, যেমন প্রবাসীরা প্রবাসী সেকশনে, রক্তদাতারা রক্তদাতা সেকশনে। প্রতিটি ট্যাবে মোট ও যাচাই-বাকি সংখ্যা দেখা যাবে। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। সম্পাদনা ও মোছাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
+<nav class="adminTabs" id="adminTabs" role="tablist" aria-label="অ্যাডমিন সেকশন"><button class="adminTabBtn active" type="button" role="tab" aria-selected="true" data-admin-section="summary">সারসংক্ষেপ<span class="adminTabBadge" data-admin-badge="summary">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_donors">রক্তদাতা<span class="adminTabBadge" data-admin-badge="blood_donors">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_requests">জরুরি রক্ত<span class="adminTabBadge" data-admin-badge="blood_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="expatriates">প্রবাসী<span class="adminTabBadge" data-admin-badge="expatriates">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="news_posts">গ্রামের খবর<span class="adminTabBadge" data-admin-badge="news_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="businesses">ব্যবসা<span class="adminTabBadge" data-admin-badge="businesses">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="jobs">চাকরি<span class="adminTabBadge" data-admin-badge="jobs">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="lost_found">হারানো-পাওয়া<span class="adminTabBadge" data-admin-badge="lost_found">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="help_requests">সহায়তা<span class="adminTabBadge" data-admin-badge="help_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="gallery_photos">গ্যালারি<span class="adminTabBadge" data-admin-badge="gallery_photos">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="emergency">জরুরি নম্বর<span class="adminTabBadge" data-admin-badge="emergency">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="submissions">যোগাযোগ/মতামত<span class="adminTabBadge" data-admin-badge="submissions">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="residents">বাসিন্দা<span class="adminTabBadge" data-admin-badge="residents">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="professionals">পেশাজীবী<span class="adminTabBadge" data-admin-badge="professionals">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="volunteers">স্বেচ্ছাসেবী<span class="adminTabBadge" data-admin-badge="volunteers">…</span></button></nav>
+<div class="adminToolbar" id="adminToolbar">
+<div class="adminSearchWrap" id="adminSearchWrap"><input id="adminSearch" type="search" placeholder="নাম, ফোন নম্বর বা পরিচয় লিখে খুঁজুন" aria-label="অ্যাডমিন প্যানেলে খুঁজুন"></div>
+<button class="btn btnNavy" id="adminRefreshBtn" type="button">তালিকা আবার লোড করুন</button>
+</div>
+<div class="formMsg" id="adminMsg" aria-live="polite"></div>
+<div id="adminSectionSummary">
+<div class="adminStats" id="adminStats"></div>
+<div class="visitorBox" id="visitorBox">
+<h4>ভিজিটর হিসাব</h4>
+<p style="color:var(--muted);margin:0">ওয়েবসাইট কয়জন দেখছেন — আজকের ও মোট হিসাব, বাংলাদেশ সময় অনুযায়ী। কারো ব্যক্তিগত তথ্য রাখা হয় না।</p>
+<div id="visitorStats"><p style="color:var(--muted)">ভিজিটর হিসাব লোড হচ্ছে…</p></div>
+</div>
+<h4 class="adminSectionTitle">সেকশন অনুযায়ী অবস্থা</h4>
+<p class="adminSectionHint">যেকোনো কার্ডে চাপ দিলে সেই সেকশন খুলবে।</p>
+<div class="adminSummaryGrid" id="adminSummaryGrid"><p style="color:var(--muted)">হিসাব লোড হচ্ছে…</p></div>
+</div>
+<div id="adminSectionList" style="display:none">
+<h4 class="adminSectionTitle" id="adminSectionTitle"></h4>
+<p class="adminSectionHint" id="adminSectionHint"></p>
 <div class="adminBox" id="adminNewsBox">
 <h4>গ্রামের খবর পোস্ট করুন</h4>
 <p style="color:var(--muted);margin:0">পরিচালক হিসেবে খবর সরাসরি প্রকাশ হবে। ছবি দিলে খবরের সঙ্গে দেখা যাবে। সাধারণ ব্যবহারকারীর পাঠানো খবর নিচের তালিকায় যাচাই বাকি অবস্থায় আসবে।</p>
@@ -844,6 +889,30 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 <div class="formMsg" id="adminNewsMsg"></div>
 <button class="btn btnGold" id="adminNewsSubmit" type="button">খবর পোস্ট করুন</button>
 </div>
+<div class="adminBox" id="adminGalleryBox">
+<h4>গ্যালারিতে ছবি যোগ করুন</h4>
+<p style="color:var(--muted);margin:0">গ্রামের ছবি আপলোড করুন — সরাসরি প্রকাশ বা যাচাই বাকি রাখা যাবে। প্রকাশিত ছবি হোম পাতা ও গ্যালারিতে দেখা যাবে। নিচের তালিকা থেকে ছবি সম্পাদনা ও মোছাও যাবে।</p>
+<label for="galTitle">ছবির শিরোনাম *</label><input id="galTitle" placeholder="যেমন: বাঙ্গি ক্ষেতে ভোর">
+<label for="galCaption">বিবরণ</label><textarea id="galCaption" rows="3"></textarea>
+<label for="galCategory">বিভাগ</label><select id="galCategory"><option>গ্রাম</option><option>কৃষি</option><option>প্রকৃতি</option><option>প্রতিষ্ঠান</option><option>অনুষ্ঠান</option><option>অন্যান্য</option></select>
+<label for="galPhoto">ছবি *</label>
+<div class="photoPick"><img id="galPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="galPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
+<label for="galStatus">অবস্থা</label><select id="galStatus"><option value="approved">সরাসরি প্রকাশ করুন</option><option value="pending">যাচাই বাকি রাখুন</option></select>
+<div class="err" id="galErr"></div>
+<div class="formMsg" id="galMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="galSubmit" type="button">ছবি যোগ করুন</button>
+</div>
+<div class="adminFilters" id="adminFilters" role="group" aria-label="অবস্থা অনুযায়ী দেখুন">
+<button class="adminFilterBtn active" type="button" data-admin-filter="all">সব</button>
+<button class="adminFilterBtn" type="button" data-admin-filter="pending">যাচাই বাকি</button>
+<button class="adminFilterBtn" type="button" data-admin-filter="approved">অনুমোদিত</button>
+<button class="adminFilterBtn" type="button" data-admin-filter="rejected">বাতিল</button>
+</div>
+<div class="dbList" id="adminPending"></div>
+</div>
+<div id="adminSectionEmergency" style="display:none">
+<h4 class="adminSectionTitle">জরুরি নম্বর</h4>
+<p class="adminSectionHint">যাচাই করা নম্বর বসান, বদলান বা মুছুন। উপরের খোঁজার ঘরে নাম বা নম্বর লিখলে তালিকা ছোট হয়ে আসবে।</p>
 <div class="adminBox" id="adminEmergencyBox">
 <h4>জরুরি নম্বর ব্যবস্থাপনা</h4>
 <p style="color:var(--muted);margin:0">যাচাই করা নম্বরই বসান। নম্বর খালি রাখলে ওয়েবসাইটে “তথ্য যাচাই চলছে” দেখাবে।</p>
@@ -860,36 +929,7 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 <button class="btn" id="emgCancelBtn" type="button" style="display:none">সম্পাদনা বাতিল</button>
 </div>
 </div>
-<div class="adminBox" id="adminGalleryBox">
-<h4>গ্যালারিতে ছবি যোগ করুন</h4>
-<p style="color:var(--muted);margin:0">গ্রামের ছবি আপলোড করুন — সরাসরি প্রকাশ বা যাচাই বাকি রাখা যাবে। প্রকাশিত ছবি হোম পাতা ও গ্যালারিতে দেখা যাবে। নিচের তালিকা থেকে ছবি সম্পাদনা ও মোছাও যাবে।</p>
-<label for="galTitle">ছবির শিরোনাম *</label><input id="galTitle" placeholder="যেমন: বাঙ্গি ক্ষেতে ভোর">
-<label for="galCaption">বিবরণ</label><textarea id="galCaption" rows="3"></textarea>
-<label for="galCategory">বিভাগ</label><select id="galCategory"><option>গ্রাম</option><option>কৃষি</option><option>প্রকৃতি</option><option>প্রতিষ্ঠান</option><option>অনুষ্ঠান</option><option>অন্যান্য</option></select>
-<label for="galPhoto">ছবি *</label>
-<div class="photoPick"><img id="galPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="galPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
-<label for="galStatus">অবস্থা</label><select id="galStatus"><option value="approved">সরাসরি প্রকাশ করুন</option><option value="pending">যাচাই বাকি রাখুন</option></select>
-<div class="err" id="galErr"></div>
-<div class="formMsg" id="galMsg" aria-live="polite"></div>
-<button class="btn btnGold" id="galSubmit" type="button">ছবি যোগ করুন</button>
 </div>
-<div class="visitorBox" id="visitorBox">
-<h4>ভিজিটর হিসাব</h4>
-<p style="color:var(--muted);margin:0">ওয়েবসাইট কয়জন দেখছেন — আজকের ও মোট হিসাব, বাংলাদেশ সময় অনুযায়ী। কারো ব্যক্তিগত তথ্য রাখা হয় না।</p>
-<div id="visitorStats"><p style="color:var(--muted)">ভিজিটর হিসাব লোড হচ্ছে…</p></div>
-</div>
-<div class="adminStats" id="adminStats"></div>
-<div class="adminFilters" id="adminFilters" role="group" aria-label="অবস্থা অনুযায়ী দেখুন">
-<button class="adminFilterBtn active" type="button" data-admin-filter="all">সব</button>
-<button class="adminFilterBtn" type="button" data-admin-filter="pending">যাচাই বাকি</button>
-<button class="adminFilterBtn" type="button" data-admin-filter="approved">অনুমোদিত</button>
-<button class="adminFilterBtn" type="button" data-admin-filter="rejected">বাতিল</button>
-</div>
-<div class="formMsg" id="adminMsg" aria-live="polite"></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
-<button class="btn btnNavy" id="adminRefreshBtn" type="button">তালিকা আবার লোড করুন</button>
-</div>
-<div class="dbList" id="adminPending"></div>
 </div>
 </section>
 </main>
@@ -1598,15 +1638,218 @@ route();
   var ADMIN_STATUS_BN = { pending: "যাচাই বাকি", approved: "অনুমোদিত", rejected: "বাতিল" };
   var adminFilter = "all";
   var adminItems = {};
+  var ADMIN_SECTIONS = [
+    { key: "summary", label: "সারসংক্ষেপ" },
+    { key: "blood_donors", label: "রক্তদাতা" },
+    { key: "blood_requests", label: "জরুরি রক্ত" },
+    { key: "expatriates", label: "প্রবাসী" },
+    { key: "news_posts", label: "গ্রামের খবর" },
+    { key: "businesses", label: "ব্যবসা" },
+    { key: "jobs", label: "চাকরি" },
+    { key: "lost_found", label: "হারানো-পাওয়া" },
+    { key: "help_requests", label: "সহায়তা" },
+    { key: "gallery_photos", label: "গ্যালারি" },
+    { key: "emergency", label: "জরুরি নম্বর" },
+    { key: "submissions", label: "যোগাযোগ/মতামত" },
+    { key: "residents", label: "বাসিন্দা" },
+    { key: "professionals", label: "পেশাজীবী" },
+    { key: "volunteers", label: "স্বেচ্ছাসেবী" }
+  ];
+  var adminSection = "summary";
+  var adminSearch = "";
+  var adminAllItems = [];
+  var adminCounts = {};
+  var adminEmergencyCounts = null;
+  function adminCfg(table){
+    for (var i = 0; i < REVIEW_TABLES.length; i++) {
+      if (REVIEW_TABLES[i].table === table) return REVIEW_TABLES[i];
+    }
+    return null;
+  }
+  function adminSectionLabel(key){
+    for (var i = 0; i < ADMIN_SECTIONS.length; i++) {
+      if (ADMIN_SECTIONS[i].key === key) return ADMIN_SECTIONS[i].label;
+    }
+    return key;
+  }
+  function setHeaderHeightVar(){
+    var header = document.querySelector("header");
+    if (header) document.documentElement.style.setProperty("--headerH", header.offsetHeight + "px");
+  }
+  function updateAdminBadges(){
+    var totalPending = 0;
+    Object.keys(adminCounts).forEach(function(t){
+      if (adminCounts[t]) totalPending += adminCounts[t].pending || 0;
+    });
+    document.querySelectorAll("[data-admin-badge]").forEach(function(el){
+      var key = el.getAttribute("data-admin-badge");
+      if (key === "summary") {
+        el.textContent = bnNum(totalPending) + " বাকি";
+      } else if (key === "emergency") {
+        el.textContent = adminEmergencyCounts
+          ? bnNum(adminEmergencyCounts.total) + " · " + bnNum(adminEmergencyCounts.pending) + " বাকি"
+          : "…";
+      } else {
+        var c = adminCounts[key];
+        el.textContent = c
+          ? bnNum(c.total) + " · " + bnNum(c.pending) + " বাকি"
+          : "—";
+      }
+    });
+  }
+  function renderAdminSummary(){
+    var grid = $("adminSummaryGrid");
+    if (!grid) return;
+    grid.innerHTML = ADMIN_SECTIONS.filter(function(s){ return s.key !== "summary"; })
+      .map(function(s){
+        var line, pendingLine = "";
+        if (s.key === "emergency") {
+          if (adminEmergencyCounts) {
+            line = "মোট " + bnNum(adminEmergencyCounts.total) + "টি নম্বর";
+            pendingLine = adminEmergencyCounts.pending
+              ? '<span class="pendingNote">' + bnNum(adminEmergencyCounts.pending) + "টির নম্বর/যাচাই বাকি</span>"
+              : "<span>সব নম্বর বসানো ও যাচাই করা</span>";
+          } else {
+            line = "নম্বরের তালিকা লোড হচ্ছে…";
+          }
+        } else {
+          var c = adminCounts[s.key];
+          if (c) {
+            line = "মোট " + bnNum(c.total) + " · অনুমোদিত " + bnNum(c.approved) + " · বাতিল " + bnNum(c.rejected);
+            pendingLine = c.pending
+              ? '<span class="pendingNote">' + bnNum(c.pending) + "টি যাচাই বাকি</span>"
+              : "<span>যাচাই বাকি নেই</span>";
+          } else {
+            line = "এই তালিকা এখনো চালু হয়নি বা লোড হয়নি";
+          }
+        }
+        return '<button class="adminSummaryCard" type="button" data-goto-section="' + esc(s.key) + '">'
+          + "<b>" + esc(s.label) + "</b><span>" + esc(line) + "</span>" + pendingLine + "</button>";
+      }).join("");
+  }
+  function adminSearchMatches(it){
+    var q = adminSearch.trim().toLowerCase();
+    if (!q) return true;
+    var row = it.row;
+    var parts = [adminTitle(it.cfg, row), it.cfg.label];
+    Object.keys(row).forEach(function(k){
+      if (k === "photo_url" || k === "id" || k === "owner_id" || k === "reviewed_by") return;
+      var v = row[k];
+      if (v !== null && v !== undefined && typeof v !== "object") parts.push(String(v));
+    });
+    var hay = parts.join(" ").toLowerCase();
+    if (hay.indexOf(q) >= 0) return true;
+    var qDigits = q.replace(/[^0-9]/g, "");
+    if (qDigits.length >= 3) {
+      var bn = "০১২৩৪৫৬৭৮৯";
+      var hayDigits = hay.replace(/[০-৯]/g, function(d){ return String(bn.indexOf(d)); })
+        .replace(/[^0-9]/g, "");
+      var qBn = q.replace(/[০-৯]/g, function(d){ return String(bn.indexOf(d)); }).replace(/[^0-9]/g, "");
+      if (hayDigits.indexOf(qBn) >= 0) return true;
+    }
+    return false;
+  }
+  function renderAdminList(){
+    var box = $("adminPending");
+    if (!box) return;
+    var cfg = adminCfg(adminSection);
+    if (!cfg) { box.innerHTML = ""; return; }
+    var items = adminAllItems.filter(function(it){
+      return it.cfg.table === adminSection
+        && (adminFilter === "all" || (it.row.status || "pending") === adminFilter)
+        && adminSearchMatches(it);
+    });
+    items.sort(function(a, b){
+      var c = String(a.row.created_at || "").localeCompare(String(b.row.created_at || ""));
+      return adminFilter === "pending" ? c : -c;
+    });
+    if (!items.length) {
+      box.innerHTML = '<p style="color:var(--muted)">'
+        + (adminSearch.trim()
+            ? "“" + esc(adminSearch.trim()) + "” লিখে " + esc(adminSectionLabel(adminSection)) + " সেকশনে কিছু পাওয়া যায়নি।"
+            : adminFilter === "all"
+              ? esc(adminSectionLabel(adminSection)) + " সেকশনে এখনো কোনো জমা নেই। নতুন জমা এলে এখানে দেখা যাবে।"
+              : esc(adminSectionLabel(adminSection)) + " সেকশনে এই অবস্থায় এখন কোনো জমা নেই।")
+        + "</p>";
+      return;
+    }
+    box.innerHTML = items.map(function(it){
+      var row = it.row;
+      var st = row.status || "pending";
+      var btns = "";
+      if (st !== "approved") btns += '<button class="btnApprove" type="button" data-admin-action="approved" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">অনুমোদন করুন</button>';
+      if (st !== "rejected") btns += '<button class="btnReject" type="button" data-admin-action="rejected" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">বাতিল করুন</button>';
+      btns += '<button class="btnEdit" type="button" data-admin-edit="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">সম্পাদনা</button>';
+      btns += '<button class="btnDelete" type="button" data-admin-delete="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">মুছে ফেলুন</button>';
+      return '<div class="adminItem">'
+        + '<div class="adminMeta"><span class="dbTag">' + esc(it.cfg.label) + '</span>'
+        + '<span class="badge' + (st === "pending" ? " pending" : st === "rejected" ? " rejected" : "") + '">'
+        + esc(ADMIN_STATUS_BN[st] || st) + "</span>"
+        + (row.created_at ? '<span style="color:var(--muted);font-size:14px">জমা: ' + esc(bnDate(row.created_at)) + "</span>" : "")
+        + "</div>"
+        + "<h4>" + esc(adminTitle(it.cfg, row)) + "</h4>"
+        + (row.photo_url ? '<img class="adminThumb" src="' + esc(row.photo_url) + '" alt="জমা দেওয়া ছবি" loading="lazy" onerror="this.style.display=\'none\'">' : "")
+        + adminDetails(row)
+        + '<div class="adminBtns">' + btns + "</div></div>";
+    }).join("");
+  }
+  function setAdminSection(key, scroll){
+    adminSection = key;
+    document.querySelectorAll("[data-admin-section]").forEach(function(btn){
+      var on = btn.getAttribute("data-admin-section") === key;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      if (on && btn.scrollIntoView) {
+        try { btn.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
+      }
+    });
+    var isSummary = key === "summary", isEmergency = key === "emergency";
+    if ($("adminSectionSummary")) $("adminSectionSummary").style.display = isSummary ? "" : "none";
+    if ($("adminSectionList")) $("adminSectionList").style.display = (!isSummary && !isEmergency) ? "" : "none";
+    if ($("adminSectionEmergency")) $("adminSectionEmergency").style.display = isEmergency ? "" : "none";
+    if ($("adminSearchWrap")) $("adminSearchWrap").style.display = isSummary ? "none" : "";
+    if ($("adminFilters")) $("adminFilters").style.display = (!isSummary && !isEmergency) ? "" : "none";
+    if ($("adminNewsBox")) $("adminNewsBox").style.display = key === "news_posts" ? "" : "none";
+    if ($("adminGalleryBox")) $("adminGalleryBox").style.display = key === "gallery_photos" ? "" : "none";
+    var search = $("adminSearch");
+    if (search) {
+      search.placeholder = isEmergency
+        ? "নম্বরের নাম বা নম্বর লিখে খুঁজুন"
+        : adminSectionLabel(key) + " সেকশনে নাম, ফোন বা পরিচয় লিখে খুঁজুন";
+    }
+    if (!isSummary && !isEmergency) {
+      if ($("adminSectionTitle")) $("adminSectionTitle").textContent = adminSectionLabel(key) + " সেকশন";
+      var c = adminCounts[key];
+      if ($("adminSectionHint")) {
+        $("adminSectionHint").textContent = c
+          ? "মোট " + bnNum(c.total) + "টি · যাচাই বাকি " + bnNum(c.pending)
+            + "টি · অনুমোদিত " + bnNum(c.approved) + "টি · বাতিল " + bnNum(c.rejected) + "টি"
+          : "এই তালিকা এখনো চালু হয়নি বা লোড হয়নি।";
+      }
+      renderAdminList();
+    }
+    if (isEmergency && typeof renderAdminEmergencySearch === "function") renderAdminEmergencySearch();
+    if (scroll) {
+      var tabs = $("adminTabs");
+      if (tabs) {
+        setHeaderHeightVar();
+        var y = tabs.getBoundingClientRect().top + window.pageYOffset
+          - ((document.querySelector("header") || {}).offsetHeight || 0) - 6;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    }
+  }
   function loadAdminPanel(){
     var box = $("adminPending"), stats = $("adminStats"), msg = $("adminMsg");
     if (!box || !sb || !currentUser || !isReviewer()) return;
     loadVisitorStats();
-    box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
+    setHeaderHeightVar();
+    if (adminSection !== "summary" && adminSection !== "emergency") {
+      box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
+    }
     var pendingReqs = REVIEW_TABLES.map(function(cfg){
-      var q = sb.from(cfg.table).select("*");
-      if (adminFilter !== "all") q = q.eq("status", adminFilter);
-      return q.order("created_at", { ascending: adminFilter === "pending" }).limit(100);
+      return sb.from(cfg.table).select("*")
+        .order("created_at", { ascending: false }).limit(300);
     });
     var countReqs = [];
     REVIEW_TABLES.forEach(function(cfg){
@@ -1618,11 +1861,24 @@ route();
       if (!currentUser || !isReviewer()) return;
       var pendingRes = all[0], countRes = all[1];
       var totalPending = 0, totalApproved = 0, totalRejected = 0, failed = 0;
-      countRes.forEach(function(r, i){
-        if (r.error) { failed++; return; }
-        if (i % 3 === 0) totalPending += (r.count || 0);
-        else if (i % 3 === 1) totalApproved += (r.count || 0);
-        else totalRejected += (r.count || 0);
+      adminCounts = {};
+      REVIEW_TABLES.forEach(function(cfg, ti){
+        var p = countRes[ti * 3], a = countRes[ti * 3 + 1], rj = countRes[ti * 3 + 2];
+        if ((p && p.error) || (a && a.error) || (rj && rj.error)) {
+          failed++;
+          adminCounts[cfg.table] = null;
+          return;
+        }
+        var c = {
+          pending: (p && p.count) || 0,
+          approved: (a && a.count) || 0,
+          rejected: (rj && rj.count) || 0
+        };
+        c.total = c.pending + c.approved + c.rejected;
+        adminCounts[cfg.table] = c;
+        totalPending += c.pending;
+        totalApproved += c.approved;
+        totalRejected += c.rejected;
       });
       var items = [];
       pendingRes.forEach(function(res, i){
@@ -1631,10 +1887,7 @@ route();
           items.push({ cfg: REVIEW_TABLES[i], row: row });
         });
       });
-      items.sort(function(a, b){
-        var c = String(a.row.created_at || "").localeCompare(String(b.row.created_at || ""));
-        return adminFilter === "pending" ? c : -c;
-      });
+      adminAllItems = items;
       adminItems = {};
       items.forEach(function(it){ adminItems[it.cfg.table + ":" + it.row.id] = it; });
       if (stats) {
@@ -1647,33 +1900,9 @@ route();
       if (msg && failed) {
         msg.textContent = "কিছু তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার লোড করুন।";
       }
-      if (!items.length) {
-        box.innerHTML = '<p style="color:var(--muted)">'
-          + (adminFilter === "all"
-              ? "এখনো কোনো জমা নেই। নতুন জমা এলে এখানে দেখা যাবে।"
-              : "এই অবস্থায় এখন কোনো জমা নেই।")
-          + "</p>";
-        return;
-      }
-      box.innerHTML = items.map(function(it){
-        var row = it.row;
-        var st = row.status || "pending";
-        var btns = "";
-        if (st !== "approved") btns += '<button class="btnApprove" type="button" data-admin-action="approved" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">অনুমোদন করুন</button>';
-        if (st !== "rejected") btns += '<button class="btnReject" type="button" data-admin-action="rejected" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">বাতিল করুন</button>';
-        btns += '<button class="btnEdit" type="button" data-admin-edit="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">সম্পাদনা</button>';
-        btns += '<button class="btnDelete" type="button" data-admin-delete="1" data-table="' + esc(it.cfg.table) + '" data-id="' + esc(row.id) + '">মুছে ফেলুন</button>';
-        return '<div class="adminItem">'
-          + '<div class="adminMeta"><span class="dbTag">' + esc(it.cfg.label) + '</span>'
-          + '<span class="badge' + (st === "pending" ? " pending" : st === "rejected" ? " rejected" : "") + '">'
-          + esc(ADMIN_STATUS_BN[st] || st) + "</span>"
-          + (row.created_at ? '<span style="color:var(--muted);font-size:14px">জমা: ' + esc(bnDate(row.created_at)) + "</span>" : "")
-          + "</div>"
-          + "<h4>" + esc(adminTitle(it.cfg, row)) + "</h4>"
-          + (row.photo_url ? '<img class="adminThumb" src="' + esc(row.photo_url) + '" alt="জমা দেওয়া ছবি" loading="lazy" onerror="this.style.display=\'none\'">' : "")
-          + adminDetails(row)
-          + '<div class="adminBtns">' + btns + "</div></div>";
-      }).join("");
+      updateAdminBadges();
+      renderAdminSummary();
+      setAdminSection(adminSection, false);
     }).catch(function(){
       box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>';
     });
@@ -1979,8 +2208,29 @@ route();
     $("adminFilters").querySelectorAll("[data-admin-filter]").forEach(function(b){
       b.classList.toggle("active", b === btn);
     });
-    loadAdminPanel();
+    renderAdminList();
   });
+  if ($("adminTabs")) $("adminTabs").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-admin-section]") : null;
+    if (!btn) return;
+    setAdminSection(btn.getAttribute("data-admin-section"), true);
+  });
+  if ($("adminSummaryGrid")) $("adminSummaryGrid").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-goto-section]") : null;
+    if (!btn) return;
+    setAdminSection(btn.getAttribute("data-goto-section"), true);
+  });
+  if ($("adminSearch")) $("adminSearch").addEventListener("input", function(ev){
+    adminSearch = ev.target.value || "";
+    if (adminSection === "emergency") {
+      if (typeof renderAdminEmergencySearch === "function") renderAdminEmergencySearch();
+    } else if (adminSection !== "summary") {
+      renderAdminList();
+    }
+  });
+  window.addEventListener("resize", setHeaderHeightVar);
+  setHeaderHeightVar();
+  setAdminSection("summary", false);
   if ($("adminPending")) $("adminPending").addEventListener("click", function(ev){
     var btn = ev.target.closest
       ? ev.target.closest("[data-admin-action],[data-admin-edit],[data-admin-delete]") : null;
@@ -2009,6 +2259,11 @@ route();
       if (panel) panel.style.display = "none";
       if ($("adminPending")) $("adminPending").innerHTML = "";
       adminItems = {};
+      adminAllItems = [];
+      adminCounts = {};
+      adminSearch = "";
+      if ($("adminSearch")) $("adminSearch").value = "";
+      setAdminSection("summary", false);
       if ($("authRole")) $("authRole").innerHTML = "";
       if (link) link.textContent = "লগইন / রেজিস্ট্রেশন";
     }
@@ -2488,6 +2743,27 @@ route();
   ];
   var emergencyCache = {};
   var emergencyEditId = null;
+  var emergencyRowsCache = [];
+  var emergencySetupCache = false;
+  function renderAdminEmergencySearch(){
+    var q = (typeof adminSearch === "string" ? adminSearch : "").trim().toLowerCase();
+    var rows = emergencyRowsCache;
+    if (q && !emergencySetupCache) {
+      var qDigits = q.replace(/[^0-9]/g, "");
+      rows = rows.filter(function(n){
+        var hay = ((n.label || "") + " " + (n.number || "") + " " + (n.note || "")).toLowerCase();
+        if (hay.indexOf(q) >= 0) return true;
+        return qDigits.length >= 3
+          && String(n.number || "").replace(/[^0-9]/g, "").indexOf(qDigits) >= 0;
+      });
+      if (!rows.length) {
+        var box = $("adminEmergencyList");
+        if (box) box.innerHTML = '<p style="color:var(--muted)">খোঁজা অনুযায়ী কোনো জরুরি নম্বর পাওয়া যায়নি।</p>';
+        return;
+      }
+    }
+    renderAdminEmergency(rows, emergencySetupCache);
+  }
   function bnDigits(t){
     return String(t == null ? "" : t).replace(/[0-9]/g, function(d){ return "০১২৩৪৫৬৭৮৯"[Number(d)]; });
   }
@@ -2507,6 +2783,14 @@ route();
       : '<div class="card emgNumCard">' + inner + "</div>";
   }
   function renderEmergency(rows, setupNeeded){
+    emergencyRowsCache = rows || [];
+    emergencySetupCache = !!setupNeeded;
+    adminEmergencyCounts = {
+      total: emergencyRowsCache.length,
+      pending: emergencyRowsCache.filter(function(n){ return !n.number || !n.is_verified; }).length
+    };
+    if (typeof updateAdminBadges === "function") updateAdminBadges();
+    if (typeof renderAdminSummary === "function" && Object.keys(adminCounts).length) renderAdminSummary();
     var grid = $("emergencyGrid"), msg = $("emergencyMsg");
     if (grid) grid.innerHTML = rows.map(emergencyCard).join("");
     if (msg) {
@@ -2514,7 +2798,7 @@ route();
         ? SETUP_MSG + ' এর মধ্যে জরুরি প্রয়োজনে <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।'
         : 'নম্বরে চাপ দিলেই কল যাবে। যাচাই করা নম্বরে “যাচাই করা নম্বর” লেখা আছে; বাকিগুলোর তথ্য যাচাই চলছে।';
     }
-    renderAdminEmergency(rows, setupNeeded);
+    renderAdminEmergencySearch();
   }
   function renderAdminEmergency(rows, setupNeeded){
     var box = $("adminEmergencyList");
