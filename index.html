@@ -409,7 +409,7 @@ button.newsOpen:focus-visible,button.villageNewsOpen:focus-visible{outline:2px s
 .historyPhotos{margin-top:8px}
 
 /* Login system — small header icon (kokilbd style) + clean login card */
-.authHeaderBtn{display:inline-flex;flex-direction:column;align-items:center;gap:1px;background:transparent;color:#fff;font-weight:700;font-size:11px;padding:5px 8px;border-radius:12px;border:none;text-decoration:none;flex:none;line-height:1.2;max-width:92px}
+.authHeaderBtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:transparent;color:#fff;font-weight:700;font-size:11px;padding:5px 8px;border-radius:12px;border:none;text-decoration:none;flex:none;line-height:1.2;max-width:92px}
 .authHeaderBtn:hover{color:var(--gold)}
 .authHeaderBtn svg{width:25px;height:25px;flex:none}
 .authHeaderBtn>span{min-width:0;text-align:center}
@@ -662,7 +662,7 @@ header{box-shadow:0 6px 22px rgba(16,24,43,.22)}
 <button class="iconBtn" id="searchBtn" aria-label="খুঁজুন" title="খুঁজুন"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg></button>
 <button class="iconBtn" id="themeBtn" aria-label="ডার্ক মোড" title="ডার্ক / লাইট মোড"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'/></svg></button>
 <button class="iconBtn" id="menuBtn" aria-label="মেনু" title="মেনু" aria-controls="mainNav" aria-expanded="false"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16M4 12h16M4 17h16'/></svg></button>
-<a class="authHeaderBtn" id="authHeaderBtn" href="#/account" aria-label="লগইন বা নতুন অ্যাকাউন্ট খুলুন"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg><span><span class="authMain" id="authHeaderMain">লগইন</span><span class="authSub" id="authHeaderSub">নাম লেখাতে এখানে চাপ দিন</span></span></a>
+<a class="authHeaderBtn" id="authHeaderBtn" href="#/account" aria-label="লগইন বা নতুন অ্যাকাউন্ট খুলুন"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg></a>
 </div>
 <nav id="mainNav" aria-label="প্রধান মেনু"></nav>
 </div></header>
@@ -2883,23 +2883,15 @@ route();
   });
 
   function updateAuthHeader(){
-    var main = $("authHeaderMain"), sub = $("authHeaderSub"),
-        btn = $("authHeaderBtn"), lo = $("authHeaderLogout"),
+    var btn = $("authHeaderBtn"), lo = $("authHeaderLogout"),
         card = $("homeAuthCard");
-    if (!main || !sub) return;
     if (currentUser) {
       var metaName = currentUser.user_metadata && currentUser.user_metadata.full_name;
       var shown = ROLE_ORDER.filter(function(r){ return currentRoles.indexOf(r) >= 0; });
-      main.textContent = "অ্যাকাউন্ট";
-      sub.textContent = shown.length
-        ? shown.map(function(r){ return ROLE_BN[r] || r; }).join(" · ")
-        : "লগইন করা আছে";
       if (btn) btn.setAttribute("aria-label", "আমার অ্যাকাউন্ট");
       if (lo) lo.classList.add("show");
       if (card) card.style.display = "none";
     } else {
-      main.textContent = "লগইন";
-      sub.textContent = "নাম লেখাতে এখানে চাপ দিন";
       if (btn) btn.setAttribute("aria-label", "লগইন বা নতুন অ্যাকাউন্ট খুলুন");
       if (lo) lo.classList.remove("show");
       if (card) card.style.display = "";
