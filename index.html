@@ -497,6 +497,15 @@ html[data-theme="dark"] .mobileNav a,html[data-theme="dark"] .mobileNav button{c
 .mobileNav .mnHome svg{width:27px;height:27px}
 .mobileNav .mnHome span{font-size:10px;color:#fff}
 }
+
+/* Header icon order — login person icon last, no logout in header */
+.topbar .brandLink{order:0}
+.topbar .spacer{order:1}
+.topbar #searchBtn{order:2}
+.topbar #themeBtn{order:3}
+.topbar #menuBtn{order:4}
+.topbar #authHeaderBtn{order:5}
+.topbar #authHeaderLogout{display:none!important}
 </style>
 </head>
 <body>
