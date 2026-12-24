@@ -930,10 +930,12 @@ html[data-theme="dark"] .folderIcon{background:var(--surface2);color:var(--gold)
 /* Facebook page links */
 .fbHeadBtn{color:var(--gold)}
 .btn svg{width:18px;height:18px;flex:none;vertical-align:-3px}
-.chobiComposerToggle{padding:16px 18px;margin:18px 0}
-.chobiToggleBtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 18px;font-size:16px}
-.chobiToggleBtn svg{width:21px;height:21px;flex:none}
-.chobiToggleHint{margin:9px 0 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.55}
+.chobiTopBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 8px}
+.chobiTopBar h2{font-size:20px!important;line-height:1.3;margin:0}
+.chobiToggleBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;flex:none;padding:9px 15px;font-size:14.5px}
+.chobiToggleBtn svg{width:18px;height:18px;flex:none}
+#view-chobighor .chobiFilterBar{margin:2px 0 4px}
+@media(max-width:420px){.chobiTopBar h2{font-size:18px!important}.chobiToggleBtn{padding:8px 12px;font-size:13.5px}}
 .fbPageBanner{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#17253D,#101A2E);border:1px solid #D9A441;border-radius:18px;padding:18px 20px;margin:18px 0;color:#FFF8EB;box-shadow:var(--shadow2)}
 .fbBannerIcon{width:52px;height:52px;border-radius:50%;border:2px solid #D9A441;color:#D9A441;display:grid;place-items:center;flex:none;background:rgba(255,248,235,.06)}
 .fbBannerIcon svg{width:27px;height:27px}
@@ -1486,8 +1488,7 @@ details.card summary{font-size:16px}
 
 <section class="view" id="view-chobighor">
 
-<div class="secHead"><h2>গ্রামের ছবিঘর</h2><p>টামটার সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — গ্রামের মানুষের নিজের দেওয়া ছবি। সাধারণ সদস্যের ছবি অনুমোদনের পর প্রকাশ হবে, যাতে আপত্তিকর ছবি সরাসরি না আসে।</p></div>
-<div class="card chobiComposerToggle"><button class="btn btnGold chobiToggleBtn" id="chobiToggleBtn" type="button" aria-expanded="false" aria-controls="chobiComposerCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="chobiToggleTxt">আপনার ছবি দিন</span></button><p class="chobiToggleHint">গ্রামের সুন্দর ছবি পোস্ট করুন — বাটনে চাপ দিলে ফর্ম খুলবে।</p></div>
+<div class="secHead chobiTopBar"><h2>গ্রামের ছবিঘর</h2><button class="btn btnGold chobiToggleBtn" id="chobiToggleBtn" type="button" aria-expanded="false" aria-controls="chobiComposerCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="chobiToggleTxt">আপনার ছবি দিন</span></button></div>
 <div class="card" id="chobiComposerCard" style="display:none">
 <h3>আপনার ছবি দিন</h3>
 <div class="chobiComposerWho" id="chobiComposerWho"></div>
@@ -1503,7 +1504,6 @@ details.card summary{font-size:16px}
 <button class="btn btnGold" id="chobiSubmit" type="button">ছবি প্রকাশ করুন</button>
 </div>
 
-<div class="secHead"><h2>ছবির ফিড</h2><p>নিচে স্ক্রল করে সবার ছবি দেখুন, লাইক ও কমেন্ট করুন।</p></div>
 <div class="chobiFilterBar"><button class="chobiFilterBtn" id="chobiFilterBtn" type="button" aria-expanded="false" aria-controls="chobiFilterPanel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>সাজানো ও বিভাগ</span><span class="chobiFilterSummary" data-no-i18n><span id="chobiFilterSortTxt">নতুন আগে</span> · <span id="chobiFilterCatTxt">সব</span></span><svg class="chobiFilterChevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
 <div class="chobiFilterPanel" id="chobiFilterPanel" style="display:none">
 <div class="chobiFilterGroup"><span class="sortLabel">সাজান:</span><div class="chobiSortRow" role="group" aria-label="ছবি সাজানো"><button class="chip active" type="button" data-chobi-sort="new">নতুন আগে</button><button class="chip" type="button" data-chobi-sort="popular">জনপ্রিয়</button></div></div>
