@@ -673,6 +673,34 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 .wxDay{background:rgba(255,255,255,.08);border:1px solid rgba(214,168,79,.45);border-radius:12px;padding:10px;text-align:center;font-size:14px}
 .wxDay b{display:block;font-size:16px}
 @media(max-width:720px){.rateGrid{grid-template-columns:repeat(2,1fr)}.wxDays{grid-template-columns:repeat(5,1fr);gap:6px}.wxDay{padding:7px 3px;font-size:12px}.wxTemp{font-size:42px}.calcBox{padding:16px}}
+
+/* গ্রামের ছবিঘর */
+.chobiGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:16px 0}
+.chobiCard{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.chobiCard .chobiImg{width:100%;height:260px;object-fit:cover;display:block;background:var(--surface2);cursor:pointer}
+.chobiBody{padding:14px 16px}
+.chobiBody h3{margin:6px 0 4px;color:var(--navy);font-size:17px;line-height:1.5}
+html[data-theme="dark"] .chobiBody h3{color:#F2EEE3}
+.chobiMeta{color:var(--muted);font-size:14px;line-height:1.6}
+.chobiActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chobiBtn{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14.5px;display:inline-flex;gap:6px;align-items:center}
+.chobiBtn.liked{background:var(--navy);color:var(--gold);border-color:var(--gold)}
+.chobiBtn:disabled{opacity:.55;cursor:wait}
+.chobiComments{border-top:1px solid var(--border);margin-top:12px;padding-top:10px;display:grid;gap:10px}
+.chobiComment{background:var(--surface2);border-radius:12px;padding:10px 12px}
+.chobiComment b{color:var(--navy)}
+html[data-theme="dark"] .chobiComment b{color:var(--gold)}
+.chobiComment p{margin:2px 0;overflow-wrap:anywhere}
+.chobiComment .chobiMeta{font-size:13px}
+.chobiCommentForm{display:flex;gap:8px;margin-top:4px}
+.chobiCommentForm input{flex:1;min-width:0}
+.chobiRules{margin:16px 0}
+.chobiRules li{margin:4px 0;line-height:1.65}
+.homeChobiGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.homeChobiItem{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);text-decoration:none;color:var(--text);display:block}
+.homeChobiItem img{width:100%;height:170px;object-fit:cover;display:block;background:var(--surface2)}
+.homeChobiItem span{display:block;padding:10px 14px;font-weight:600;line-height:1.5}
+@media(max-width:760px){.chobiGrid{grid-template-columns:1fr}.chobiCard .chobiImg{height:230px}.homeChobiGrid{grid-template-columns:repeat(2,1fr)}.homeChobiItem img{height:128px}}
 </style>
 </head>
 <body>
@@ -753,6 +781,13 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 <div style="display:grid;gap:16px;margin-top:16px" id="homeNews"></div>
 <div class="btns"><a class="btn btnNavy" href="#/news">সব সংবাদ দেখুন</a></div>
 
+
+
+<div id="homeChobiWrap" style="display:none">
+<div class="secHead"><h2>গ্রামের ছবিঘর</h2><p>গ্রামের মানুষের দেওয়া সাম্প্রতিক ছবি। আপনিও ছবি দিন, আপলোড করলেই প্রকাশ হবে।</p></div>
+<div class="homeChobiGrid" id="homeChobi"></div>
+<div class="btns"><a class="btn btnGold" href="#/chobighor">ছবিঘরে যান</a><a class="btn btnNavy" href="#/chobighor">আপনার ছবি দিন</a></div>
+</div>
 
 <div id="homeGalleryWrap" style="display:none">
 <div class="secHead"><h2>গ্রামের ছবি</h2><p>ছবিতে চাপ দিলে বড় করে দেখা যাবে।</p></div>
@@ -1016,6 +1051,53 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 <div class="notice">গ্রামের ছবি পাঠালে নামসহ গ্যালারিতে দেওয়া হবে।</div>
 </section>
 
+
+
+<section class="view" id="view-chobighor">
+
+<div class="secHead"><h2>গ্রামের ছবিঘর</h2><p>টামটার সৌন্দর্য, বাঙ্গি-টমেটোর ক্ষেত, পুরোনো স্মৃতি আর প্রবাসের মুহূর্ত — গ্রামের মানুষের নিজের দেওয়া ছবি। ছবি আপলোড করলেই সাথে সাথে প্রকাশ হবে।</p></div>
+
+<div class="notice chobiRules"><b>ছবি দেওয়ার নিয়ম</b>
+<ul>
+<li>শুধু এলাকার ছবি দিন — প্রকৃতি, কৃষি, মসজিদ-স্কুল-অনুষ্ঠান, পুরোনো স্মৃতি, প্রবাস থেকে বা গ্রামের উন্নয়নের ছবি।</li>
+<li>ব্যক্তিগত সেলফি, বিজ্ঞাপন, রাজনৈতিক প্রচার ও অন্যের তোলা ছবি দেওয়া যাবে না। ভিডিও দেওয়া যাবে না, শুধু ছবি।</li>
+<li>শিশুদের কাছের ছবি অভিভাবকের স্পষ্ট সম্মতি ছাড়া দেওয়া যাবে না। কারও মুখ স্পষ্ট থাকলে তাঁর অনুমতি নিন।</li>
+<li>দিনে সর্বোচ্চ ২টি ছবি দেওয়া যাবে। আপত্তিকর ছবি বা কমেন্ট মডারেটর লুকিয়ে রাখতে পারবেন।</li>
+</ul></div>
+
+<div class="card">
+<h3>আপনার ছবি দিন</h3>
+<p style="color:var(--muted)">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। ছবি আপলোড করলেই সাথে সাথে ছবিঘরে প্রকাশ হবে।</p>
+<label for="chobiPhoto">ছবি বেছে নিন *</label>
+<div class="photoPick"><img id="chobiPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="chobiPhoto" accept="image/jpeg,image/png,image/webp"></div></div>
+<label for="chobiCaption">ছবির কথা *</label><textarea id="chobiCaption" rows="2" maxlength="300" placeholder="যেমন: সকালের আলোয় বাঙ্গি ক্ষেত"></textarea>
+<label for="chobiCategory">বিভাগ *</label><select id="chobiCategory"><option>প্রকৃতি ও সৌন্দর্য</option><option>বাঙ্গি-টমেটো ও কৃষি</option><option>মসজিদ-স্কুল-অনুষ্ঠান</option><option>পুরোনো স্মৃতি</option><option>প্রবাস থেকে</option><option>গ্রামের উন্নয়ন</option></select>
+<label for="chobiPlace">পাড়া / জায়গার নাম</label><input id="chobiPlace" maxlength="80" placeholder="যেমন: পূর্ব পাড়া, ইলিয়টগঞ্জ বাজার">
+<label class="consentRow"><input type="checkbox" id="chobiConsent"><span>ছবিটি আমার নিজের তোলা বা প্রকাশের অনুমতি আছে। ছবিতে শিশু বা অন্য কারও মুখ থাকলে তাঁর বা অভিভাবকের সম্মতি নিয়েছি।</span></label>
+<div class="err" id="chobiErr"></div>
+<div class="formMsg" id="chobiFormMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="chobiSubmit" type="button">ছবি প্রকাশ করুন</button>
+</div>
+
+<div class="secHead"><h2>সাম্প্রতিক ছবি</h2></div>
+<div class="chips" id="chobiChips">
+<button class="chip active" type="button" data-chobi-cat="">সব</button>
+<button class="chip" type="button" data-chobi-cat="প্রকৃতি ও সৌন্দর্য">প্রকৃতি ও সৌন্দর্য</button>
+<button class="chip" type="button" data-chobi-cat="বাঙ্গি-টমেটো ও কৃষি">বাঙ্গি-টমেটো ও কৃষি</button>
+<button class="chip" type="button" data-chobi-cat="মসজিদ-স্কুল-অনুষ্ঠান">মসজিদ-স্কুল-অনুষ্ঠান</button>
+<button class="chip" type="button" data-chobi-cat="পুরোনো স্মৃতি">পুরোনো স্মৃতি</button>
+<button class="chip" type="button" data-chobi-cat="প্রবাস থেকে">প্রবাস থেকে</button>
+<button class="chip" type="button" data-chobi-cat="গ্রামের উন্নয়ন">গ্রামের উন্নয়ন</button>
+</div>
+<div class="formMsg" id="chobiMsg" aria-live="polite"></div>
+<div class="chobiGrid" id="chobiFeed"></div>
+<div class="btns"><button class="btn btnNavy" id="chobiMore" type="button" style="display:none">আরও ছবি দেখুন</button></div>
+
+<div id="myChobiWrap" style="display:none">
+<div class="secHead"><h2>আমার দেওয়া ছবি</h2></div>
+<div class="chobiGrid" id="myChobi"></div>
+</div>
+</section>
 
 <section class="view" id="view-prayer">
 
@@ -1433,7 +1515,7 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 <div class="card" id="adminPanel" style="display:none">
 <h3 id="adminPanelTitle">অ্যাডমিন প্যানেল</h3>
 <p style="color:var(--muted)" id="adminPanelIntro">সবকিছু আলাদা আলাদা সেকশনে সাজানো — উপরের ট্যাবে চাপ দিলেই ওই সেকশন খুলবে, যেমন প্রবাসীরা প্রবাসী সেকশনে, রক্তদাতারা রক্তদাতা সেকশনে। প্রতিটি ট্যাবে মোট ও যাচাই-বাকি সংখ্যা দেখা যাবে। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। সম্পাদনা ও মোছাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
-<nav class="adminTabs" id="adminTabs" role="tablist" aria-label="অ্যাডমিন সেকশন"><button class="adminTabBtn active" type="button" role="tab" aria-selected="true" data-admin-section="summary">সারসংক্ষেপ<span class="adminTabBadge" data-admin-badge="summary">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="users" id="adminUsersTab" style="display:none">ব্যবহারকারী ও ভূমিকা<span class="adminTabBadge" data-admin-badge="users">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="requests" id="adminRequestsTab">অনুমোদনের অনুরোধ<span class="adminTabBadge" data-admin-badge="requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_donors">রক্তদাতা<span class="adminTabBadge" data-admin-badge="blood_donors">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_requests">জরুরি রক্ত<span class="adminTabBadge" data-admin-badge="blood_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="expatriates">প্রবাসী<span class="adminTabBadge" data-admin-badge="expatriates">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="news_posts">গ্রামের খবর<span class="adminTabBadge" data-admin-badge="news_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="businesses">ব্যবসা<span class="adminTabBadge" data-admin-badge="businesses">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="jobs">চাকরি<span class="adminTabBadge" data-admin-badge="jobs">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="lost_found">হারানো-পাওয়া<span class="adminTabBadge" data-admin-badge="lost_found">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="help_requests">সহায়তা<span class="adminTabBadge" data-admin-badge="help_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="gallery_photos">গ্যালারি<span class="adminTabBadge" data-admin-badge="gallery_photos">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="emergency">জরুরি নম্বর<span class="adminTabBadge" data-admin-badge="emergency">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="submissions">যোগাযোগ/মতামত<span class="adminTabBadge" data-admin-badge="submissions">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="residents">বাসিন্দা<span class="adminTabBadge" data-admin-badge="residents">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="professionals">পেশাজীবী<span class="adminTabBadge" data-admin-badge="professionals">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="volunteers">স্বেচ্ছাসেবী<span class="adminTabBadge" data-admin-badge="volunteers">…</span></button></nav>
+<nav class="adminTabs" id="adminTabs" role="tablist" aria-label="অ্যাডমিন সেকশন"><button class="adminTabBtn active" type="button" role="tab" aria-selected="true" data-admin-section="summary">সারসংক্ষেপ<span class="adminTabBadge" data-admin-badge="summary">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="users" id="adminUsersTab" style="display:none">ব্যবহারকারী ও ভূমিকা<span class="adminTabBadge" data-admin-badge="users">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="requests" id="adminRequestsTab">অনুমোদনের অনুরোধ<span class="adminTabBadge" data-admin-badge="requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_donors">রক্তদাতা<span class="adminTabBadge" data-admin-badge="blood_donors">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_requests">জরুরি রক্ত<span class="adminTabBadge" data-admin-badge="blood_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="expatriates">প্রবাসী<span class="adminTabBadge" data-admin-badge="expatriates">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="news_posts">গ্রামের খবর<span class="adminTabBadge" data-admin-badge="news_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="businesses">ব্যবসা<span class="adminTabBadge" data-admin-badge="businesses">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="jobs">চাকরি<span class="adminTabBadge" data-admin-badge="jobs">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="lost_found">হারানো-পাওয়া<span class="adminTabBadge" data-admin-badge="lost_found">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="help_requests">সহায়তা<span class="adminTabBadge" data-admin-badge="help_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="gallery_photos">গ্যালারি<span class="adminTabBadge" data-admin-badge="gallery_photos">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="photo_posts">গ্রামের ছবিঘর<span class="adminTabBadge" data-admin-badge="photo_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="photo_reports">ছবিঘরের রিপোর্ট<span class="adminTabBadge" data-admin-badge="photo_reports">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="emergency">জরুরি নম্বর<span class="adminTabBadge" data-admin-badge="emergency">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="submissions">যোগাযোগ/মতামত<span class="adminTabBadge" data-admin-badge="submissions">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="residents">বাসিন্দা<span class="adminTabBadge" data-admin-badge="residents">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="professionals">পেশাজীবী<span class="adminTabBadge" data-admin-badge="professionals">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="volunteers">স্বেচ্ছাসেবী<span class="adminTabBadge" data-admin-badge="volunteers">…</span></button></nav>
 <div class="adminToolbar" id="adminToolbar">
 <div class="adminSearchWrap" id="adminSearchWrap"><input id="adminSearch" type="search" placeholder="নাম, ফোন নম্বর বা পরিচয় লিখে খুঁজুন" aria-label="অ্যাডমিন প্যানেলে খুঁজুন"></div>
 <button class="btn btnNavy" id="adminRefreshBtn" type="button">তালিকা আবার লোড করুন</button>
@@ -1495,6 +1577,7 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 <button class="adminFilterBtn" type="button" data-admin-filter="pending">যাচাই বাকি</button>
 <button class="adminFilterBtn" type="button" data-admin-filter="approved">অনুমোদিত</button>
 <button class="adminFilterBtn" type="button" data-admin-filter="rejected">বাতিল</button>
+<button class="adminFilterBtn" type="button" data-admin-filter="hidden">লুকানো</button>
 </div>
 <div class="dbList" id="adminPending"></div>
 </div>
@@ -1560,6 +1643,7 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 <a href="#/institutions">প্রতিষ্ঠান</a>
 <a href="#/map">গ্রামের মানচিত্র</a>
 <a href="#/news">সংবাদ</a>
+<a href="#/chobighor">গ্রামের ছবিঘর</a>
 <a href="#/gallery">গ্যালারি</a>
 <a href="#/about">আমাদের সম্পর্কে</a>
 </nav>
@@ -1599,12 +1683,7 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 <div class="toast" id="toast"></div>
 
 <script>
-const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["probashi-service","প্রবাসী সেবা"],["blood","রক্তদাতা"],["prayer","নামাজের সময়"],["business","ব্যবসা"],["jobs","চাকরি"],["lost","হারানো-পাওয়া"],["help","সহায়তা"],["guide","সনদ গাইড"],["bhata","ভাতা ও উপবৃত্তি"],["remit","টাকার রেট"],["krishi","কৃষি ও আবহাওয়া"],["health","স্বাস্থ্য সেবা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["guide","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 3h12v18H6z'/><path d='M9 8h6M9 12h6M9 16h4'/></svg>","সনদ ও সরকারি কাজ","জন্ম নিবন্ধন, ওয়ারিশ সনদ, খতিয়ান ও খাজনার ধাপে ধাপে গাইড।"],
-["bhata","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 20s-7-4.3-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 11C19 15.7 12 20 12 20z'/></svg>","ভাতা ও উপবৃত্তি","বয়স্ক, বিধবা, প্রতিবন্ধী ভাতা ও উপবৃত্তির আবেদন।"],
-["remit","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='6' width='18' height='13' rx='2'/><path d='M3 10h18M7 15h4'/></svg>","টাকার রেট ও প্রণোদনা","আজকের রেট আর ২.৫% প্রণোদনাসহ হিসাব।"],
-["krishi","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 19C5 10 11 4 20 4c0 9-6 15-15 15z'/><path d='M5 19c3-6 7-10 12-12'/></svg>","কৃষি ও আবহাওয়া","টামটার আবহাওয়া আর বাঙ্গি-টমেটোর পরামর্শ।"],
-["health","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 5v14M5 12h14'/><circle cx='12' cy='12' r='9'/></svg>","স্বাস্থ্য সেবা","ক্লিনিক, শিশুর টিকা, মায়ের যত্ন, ১৬২৬৩।"],
-["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
+const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["chobighor","গ্রামের ছবিঘর"],["probashi","প্রবাসী"],["probashi-service","প্রবাসী সেবা"],["blood","রক্তদাতা"],["prayer","নামাজের সময়"],["business","ব্যবসা"],["jobs","চাকরি"],["lost","হারানো-পাওয়া"],["help","সহায়তা"],["guide","সনদ গাইড"],["bhata","ভাতা ও উপবৃত্তি"],["remit","টাকার রেট"],["krishi","কৃষি ও আবহাওয়া"],["health","স্বাস্থ্য সেবা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
 const nav=document.getElementById('mainNav');
 MENUS.forEach(([id,label])=>{
   const a=document.createElement('a');a.textContent=label;a.href='#/'+id;a.dataset.view=id||'home';nav.appendChild(a);
@@ -1734,6 +1813,7 @@ document.getElementById('galleryMain').onclick=()=>{copyHero();document.getEleme
 const HOME_CARDS=[
 ["institutions","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 21h18M5 21V10l7-5 7 5v11'/><path d='M9 21v-6h6v6'/></svg>","প্রতিষ্ঠান","মসজিদ, স্কুল, মাদ্রাসা, বাজার — ভাগ অনুযায়ী খুঁজুন।"],
 ["map","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z'/><circle cx='12' cy='10' r='2.6'/></svg>","মানচিত্র","পিনের পাশে নামসহ টামটার জায়গা, পথ দেখুন।"],
+["chobighor","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='M3 17l5-4 4 3 3-2 6 4'/></svg>","গ্রামের ছবিঘর","নিজের তোলা ছবি দিন, লাইক ও কমেন্ট করুন।"],
 ["news","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 5h13v14H6a2 2 0 0 1-2-2z'/><path d='M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2'/><path d='M7 9h7M7 13h7M7 17h4'/></svg>","সংবাদ","২০২৬ সালের যাচাই করা আপডেট, সূত্রসহ।"],
 ["probashi","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z'/></svg>","প্রবাসী কর্নার","লাইভ সময়, রেমিট্যান্স হিসাব, নিরাপদ যাত্রা।"],
 ["probashi-service","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 21h18M4 10h16M12 3l9 6H3z'/><path d='M6 10v8M10 10v8M14 10v8M18 10v8'/></svg>","প্রবাসী সেবা","প্রবাসবন্ধু ১৬১৩৫, বিএমইটি, পাসপোর্ট ও ব্যাংকের সরকারি লিংক।"],
@@ -1744,7 +1824,13 @@ const HOME_CARDS=[
 ["business","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16l-1 13H5z'/><path d='M8 10V6a4 4 0 0 1 8 0v4'/></svg>","ব্যবসা ও দোকান","গ্রামের দোকান-ব্যবসার তালিকা ছবিসহ।"],
 ["jobs","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='8' width='18' height='12' rx='2'/><path d='M9 8V6a3 3 0 0 1 6 0v2M3 13h18'/></svg>","চাকরি ও কাজ","কাজের খবর ও পোস্ট করার ব্যবস্থা।"],
 ["help","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 20s-7-4.3-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 11C19 15.7 12 20 12 20z'/></svg>","মানবিক সহায়তা","সহায়তার আবেদন ও পাশে দাঁড়ানো।"],
-["gallery","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='M3 17l5-4 4 3 3-2 6 4'/></svg>","গ্যালারি ও কৃষি","বাঙ্গি-টমেটোর মৌসুম আর গ্রামের ছবি।"]];
+["gallery","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='M3 17l5-4 4 3 3-2 6 4'/></svg>","গ্যালারি ও কৃষি","বাঙ্গি-টমেটোর মৌসুম আর গ্রামের ছবি।"],
+["guide","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 3h12v18H6z'/><path d='M9 8h6M9 12h6M9 16h4'/></svg>","সনদ ও সরকারি কাজ","জন্ম নিবন্ধন, ওয়ারিশ সনদ, খতিয়ান ও খাজনার ধাপে ধাপে গাইড।"],
+["bhata","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 20s-7-4.3-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 11C19 15.7 12 20 12 20z'/></svg>","ভাতা ও উপবৃত্তি","বয়স্ক, বিধবা, প্রতিবন্ধী ভাতা ও উপবৃত্তির আবেদন।"],
+["remit","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='6' width='18' height='13' rx='2'/><path d='M3 10h18M7 15h4'/></svg>","টাকার রেট ও প্রণোদনা","আজকের রেট আর ২.৫% প্রণোদনাসহ হিসাব।"],
+["krishi","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 19C5 10 11 4 20 4c0 9-6 15-15 15z'/><path d='M5 19c3-6 7-10 12-12'/></svg>","কৃষি ও আবহাওয়া","টামটার আবহাওয়া আর বাঙ্গি-টমেটোর পরামর্শ।"],
+["health","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 5v14M5 12h14'/><circle cx='12' cy='12' r='9'/></svg>","স্বাস্থ্য সেবা","ক্লিনিক, শিশুর টিকা, মায়ের যত্ন, ১৬২৬৩।"]
+];
 document.getElementById('homeGrid').innerHTML=HOME_CARDS.map(([id,ic,t,d])=>
 `<a class="card" href="#/${id}"><div class="icon">${ic}</div><h3>${t}</h3><p>${d}</p><span class="more">বিস্তারিত দেখুন </span></a>`).join('');
 const GOALS=[["<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 19C5 10 11 4 20 4c0 9-6 15-15 15z'/><path d='M5 19c3-6 7-10 12-12'/></svg>","কৃষি ও বাঙ্গি","২০০ বছরের ঐতিহ্য, ডিসেম্বরে চারা, মার্চ–মে মাসে ফল।"],
@@ -2163,7 +2249,9 @@ route();
     { table: "help_requests",   label: "মানবিক সহায়তা",       title: ["title", "requester_name"] },
     { table: "submissions",     label: "জনগণের তথ্য জমা",     title: ["title"] },
     { table: "news_posts",      label: "গ্রামের খবর",          title: ["title"] },
-    { table: "gallery_photos",  label: "গ্যালারির ছবি",        title: ["title"] }
+    { table: "gallery_photos",  label: "গ্যালারির ছবি",        title: ["title"] },
+    { table: "photo_posts",     label: "গ্রামের ছবিঘর",        title: ["caption"] },
+    { table: "photo_reports",   label: "ছবিঘরের রিপোর্ট",      title: ["reason"] }
   ];
   // তিন ধাপ: সুপার অ্যাডমিন (মূল মালিক) > অ্যাডমিন > মডারেটর।
   // সুপার অ্যাডমিন চেনা হয় ডাটাবেসের my_admin_level() থেকে; শুধু
@@ -2359,6 +2447,7 @@ route();
         if (isReviewer()) { panel.style.display = ""; loadAdminPanel(); }
         else { panel.style.display = "none"; }
       }
+      loadChobighor();
     }).catch(function(){
       if (seq !== authLoadSeq) return;
       roleBox.innerHTML = '<span style="color:var(--muted)">লগইন ঠিক আছে, তবে ভূমিকা পড়া যায়নি। কিছুক্ষণ পরে পাতা আবার লোড করুন।</span>';
@@ -2380,7 +2469,9 @@ route();
       ["skills", "দক্ষতা"], ["kind", "ধরন"], ["contact_name", "যোগাযোগের নাম"],
       ["submitter_name", "জমা দিয়েছেন"], ["submitter_email", "ইমেইল"],
       ["urgency", "জরুরি মাত্রা"], ["description", "বিবরণ"],
-      ["details", "বিস্তারিত"], ["body", "লেখা"], ["notes", "নোট"]
+      ["details", "বিস্তারিত"], ["body", "লেখা"], ["notes", "নোট"],
+      ["caption", "ছবির কথা"], ["place_name", "পাড়া / জায়গা"],
+      ["author_name", "ছবি দিয়েছেন"], ["reason", "রিপোর্টের কারণ"]
     ];
     var html = "";
     fields.forEach(function(pair){
@@ -2396,7 +2487,7 @@ route();
     }
     return html;
   }
-  var ADMIN_STATUS_BN = { pending: "যাচাই বাকি", approved: "অনুমোদিত", rejected: "বাতিল" };
+  var ADMIN_STATUS_BN = { pending: "যাচাই বাকি", approved: "অনুমোদিত", rejected: "বাতিল", hidden: "লুকানো" };
   var adminFilter = "all";
   var adminItems = {};
   var ADMIN_SECTIONS = [
@@ -2411,6 +2502,8 @@ route();
     { key: "lost_found", label: "হারানো-পাওয়া" },
     { key: "help_requests", label: "সহায়তা" },
     { key: "gallery_photos", label: "গ্যালারি" },
+    { key: "photo_posts", label: "গ্রামের ছবিঘর" },
+    { key: "photo_reports", label: "ছবিঘরের রিপোর্ট" },
     { key: "emergency", label: "জরুরি নম্বর" },
     { key: "submissions", label: "যোগাযোগ/মতামত" },
     { key: "residents", label: "বাসিন্দা" },
@@ -2493,7 +2586,8 @@ route();
         } else {
           var c = adminCounts[s.key];
           if (c) {
-            line = "মোট " + bnNum(c.total) + " · অনুমোদিত " + bnNum(c.approved) + " · বাতিল " + bnNum(c.rejected);
+            line = "মোট " + bnNum(c.total) + " · অনুমোদিত " + bnNum(c.approved) + " · বাতিল " + bnNum(c.rejected)
+              + (c.hidden ? " · লুকানো " + bnNum(c.hidden) : "");
             pendingLine = c.pending
               ? '<span class="pendingNote">' + bnNum(c.pending) + "টি যাচাই বাকি</span>"
               : "<span>যাচাই বাকি নেই</span>";
@@ -2655,6 +2749,7 @@ route();
       countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "pending"));
       countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "approved"));
       countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "rejected"));
+      countReqs.push(sb.from(cfg.table).select("id", { count: "exact", head: true }).eq("status", "hidden"));
     });
     Promise.all([Promise.all(pendingReqs), Promise.all(countReqs)]).then(function(all){
       if (!currentUser || !isReviewer()) return;
@@ -2662,7 +2757,7 @@ route();
       var totalPending = 0, totalApproved = 0, totalRejected = 0, failed = 0;
       adminCounts = {};
       REVIEW_TABLES.forEach(function(cfg, ti){
-        var p = countRes[ti * 3], a = countRes[ti * 3 + 1], rj = countRes[ti * 3 + 2];
+        var p = countRes[ti * 4], a = countRes[ti * 4 + 1], rj = countRes[ti * 4 + 2], hd = countRes[ti * 4 + 3];
         if ((p && p.error) || (a && a.error) || (rj && rj.error)) {
           failed++;
           adminCounts[cfg.table] = null;
@@ -2671,9 +2766,10 @@ route();
         var c = {
           pending: (p && p.count) || 0,
           approved: (a && a.count) || 0,
-          rejected: (rj && rj.count) || 0
+          rejected: (rj && rj.count) || 0,
+          hidden: (hd && !hd.error && hd.count) || 0
         };
-        c.total = c.pending + c.approved + c.rejected;
+        c.total = c.pending + c.approved + c.rejected + c.hidden;
         adminCounts[cfg.table] = c;
         totalPending += c.pending;
         totalApproved += c.approved;
@@ -2757,7 +2853,8 @@ route();
     consent_publish: "প্রকাশে সম্মতি", is_verified: "যাচাই করা",
     is_available: "এখন রক্ত দিতে পারবেন", sort_order: "ক্রম",
     para: "পাড়া / এলাকা", ward: "ওয়ার্ড", address: "ঠিকানা",
-    location: "স্থান", employer: "প্রতিষ্ঠান", review_note: "যাচাইয়ের নোট"
+    location: "স্থান", employer: "প্রতিষ্ঠান", review_note: "যাচাইয়ের নোট", place_name: "পাড়া / জায়গা",
+    author_name: "ছবি দিয়েছেন", reason: "রিপোর্টের কারণ"
   };
   function changeValueText(v){
     if (v === null || v === undefined || v === "") return "(খালি)";
@@ -3027,6 +3124,15 @@ route();
       ["caption", "বিবরণ", "textarea"],
       ["sort_order", "ক্রম (ছোট সংখ্যা আগে)", "number"]
     ],
+    photo_posts: [
+      ["caption", "ছবির কথা", "textarea", true],
+      ["category", "বিভাগ", "select", ["প্রকৃতি ও সৌন্দর্য", "বাঙ্গি-টমেটো ও কৃষি", "মসজিদ-স্কুল-অনুষ্ঠান", "পুরোনো স্মৃতি", "প্রবাস থেকে", "গ্রামের উন্নয়ন"]],
+      ["place_name", "পাড়া / জায়গার নাম", "text"]
+    ],
+    photo_reports: [
+      ["reason", "রিপোর্টের কারণ", "text", true],
+      ["details", "বিস্তারিত", "textarea"]
+    ],
     submissions: [
       ["category", "বিভাগ", "text"], ["title", "শিরোনাম", "text", true],
       ["body", "লেখা", "textarea", true], ["submitter_name", "জমা দিয়েছেন", "text"],
@@ -3124,7 +3230,7 @@ route();
       if (msg) msg.textContent = "“" + missing + "” ঘরটি খালি রাখা যাবে না।";
       return;
     }
-    if (table === "gallery_photos" || table === "news_posts") delete payload.consent_phone_public;
+    if (table === "gallery_photos" || table === "news_posts" || table === "photo_posts" || table === "photo_reports") delete payload.consent_phone_public;
     if (isSuperAdmin()) {
       payload.reviewed_by = currentUser.id;
       payload.reviewed_at = new Date().toISOString();
@@ -3473,6 +3579,7 @@ route();
       updateAuthHeader();
       loadMyStatus();
       loadRolesAndPanel();
+      loadChobighor();
     } else {
       authLoadSeq++;
       currentRoles = [];
@@ -3490,9 +3597,10 @@ route();
       if ($("authRole")) $("authRole").innerHTML = "";
       if (link) link.textContent = "লগইন / নতুন অ্যাকাউন্ট";
       updateAuthHeader();
+      loadChobighor();
     }
   }
-  var STATUS_BN = { pending: "যাচাই বাকি", approved: "অনুমোদিত — তালিকায় আছে", rejected: "বাতিল হয়েছে" };
+  var STATUS_BN = { pending: "যাচাই বাকি", approved: "অনুমোদিত — তালিকায় আছে", rejected: "বাতিল হয়েছে", hidden: "লুকানো হয়েছে" };
   function loadMyStatus(){
     var box = $("myStatus");
     if (!box || !sb || !currentUser) return;
@@ -3506,7 +3614,8 @@ route();
       sb.from("jobs").select("title,status").eq("owner_id", currentUser.id),
       sb.from("lost_found").select("item_name,status").eq("owner_id", currentUser.id),
       sb.from("help_requests").select("title,status").eq("owner_id", currentUser.id),
-      sb.from("submissions").select("title,status").eq("owner_id", currentUser.id)
+      sb.from("submissions").select("title,status").eq("owner_id", currentUser.id),
+      sb.from("photo_posts").select("caption,status").eq("owner_id", currentUser.id)
     ]).then(function(results){
       var html = "";
       var donors = results[0].data || [], exps = results[1].data || [];
@@ -3535,6 +3644,10 @@ route();
           html += '<div class="dbCard"><h3>' + esc(label) + ": " + esc(r[extraTitles[i]] || "")
             + '</h3><p>অবস্থা: ' + esc(STATUS_BN[r.status] || r.status) + "</p></div>";
         });
+      });
+      ((results[9] && results[9].data) || []).forEach(function(ph){
+        html += '<div class="dbCard"><h3>গ্রামের ছবিঘর: ' + esc(ph.caption) + '</h3><p>অবস্থা: '
+          + esc(ph.status === "approved" ? "প্রকাশিত" : (STATUS_BN[ph.status] || ph.status)) + "</p></div>";
       });
       box.innerHTML = html || '<p style="color:var(--muted)">এখনো কোনো তালিকায় নাম লেখাননি।</p>';
     }).catch(function(){ box.innerHTML = ""; });
@@ -4768,12 +4881,545 @@ route();
     }).catch(function(){ btn.disabled = false; msg.textContent = DB_OFF_MSG; });
   };
 
+  // ----- গ্রামের ছবিঘর -----
+  var CHOBI_SETUP_MSG = "গ্রামের ছবিঘর এখনো চালু হয়নি। সুপার অ্যাডমিন Supabase-এর SQL Editor-এ chobighor-setup.sql ফাইলটি একবার চালালেই চালু হবে।";
+  var chobiCat = "";
+  var chobiLimit = 30;
+  var chobiRows = {};
+  var chobiLikes = {};
+  var chobiMyLikes = {};
+  var chobiCommentCounts = {};
+  var chobiOpenComments = {};
+  function isMissingChobiTable(err){
+    var m = String((err && (err.message || err.code)) || "");
+    return /photo_posts|photo_likes|photo_comments|photo_reports/i.test(m)
+      && /does not exist|schema cache|PGRST205|42P01/i.test(m);
+  }
+  function chobiErrText(err, fallback){
+    if (isMissingChobiTable(err)) return CHOBI_SETUP_MSG;
+    var m = String((err && err.message) || "");
+    // ডাটাবেসের বাংলা বার্তা (দিনের সীমা, লিংক/নম্বর আটকানো ইত্যাদি) সরাসরি দেখানো
+    if (/[ঀ-৿]/.test(m) && m.length < 220) return m;
+    if (/duplicate key|unique/i.test(m)) return "এই কাজটি আগেই করা হয়েছে।";
+    return fallback;
+  }
+  function heartSvg(filled){
+    return "<svg viewBox='0 0 24 24' width='17' height='17' fill='" + (filled ? "currentColor" : "none")
+      + "' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"
+      + "<path d='M12 20s-7-4.3-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 11C19 15.7 12 20 12 20z'/></svg>";
+  }
+  function commentSvg(){
+    return "<svg viewBox='0 0 24 24' width='17' height='17' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z'/></svg>";
+  }
+  function chobiCardHtml(p, mine){
+    var liked = !!chobiMyLikes[p.id];
+    var likeCount = chobiLikes[p.id] || 0;
+    var commentCount = chobiCommentCounts[p.id] || 0;
+    var statusNote = "";
+    if (mine && p.status !== "approved") {
+      statusNote = '<span class="badge' + (p.status === "rejected" ? " rejected" : " pending") + '">'
+        + esc(p.status === "hidden" ? "লুকানো হয়েছে" : p.status === "rejected" ? "বাতিল হয়েছে" : "যাচাই বাকি")
+        + "</span> ";
+    }
+    var modBtns = "";
+    if (!mine && isReviewer() && p.status === "approved") {
+      modBtns = '<button class="chobiBtn" type="button" data-chobi-hide="' + esc(p.id) + '">লুকিয়ে রাখুন</button>';
+    }
+    var myBtns = "";
+    if (mine && (p.status === "hidden" || p.status === "rejected")) {
+      myBtns = '<button class="chobiBtn" type="button" data-chobi-delete-mine="' + esc(p.id) + '">মুছে ফেলুন</button>';
+    }
+    var actions = "";
+    if (!mine) {
+      actions = '<div class="chobiActions">'
+        + '<button class="chobiBtn' + (liked ? " liked" : "") + '" type="button" data-chobi-like="' + esc(p.id)
+        + '" aria-pressed="' + (liked ? "true" : "false") + '">' + heartSvg(liked)
+        + "লাইক · " + bnNum(likeCount) + "</button>"
+        + '<button class="chobiBtn" type="button" data-chobi-comments="' + esc(p.id) + '">'
+        + commentSvg() + "কমেন্ট · " + bnNum(commentCount) + "</button>"
+        + '<button class="chobiBtn" type="button" data-chobi-report="' + esc(p.id) + '">রিপোর্ট</button>'
+        + modBtns + "</div>"
+        + (window.shareBarHtml
+            ? shareBarHtml("গ্রামের ছবিঘর: " + (p.caption || ""), "chobighor?post=" + p.id)
+            : "")
+        + '<div class="chobiComments" id="chobiComments-' + esc(p.id) + '"'
+        + (chobiOpenComments[p.id] ? "" : ' style="display:none"') + "></div>";
+    } else if (myBtns) {
+      actions = '<div class="chobiActions">' + myBtns + "</div>";
+    }
+    return '<article class="chobiCard" id="chobi-' + esc(p.id) + '">'
+      + '<img class="chobiImg" src="' + esc(p.photo_url) + '" alt="' + esc(p.caption)
+      + '" loading="lazy" data-chobi-zoom="' + esc(p.id) + '" onerror="this.style.display=\'none\'">'
+      + '<div class="chobiBody">' + statusNote
+      + '<span class="dbTag">' + esc(p.category) + "</span>"
+      + "<h3>" + esc(p.caption) + "</h3>"
+      + '<div class="chobiMeta">' + esc(p.author_name || "গ্রামের সদস্য")
+      + (p.place_name ? " · " + esc(p.place_name) : "")
+      + (p.created_at ? " · " + esc(bnDate(p.created_at)) : "") + "</div>"
+      + actions + "</div></article>";
+  }
+  function renderChobiFeed(rows){
+    var feed = $("chobiFeed"), msg = $("chobiMsg"), more = $("chobiMore");
+    if (!feed) return;
+    if (!rows.length) {
+      feed.innerHTML = "";
+      if (msg) msg.textContent = chobiCat
+        ? "“" + chobiCat + "” বিভাগে এখনো ছবি নেই। প্রথম ছবিটি আপনিই দিন।"
+        : "ছবিঘরে এখনো ছবি নেই। প্রথম ছবিটি আপনিই দিন।";
+      if (more) more.style.display = "none";
+      return;
+    }
+    if (msg) msg.textContent = "";
+    feed.innerHTML = rows.map(function(p){ return chobiCardHtml(p, false); }).join("");
+    if (more) more.style.display = rows.length >= chobiLimit ? "" : "none";
+    Object.keys(chobiOpenComments).forEach(function(id){
+      if (chobiOpenComments[id]) loadChobiComments(id);
+    });
+  }
+  function loadChobighor(){
+    var feed = $("chobiFeed"), msg = $("chobiMsg");
+    var homeWrap = $("homeChobiWrap"), homeGrid = $("homeChobi");
+    var myWrap = $("myChobiWrap"), myGrid = $("myChobi");
+    if (!feed) return;
+    if (!sb) {
+      if (msg) msg.textContent = DB_OFF_MSG;
+      if (homeWrap) homeWrap.style.display = "none";
+      return;
+    }
+    var q = sb.from("photo_posts")
+      .select("id,owner_id,author_name,caption,category,place_name,photo_url,status,created_at")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(chobiLimit);
+    if (chobiCat) q = q.eq("category", chobiCat);
+    q.then(function(res){
+      if (res.error) {
+        if (msg) msg.textContent = isMissingChobiTable(res.error)
+          ? CHOBI_SETUP_MSG : "ছবিঘরের ছবি লোড করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।";
+        feed.innerHTML = "";
+        if (homeWrap) homeWrap.style.display = "none";
+        if (myWrap) myWrap.style.display = "none";
+        return;
+      }
+      var rows = res.data || [];
+      chobiRows = {};
+      rows.forEach(function(p){ chobiRows[p.id] = p; });
+      // হোম পাতায় সাম্প্রতিক ছবি (বিভাগ বাছাই থাকলেও সব ছবি থেকে)
+      if (!chobiCat && homeWrap && homeGrid) {
+        if (rows.length) {
+          homeWrap.style.display = "";
+          homeGrid.innerHTML = rows.slice(0, 6).map(function(p){
+            return '<a class="homeChobiItem" href="#/chobighor"><img src="' + esc(p.photo_url)
+              + '" alt="' + esc(p.caption) + '" loading="lazy" onerror="this.style.display=\'none\'">'
+              + "<span>" + esc(p.caption) + "</span></a>";
+          }).join("");
+        } else {
+          homeWrap.style.display = "none";
+          homeGrid.innerHTML = "";
+        }
+      }
+      var ids = rows.map(function(p){ return p.id; });
+      if (!ids.length) { renderChobiFeed(rows); loadMyChobi(); return; }
+      Promise.all([
+        sb.from("photo_likes").select("post_id,user_id").in("post_id", ids).limit(5000),
+        sb.from("photo_comments").select("post_id").in("post_id", ids)
+          .eq("is_hidden", false).limit(5000)
+      ]).then(function(results){
+        chobiLikes = {}; chobiMyLikes = {}; chobiCommentCounts = {};
+        ((results[0] && results[0].data) || []).forEach(function(l){
+          chobiLikes[l.post_id] = (chobiLikes[l.post_id] || 0) + 1;
+          if (currentUser && l.user_id === currentUser.id) chobiMyLikes[l.post_id] = true;
+        });
+        ((results[1] && results[1].data) || []).forEach(function(c){
+          chobiCommentCounts[c.post_id] = (chobiCommentCounts[c.post_id] || 0) + 1;
+        });
+        renderChobiFeed(rows);
+        loadMyChobi();
+        // শেয়ার করা লিংকে নির্দিষ্ট ছবি থাকলে সেখানে যাওয়া
+        var m = /[?&]post=([0-9a-f-]{36})/i.exec(location.hash || "");
+        if (m && chobiRows[m[1]]) {
+          var el = document.getElementById("chobi-" + m[1]);
+          if (el && location.hash.indexOf("#/chobighor") === 0) {
+            setTimeout(function(){
+              el.scrollIntoView({ block: "center", behavior: "smooth" });
+            }, 150);
+          }
+        }
+      }).catch(function(){ renderChobiFeed(rows); loadMyChobi(); });
+    }).catch(function(){
+      if (msg) msg.textContent = DB_OFF_MSG;
+    });
+  }
+  function loadMyChobi(){
+    var myWrap = $("myChobiWrap"), myGrid = $("myChobi");
+    if (!myWrap || !myGrid) return;
+    if (!sb || !currentUser) { myWrap.style.display = "none"; myGrid.innerHTML = ""; return; }
+    sb.from("photo_posts")
+      .select("id,owner_id,author_name,caption,category,place_name,photo_url,status,created_at")
+      .eq("owner_id", currentUser.id)
+      .order("created_at", { ascending: false }).limit(60)
+      .then(function(res){
+        if (res.error || !(res.data || []).length) {
+          myWrap.style.display = "none"; myGrid.innerHTML = ""; return;
+        }
+        myWrap.style.display = "";
+        res.data.forEach(function(p){ if (!chobiRows[p.id]) chobiRows[p.id] = p; });
+        myGrid.innerHTML = res.data.map(function(p){ return chobiCardHtml(p, true); }).join("");
+      }).catch(function(){ myWrap.style.display = "none"; });
+  }
+  function loadChobiComments(postId){
+    var box = document.getElementById("chobiComments-" + postId);
+    if (!box || !sb) return;
+    box.style.display = "";
+    box.innerHTML = '<p style="color:var(--muted);margin:0">কমেন্ট লোড হচ্ছে…</p>';
+    sb.from("photo_comments")
+      .select("id,post_id,owner_id,author_name,body,is_hidden,created_at")
+      .eq("post_id", postId)
+      .order("created_at", { ascending: true }).limit(200)
+      .then(function(res){
+        if (res.error) {
+          box.innerHTML = '<p style="color:var(--muted);margin:0">'
+            + esc(chobiErrText(res.error, "কমেন্ট লোড করা যায়নি।")) + "</p>";
+          return;
+        }
+        var rows = (res.data || []).filter(function(c){
+          return !c.is_hidden || isReviewer()
+            || (currentUser && c.owner_id === currentUser.id);
+        });
+        var html = rows.length ? rows.map(function(c){
+          var btns = "";
+          if (currentUser && c.owner_id === currentUser.id) {
+            btns = ' <button class="chobiBtn" type="button" data-chobi-comment-delete="'
+              + esc(c.id) + '" data-post="' + esc(postId) + '">মুছুন</button>';
+          } else if (currentUser) {
+            btns = ' <button class="chobiBtn" type="button" data-chobi-comment-report="'
+              + esc(c.id) + '">রিপোর্ট</button>';
+          }
+          if (isReviewer()) {
+            btns += ' <button class="chobiBtn" type="button" data-chobi-comment-hide="'
+              + esc(c.id) + '" data-post="' + esc(postId) + '" data-hidden="'
+              + (c.is_hidden ? "1" : "0") + '">'
+              + (c.is_hidden ? "আবার দেখান" : "লুকিয়ে রাখুন") + "</button>";
+          }
+          return '<div class="chobiComment"><b>' + esc(c.author_name || "গ্রামের সদস্য") + "</b>"
+            + (c.is_hidden ? ' <span class="badge pending">লুকানো</span>' : "")
+            + "<p>" + esc(c.body) + "</p>"
+            + '<div class="chobiMeta">' + esc(bnDate(c.created_at)) + btns + "</div></div>";
+        }).join("")
+          : '<p style="color:var(--muted);margin:0">এখনো কমেন্ট নেই। প্রথম কমেন্টটি আপনিই লিখুন।</p>';
+        if (currentUser) {
+          html += '<form class="chobiCommentForm" data-chobi-comment-form="' + esc(postId) + '">'
+            + '<input type="text" maxlength="300" placeholder="কমেন্ট লিখুন…" aria-label="কমেন্ট লিখুন">'
+            + '<button class="btn btnGold" type="submit">পাঠান</button></form>'
+            + '<div class="formMsg" id="chobiCommentMsg-' + esc(postId) + '" aria-live="polite"></div>';
+        } else {
+          html += '<p style="margin:0">কমেন্ট করতে <a href="#/account"><b>লগইন</b></a> করুন।</p>';
+        }
+        box.innerHTML = html;
+      }).catch(function(){
+        box.innerHTML = '<p style="color:var(--muted);margin:0">কমেন্ট লোড করা যায়নি।</p>';
+      });
+  }
+  function chobiReportOpen(postId, commentId){
+    if (!currentUser) { location.hash = "#/account"; return; }
+    openModal(
+      '<span class="dbTag">রিপোর্ট</span><h3>আপত্তি জানান</h3>'
+      + '<p style="color:var(--muted)">কেন আপত্তি জানাচ্ছেন বেছে নিন। মডারেটর দেখে ব্যবস্থা নেবেন; আপত্তিকর হলে লুকিয়ে রাখা হবে।</p>'
+      + '<label for="chobiReportReason">কারণ</label>'
+      + '<select id="chobiReportReason"><option>আপত্তিকর ছবি বা লেখা</option>'
+      + '<option>অন্যের ছবি বা অনুমতি ছাড়া প্রকাশ</option>'
+      + '<option>শিশুর ছবি সম্মতি ছাড়া</option>'
+      + '<option>বিজ্ঞাপন বা স্প্যাম</option><option>অন্য কারণ</option></select>'
+      + '<label for="chobiReportDetails">বিস্তারিত (ঐচ্ছিক)</label>'
+      + '<textarea id="chobiReportDetails" rows="2" maxlength="300"></textarea>'
+      + '<div class="formMsg" id="chobiReportMsg" aria-live="polite"></div>'
+      + '<div class="adminBtns"><button class="btnApprove" type="button" id="chobiReportSend">রিপোর্ট পাঠান</button>'
+      + '<button class="btnReject" type="button" onclick="closeModal()">বাতিল</button></div>'
+    );
+    $("chobiReportSend").onclick = function(){
+      var btn = $("chobiReportSend"), msg = $("chobiReportMsg");
+      btn.disabled = true;
+      msg.textContent = "রিপোর্ট পাঠানো হচ্ছে…";
+      sb.from("photo_reports").insert({
+        post_id: postId || null,
+        comment_id: commentId || null,
+        reporter_id: currentUser.id,
+        reason: val("chobiReportReason"),
+        details: valOrNull("chobiReportDetails"),
+        status: "pending"
+      }).then(function(res){
+        btn.disabled = false;
+        if (res.error) {
+          msg.textContent = /duplicate key|unique/i.test(String(res.error.message || ""))
+            ? "এই বিষয়ে আপনার রিপোর্ট আগেই পাঠানো হয়েছে।"
+            : chobiErrText(res.error, "রিপোর্ট পাঠানো যায়নি। আবার চেষ্টা করুন।");
+          return;
+        }
+        closeModal();
+        if (window.toast) toast("রিপোর্ট পাঠানো হয়েছে, ধন্যবাদ।");
+      }).catch(function(){
+        btn.disabled = false;
+        msg.textContent = "রিপোর্ট পাঠানো যায়নি। আবার চেষ্টা করুন।";
+      });
+    };
+  }
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t.closest) return;
+    var chip = t.closest("[data-chobi-cat]");
+    if (chip) {
+      chobiCat = chip.getAttribute("data-chobi-cat") || "";
+      chobiLimit = 30;
+      document.querySelectorAll("[data-chobi-cat]").forEach(function(c){
+        c.classList.toggle("active", c === chip);
+      });
+      loadChobighor();
+      return;
+    }
+    var zoom = t.closest("[data-chobi-zoom]");
+    if (zoom) {
+      var zp = chobiRows[zoom.getAttribute("data-chobi-zoom")];
+      if (zp) {
+        openModal('<span class="dbTag">' + esc(zp.category) + "</span>"
+          + "<h3>" + esc(zp.caption) + "</h3>"
+          + '<img class="modalPhoto" src="' + esc(zp.photo_url) + '" alt="' + esc(zp.caption)
+          + '" style="max-height:70vh;object-fit:contain;background:var(--surface2)" onerror="this.style.display=\'none\'">'
+          + '<p style="color:var(--muted)">' + esc(zp.author_name || "গ্রামের সদস্য")
+          + (zp.place_name ? " · " + esc(zp.place_name) : "")
+          + (zp.created_at ? " · " + esc(bnDate(zp.created_at)) : "") + "</p>");
+      }
+      return;
+    }
+    var like = t.closest("[data-chobi-like]");
+    if (like) {
+      if (!currentUser) { location.hash = "#/account"; return; }
+      var likeId = like.getAttribute("data-chobi-like");
+      like.disabled = true;
+      var likedNow = !!chobiMyLikes[likeId];
+      var likeReq = likedNow
+        ? sb.from("photo_likes").delete().eq("post_id", likeId).eq("user_id", currentUser.id)
+        : sb.from("photo_likes").insert({ post_id: likeId, user_id: currentUser.id });
+      likeReq.then(function(res){
+        if (res.error) {
+          like.disabled = false;
+          if (window.toast) toast(chobiErrText(res.error, "লাইক দেওয়া যায়নি।"));
+          return;
+        }
+        if (likedNow) {
+          delete chobiMyLikes[likeId];
+          chobiLikes[likeId] = Math.max(0, (chobiLikes[likeId] || 1) - 1);
+        } else {
+          chobiMyLikes[likeId] = true;
+          chobiLikes[likeId] = (chobiLikes[likeId] || 0) + 1;
+        }
+        like.disabled = false;
+        like.classList.toggle("liked", !likedNow);
+        like.setAttribute("aria-pressed", likedNow ? "false" : "true");
+        like.innerHTML = heartSvg(!likedNow) + "লাইক · " + bnNum(chobiLikes[likeId]);
+      }).catch(function(){ like.disabled = false; });
+      return;
+    }
+    var commentsBtn = t.closest("[data-chobi-comments]");
+    if (commentsBtn) {
+      var cid = commentsBtn.getAttribute("data-chobi-comments");
+      var cbox = document.getElementById("chobiComments-" + cid);
+      if (chobiOpenComments[cid]) {
+        chobiOpenComments[cid] = false;
+        if (cbox) cbox.style.display = "none";
+      } else {
+        chobiOpenComments[cid] = true;
+        loadChobiComments(cid);
+      }
+      return;
+    }
+    var reportBtn = t.closest("[data-chobi-report]");
+    if (reportBtn) { chobiReportOpen(reportBtn.getAttribute("data-chobi-report"), null); return; }
+    var cReportBtn = t.closest("[data-chobi-comment-report]");
+    if (cReportBtn) { chobiReportOpen(null, cReportBtn.getAttribute("data-chobi-comment-report")); return; }
+    var hideBtn = t.closest("[data-chobi-hide]");
+    if (hideBtn) {
+      var hideId = hideBtn.getAttribute("data-chobi-hide");
+      if (!window.confirm("এই ছবিটি লুকিয়ে রাখবেন? সাধারণ মানুষ আর দেখতে পাবেন না। স্থায়ীভাবে মোছা সুপার অ্যাডমিনের অনুমোদনে হবে।")) return;
+      hideBtn.disabled = true;
+      sb.from("photo_posts").update({
+        status: "hidden", reviewed_by: currentUser.id,
+        reviewed_at: new Date().toISOString()
+      }).eq("id", hideId).select("id").then(function(res){
+        if (res.error || !(res.data || []).length) {
+          hideBtn.disabled = false;
+          if (window.toast) toast(chobiErrText(res.error, "লুকানো যায়নি।"));
+          return;
+        }
+        if (window.toast) toast("ছবিটি লুকিয়ে রাখা হয়েছে।");
+        loadChobighor();
+        if (isReviewer()) loadAdminPanel();
+      }).catch(function(){ hideBtn.disabled = false; });
+      return;
+    }
+    var cHideBtn = t.closest("[data-chobi-comment-hide]");
+    if (cHideBtn) {
+      var cHideId = cHideBtn.getAttribute("data-chobi-comment-hide");
+      var cPostId = cHideBtn.getAttribute("data-post");
+      var makeHidden = cHideBtn.getAttribute("data-hidden") !== "1";
+      cHideBtn.disabled = true;
+      sb.from("photo_comments").update({
+        is_hidden: makeHidden, reviewed_by: currentUser.id,
+        reviewed_at: new Date().toISOString()
+      }).eq("id", cHideId).select("id").then(function(res){
+        if (res.error || !(res.data || []).length) {
+          cHideBtn.disabled = false;
+          if (window.toast) toast(chobiErrText(res.error, "কাজটা হয়নি।"));
+          return;
+        }
+        loadChobiComments(cPostId);
+      }).catch(function(){ cHideBtn.disabled = false; });
+      return;
+    }
+    var cDelBtn = t.closest("[data-chobi-comment-delete]");
+    if (cDelBtn) {
+      if (!window.confirm("আপনার কমেন্টটি মুছে ফেলবেন?")) return;
+      var cDelId = cDelBtn.getAttribute("data-chobi-comment-delete");
+      var cDelPost = cDelBtn.getAttribute("data-post");
+      cDelBtn.disabled = true;
+      sb.from("photo_comments").delete().eq("id", cDelId).then(function(res){
+        if (res.error) {
+          cDelBtn.disabled = false;
+          if (window.toast) toast(chobiErrText(res.error, "মোছা যায়নি।"));
+          return;
+        }
+        chobiCommentCounts[cDelPost] = Math.max(0, (chobiCommentCounts[cDelPost] || 1) - 1);
+        loadChobighor();
+      }).catch(function(){ cDelBtn.disabled = false; });
+      return;
+    }
+    var delMine = t.closest("[data-chobi-delete-mine]");
+    if (delMine) {
+      if (!window.confirm("আপনার এই ছবিটি মুছে ফেলবেন?")) return;
+      delMine.disabled = true;
+      sb.from("photo_posts").delete()
+        .eq("id", delMine.getAttribute("data-chobi-delete-mine"))
+        .then(function(res){
+          if (res.error) {
+            delMine.disabled = false;
+            if (window.toast) toast(chobiErrText(res.error, "মোছা যায়নি।"));
+            return;
+          }
+          if (window.toast) toast("ছবিটি মুছে ফেলা হয়েছে।");
+          loadChobighor();
+          loadMyStatus();
+        }).catch(function(){ delMine.disabled = false; });
+    }
+  });
+  document.addEventListener("submit", function(ev){
+    var form = ev.target.closest ? ev.target.closest("[data-chobi-comment-form]") : null;
+    if (!form) return;
+    ev.preventDefault();
+    var postId = form.getAttribute("data-chobi-comment-form");
+    var input = form.querySelector("input");
+    var msg = document.getElementById("chobiCommentMsg-" + postId);
+    var body = input ? input.value.trim() : "";
+    if (!currentUser) { location.hash = "#/account"; return; }
+    if (body.length < 2) {
+      if (msg) msg.textContent = "কমেন্ট লিখুন।";
+      return;
+    }
+    if (/(https?:\/\/|www\.)/i.test(body)) {
+      if (msg) msg.textContent = "কমেন্টে লিংক দেওয়া যাবে না।";
+      return;
+    }
+    if (body.replace(/[^0-9০-৯]/g, "").length >= 9) {
+      if (msg) msg.textContent = "কমেন্টে ফোন নম্বর দেওয়া যাবে না।";
+      return;
+    }
+    var btn = form.querySelector("button");
+    if (btn) btn.disabled = true;
+    sb.from("photo_comments").insert({
+      post_id: postId, owner_id: currentUser.id, body: body
+    }).select("id").then(function(res){
+      if (btn) btn.disabled = false;
+      if (res.error) {
+        if (msg) msg.textContent = chobiErrText(res.error, "কমেন্ট পাঠানো যায়নি। আবার চেষ্টা করুন।");
+        return;
+      }
+      chobiCommentCounts[postId] = (chobiCommentCounts[postId] || 0) + 1;
+      loadChobighor();
+    }).catch(function(){
+      if (btn) btn.disabled = false;
+      if (msg) msg.textContent = "কমেন্ট পাঠানো যায়নি। আবার চেষ্টা করুন।";
+    });
+  });
+  bindPhotoPreview("chobiPhoto", "chobiPhotoPreview");
+  if ($("chobiMore")) $("chobiMore").onclick = function(){
+    chobiLimit += 30;
+    loadChobighor();
+  };
+  if ($("chobiSubmit")) $("chobiSubmit").onclick = function(){
+    var msg = $("chobiFormMsg"), err = $("chobiErr"), btn = $("chobiSubmit");
+    msg.textContent = ""; err.textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    var caption = val("chobiCaption");
+    var photoFile = $("chobiPhoto") && $("chobiPhoto").files && $("chobiPhoto").files[0];
+    if (!photoFile) { err.textContent = "একটি ছবি বেছে নিন।"; return; }
+    if (photoFileError(photoFile)) { err.textContent = photoFileError(photoFile); return; }
+    if (caption.length < 2) { err.textContent = "ছবির কথা লিখুন।"; return; }
+    if (!$("chobiConsent").checked) {
+      err.textContent = "ছবিটি নিজের তোলা বা প্রকাশের অনুমতি আছে — এই সম্মতিতে টিক দিন।";
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = "ছবি আপলোড হচ্ছে…";
+    uploadPhoto(photoFile, "photo_posts").then(function(photoUrl){
+      if (!photoUrl) {
+        btn.disabled = false;
+        msg.textContent = PHOTO_OFF_MSG;
+        return;
+      }
+      sb.from("photo_posts").insert({
+        owner_id: currentUser.id,
+        caption: caption,
+        category: val("chobiCategory"),
+        place_name: valOrNull("chobiPlace"),
+        photo_url: photoUrl,
+        consent_confirmed: true,
+        status: "approved"
+      }).select("id").then(function(res){
+        btn.disabled = false;
+        if (res.error || !(res.data || []).length) {
+          msg.textContent = chobiErrText(res.error,
+            "ছবি প্রকাশ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
+          return;
+        }
+        msg.textContent = "হয়ে গেছে — আপনার ছবি ছবিঘরে প্রকাশ হয়েছে।";
+        clearFields(["chobiCaption", "chobiPlace", "chobiPhoto"]);
+        $("chobiConsent").checked = false;
+        var pv = $("chobiPhotoPreview");
+        if (pv) { pv.style.display = "none"; pv.removeAttribute("src"); }
+        chobiCat = "";
+        document.querySelectorAll("[data-chobi-cat]").forEach(function(c){
+          c.classList.toggle("active", !c.getAttribute("data-chobi-cat"));
+        });
+        loadChobighor();
+        loadMyStatus();
+        var feed = $("chobiFeed");
+        if (feed) feed.scrollIntoView({ block: "start", behavior: "smooth" });
+      }).catch(function(){
+        btn.disabled = false;
+        msg.textContent = DB_OFF_MSG;
+      });
+    }).catch(function(){
+      btn.disabled = false;
+      msg.textContent = DB_OFF_MSG;
+    });
+  };
+
   function loadBatch2Lists(){
     loadList("businesses");
     loadList("jobs");
     loadList("lost_found");
     loadList("help_requests");
     loadGallery();
+    loadChobighor();
   }
   loadBatch2Lists();
 
