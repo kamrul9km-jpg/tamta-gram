@@ -312,6 +312,42 @@ html[data-theme="dark"] .adminBox h4{color:#F2EEE3}
 .emgAdminRow b{color:var(--navy)}
 html[data-theme="dark"] .emgAdminRow b{color:#F2EEE3}
 @media(max-width:640px){.urgentGrid{grid-template-columns:1fr}.villageNewsCard{grid-template-columns:1fr}.villageNewsCard img,.newsNoPhoto{width:100%;height:180px}}
+
+/* ফিচার ব্যাচ ২: নামাজ, ব্যবসা, চাকরি, হারানো-পাওয়া, সহায়তা, গ্যালারি */
+.prayerCard{margin:22px 0;background:linear-gradient(135deg,var(--navy),var(--mid));border:1px solid var(--gold);border-radius:20px;padding:26px;color:#F7F3EA;box-shadow:var(--shadow2)}
+.prayerCard h2,.prayerCard h3{color:#fff}
+.prayerCard .kicker{color:var(--gold);font-weight:700;letter-spacing:2px;font-size:12.5px;text-transform:uppercase;font-family:system-ui,sans-serif}
+.prayerNext{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.prayerNext .nextName{font-family:"Tiro Bangla",serif;font-size:clamp(26px,4vw,36px);color:#fff}
+.prayerNext .nextTime{font-size:clamp(30px,5vw,44px);font-weight:700;color:var(--gold);line-height:1.2}
+.prayerNext .remain{opacity:.9}
+.prayerGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px}
+.prayerCell{background:rgba(255,255,255,.07);border:1px solid rgba(214,168,79,.45);border-radius:14px;padding:12px 6px;text-align:center}
+.prayerCell b{display:block;color:var(--gold);font-size:15px}
+.prayerCell span{font-size:17px;font-weight:700;color:#fff;white-space:nowrap}
+.prayerCell.next{background:var(--gold)}
+.prayerCell.next b,.prayerCell.next span{color:var(--mid)}
+.prayerNote{opacity:.82;font-size:13.5px;margin-top:14px}
+@media(max-width:760px){.prayerGrid{grid-template-columns:repeat(3,1fr)}}
+.listGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:16px 0}
+.listCard{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);overflow:hidden}
+.listCard h3{margin:6px 0;color:var(--navy)}
+html[data-theme="dark"] .listCard h3{color:#F2EEE3}
+.listCard p{color:var(--muted);margin:4px 0;overflow-wrap:anywhere}
+.listCard .cardPhoto{width:calc(100% + 40px);max-width:none;height:190px;object-fit:cover;margin:-18px -20px 14px;display:block;background:var(--surface2)}
+.kindTag{display:inline-block;border-radius:999px;padding:2px 14px;font-weight:700;font-size:13.5px;background:#FDECEA;color:#B3261E;border:1px solid #F3C6C2}
+.kindTag.found{background:var(--lgreen);color:var(--green);border-color:#CBE0D2}
+html[data-theme="dark"] .kindTag{background:var(--surface2)}
+@media(max-width:760px){.listGrid{grid-template-columns:1fr}}
+.galleryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.galleryItem{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);padding:0;text-align:left;color:var(--text);width:100%}
+.galleryItem img{width:100%;height:210px;object-fit:cover;display:block;background:var(--surface2)}
+.galleryItem .cap{padding:12px 16px}
+.galleryItem .cap b{color:var(--navy);display:block;line-height:1.45}
+html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
+.galleryItem .cap span{color:var(--muted);font-size:14px}
+@media(max-width:760px){.galleryGrid{grid-template-columns:repeat(2,1fr)}.galleryItem img{height:150px}}
+@media(max-width:420px){.galleryGrid{grid-template-columns:1fr}.galleryItem img{height:200px}}
 </style>
 </head>
 <body>
@@ -363,6 +399,7 @@ html[data-theme="dark"] .emgAdminRow b{color:#F2EEE3}
 <a href="#/map"><b>গ্রামের মানচিত্র</b><span>নামসহ পিন ও পথ</span></a>
 <a href="#/blood"><b>রক্তদাতা</b><span>গ্রুপ অনুযায়ী খুঁজুন</span></a>
 </div>
+<div class="prayerCard" id="homePrayerCard" aria-live="polite"></div>
 <div class="secHead"><div class="kicker">Quick Access</div><h2>যা যা আছে এখানে</h2><p>যেকোনো কার্ডে চাপ দিন — বিস্তারিত আলাদা পাতায় খুলবে।</p></div>
 <div class="grid" id="homeGrid"></div>
 
@@ -377,6 +414,12 @@ html[data-theme="dark"] .emgAdminRow b{color:#F2EEE3}
 <div style="display:grid;gap:16px;margin-top:16px" id="homeNews"></div>
 <div class="btns"><a class="btn btnNavy" href="#/news">সব সংবাদ দেখুন</a></div>
 
+
+<div id="homeGalleryWrap" style="display:none">
+<div class="secHead"><div class="kicker">Gallery</div><h2>গ্রামের ছবি</h2><p>ছবিতে চাপ দিলে বড় করে দেখা যাবে।</p></div>
+<div class="galleryGrid" id="homeGallery"></div>
+<div class="btns"><a class="btn btnNavy" href="#/gallery">সব ছবি দেখুন</a></div>
+</div>
 
 <div class="secHead" id="clb-news"><div class="kicker">Media Partner</div><h2>CLB News</h2></div>
 <div class="clbCard">
@@ -597,7 +640,120 @@ html[data-theme="dark"] .emgAdminRow b{color:#F2EEE3}
 <div class="card"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 19C5 10 11 4 20 4c0 9-6 15-15 15z'/><path d='M5 19c3-6 7-10 12-12'/></svg></div><h3>আগাম টমেটো</h3><p>আগস্টের শুরুতে চারা রোপণ, নভেম্বর থেকে ফল। ২০২৬ সালে টামটায় কেজি ৯০–১১০ টাকায় বিক্রি হয়েছে।</p></div>
 <div class="card"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 19C5 10 11 4 20 4c0 9-6 15-15 15z'/><path d='M5 19c3-6 7-10 12-12'/></svg></div><h3>কৃষি পরামর্শ</h3><p>ইলিয়টগঞ্জ দক্ষিণ আইপিএম মডেল ইউনিয়ন। কৃষি কল সেন্টার: <a href="tel:16123"><b>১৬১২৩</b></a> (মিনিটে ২৫ পয়সা)।</p></div>
 </div>
+<div class="secHead"><div class="kicker">Village Gallery</div><h2>গ্রামের ছবি</h2><p>পরিচালকের আপলোড করা অনুমোদিত ছবি। ছবিতে চাপ দিলে বড় করে দেখা যাবে।</p></div>
+<div class="formMsg" id="galleryMsg" aria-live="polite"></div>
+<div class="galleryGrid" id="galleryGrid"></div>
 <div class="notice">গ্রামের আসল ছবি পাঠালে সূত্র ও নামসহ এই গ্যালারিতে যোগ করা হবে। যাচাই করা ছবি ছাড়া অনুমান করে ছবি বসানো হয় না।</div>
+</section>
+
+
+<section class="view" id="view-prayer">
+<div class="crumb"><a href="#/">প্রথম পাতা</a> › নামাজের সময়</div>
+<div class="secHead"><div class="kicker">Prayer Times</div><h2>আজকের নামাজের সময়</h2><p>টামটা গ্রামের অবস্থান (২৩.৫২৬৫৯, ৯০.৮৬১৬৪) ধরে হিসাব করা। মসজিদের জামাতের সময় এর থেকে কিছুটা এদিক-ওদিক হতে পারে — জামাতের জন্য নিজের মসজিদের সময়ই অনুসরণ করুন।</p></div>
+<div class="prayerCard" id="prayerCard" aria-live="polite"></div>
+<div class="notice">হিসাবের পদ্ধতি: করাচি পদ্ধতি (ফজর ও এশায় সূর্যের ১৮ ডিগ্রি নিচে অবস্থান), আসরে হানাফি নিয়ম। সময় আপনার ব্রাউজারেই হিসাব হয়, বাইরের কোনো সেবার উপর নির্ভর নয়। তারিখ ও সময় বাংলাদেশ সময় অনুযায়ী।</div>
+</section>
+
+<section class="view" id="view-business">
+<div class="crumb"><a href="#/">প্রথম পাতা</a> › ব্যবসা ও দোকান</div>
+<div class="secHead"><div class="kicker">Business</div><h2>ব্যবসা ও দোকানের তালিকা</h2><p>টামটা ও আশপাশের দোকান-ব্যবসার অনুমোদিত তালিকা। নিজের ব্যবসার নাম লেখাতে নিচের ফর্মটি পূরণ করুন — যাচাই ও অনুমোদনের পর প্রকাশ হবে।</p></div>
+<input class="search" id="bizSearch" type="search" placeholder="দোকানের নাম, বিভাগ বা পাড়া লিখে খুঁজুন…" aria-label="ব্যবসা খুঁজুন">
+<div class="formMsg" id="bizMsg" aria-live="polite"></div>
+<div class="listGrid" id="bizList"></div>
+<div class="card">
+<h3>আপনার ব্যবসার নাম লেখান</h3>
+<p style="color:var(--muted)">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। তথ্য যাচাই বাকি অবস্থায় জমা হবে, অনুমোদনের পর তালিকায় উঠবে।</p>
+<label for="bizName">ব্যবসার নাম *</label><input id="bizName">
+<label for="bizOwner">মালিকের নাম</label><input id="bizOwner">
+<label for="bizCategory">বিভাগ</label><select id="bizCategory"><option>মুদি দোকান</option><option>কাঁচাবাজার / সবজি</option><option>ফার্মেসি</option><option>খাবার / হোটেল</option><option>পোশাক</option><option>মোবাইল / ইলেকট্রনিক্স</option><option>নির্মাণসামগ্রী</option><option>কৃষি উপকরণ</option><option>সেবা (সেলুন, মেরামত ইত্যাদি)</option><option>অন্যান্য</option></select>
+<label for="bizAddress">ঠিকানা</label><input id="bizAddress">
+<label for="bizPara">পাড়া / এলাকা</label><input id="bizPara">
+<label for="bizHours">খোলার সময়</label><input id="bizHours" placeholder="যেমন: সকাল ৮টা — রাত ১০টা">
+<label for="bizPhone">মোবাইল নম্বর</label><input id="bizPhone" inputmode="tel">
+<label for="bizDetails">বিস্তারিত</label><textarea id="bizDetails" rows="3" placeholder="কী কী পাওয়া যায় লিখুন"></textarea>
+<label for="bizPhoto">দোকানের ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><img id="bizPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="bizPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
+<label class="consentRow"><input type="checkbox" id="bizConsent"><span>আমার ব্যবসার তথ্য ও মোবাইল নম্বর ওয়েবসাইটে প্রকাশে সম্মতি দিচ্ছি।</span></label>
+<div class="err" id="bizErr"></div>
+<div class="formMsg" id="bizFormMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="bizSubmit" type="button">নাম লেখান</button>
+</div>
+</section>
+
+<section class="view" id="view-jobs">
+<div class="crumb"><a href="#/">প্রথম পাতা</a> › চাকরি ও কাজ</div>
+<div class="secHead"><div class="kicker">Jobs</div><h2>চাকরি ও কাজের খবর</h2><p>গ্রামের মানুষের জন্য কাজের অনুমোদিত খবর। সাবধানতা: কাজের নামে কেউ টাকা চাইলে দেবেন না, আগে যাচাই করুন।</p></div>
+<input class="search" id="jobSearch" type="search" placeholder="পদ, প্রতিষ্ঠান বা জায়গা লিখে খুঁজুন…" aria-label="চাকরি খুঁজুন">
+<div class="formMsg" id="jobMsg" aria-live="polite"></div>
+<div class="listGrid" id="jobList"></div>
+<div class="card">
+<h3>কাজের খবর পোস্ট করুন</h3>
+<p style="color:var(--muted)">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। পোস্ট যাচাই বাকি অবস্থায় জমা হবে, অনুমোদনের পর প্রকাশ হবে।</p>
+<label for="jobTitle">পদের শিরোনাম *</label><input id="jobTitle">
+<label for="jobEmployer">প্রতিষ্ঠান / নিয়োগকর্তা *</label><input id="jobEmployer">
+<label for="jobLocation">কাজের জায়গা</label><input id="jobLocation">
+<label for="jobType">কাজের ধরন</label><select id="jobType"><option value="">— বাছাই করুন —</option><option value="full_time">পূর্ণকালীন</option><option value="part_time">খণ্ডকালীন</option><option value="contract">চুক্তিভিত্তিক</option><option value="temporary">অস্থায়ী</option><option value="other">অন্য</option></select>
+<label for="jobSalary">বেতন / মজুরি</label><input id="jobSalary" placeholder="যেমন: মাসে ১৫,০০০ টাকা">
+<label for="jobDeadline">আবেদনের শেষ তারিখ</label><input id="jobDeadline" type="date">
+<label for="jobContact">যোগাযোগের নাম</label><input id="jobContact">
+<label for="jobPhone">মোবাইল নম্বর</label><input id="jobPhone" inputmode="tel">
+<label for="jobDetails">বিস্তারিত</label><textarea id="jobDetails" rows="4" placeholder="যোগ্যতা, কাজের বিবরণ ইত্যাদি"></textarea>
+<label for="jobPhoto">ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><img id="jobPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="jobPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
+<label class="consentRow"><input type="checkbox" id="jobConsent"><span>এই কাজের তথ্য ও মোবাইল নম্বর ওয়েবসাইটে প্রকাশে সম্মতি দিচ্ছি।</span></label>
+<div class="err" id="jobErr"></div>
+<div class="formMsg" id="jobFormMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="jobSubmit" type="button">পোস্ট করুন</button>
+</div>
+</section>
+
+<section class="view" id="view-lost">
+<div class="crumb"><a href="#/">প্রথম পাতা</a> › হারানো-পাওয়া</div>
+<div class="secHead"><div class="kicker">Lost and Found</div><h2>হারানো-পাওয়া</h2><p>কিছু হারিয়ে গেলে বা পেলে এখানে জানান। অনুমোদনের পর প্রকাশ হবে। জিনিস ফেরত দেওয়ার আগে মালিকানা যাচাই করে নিন।</p></div>
+<input class="search" id="lostSearch" type="search" placeholder="জিনিসের নাম বা জায়গা লিখে খুঁজুন…" aria-label="হারানো-পাওয়া খুঁজুন">
+<div class="formMsg" id="lostMsg" aria-live="polite"></div>
+<div class="listGrid" id="lostList"></div>
+<div class="card">
+<h3>হারানো বা পাওয়ার খবর জানান</h3>
+<p style="color:var(--muted)">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। তথ্য যাচাই বাকি অবস্থায় জমা হবে, অনুমোদনের পর প্রকাশ হবে।</p>
+<label for="lostKind">ধরন *</label><select id="lostKind"><option value="lost">হারিয়েছে</option><option value="found">পাওয়া গেছে</option></select>
+<label for="lostItem">জিনিসের নাম *</label><input id="lostItem" placeholder="যেমন: মানিব্যাগ, মোবাইল, চাবির গোছা">
+<label for="lostDesc">বিবরণ</label><textarea id="lostDesc" rows="3" placeholder="রঙ, চেনার উপায় ইত্যাদি (গোপন তথ্য লিখবেন না)"></textarea>
+<label for="lostLocation">কোথায় হারিয়েছে / পেয়েছেন</label><input id="lostLocation">
+<label for="lostDate">তারিখ</label><input id="lostDate" type="date">
+<label for="lostContact">আপনার নাম *</label><input id="lostContact">
+<label for="lostPhone">মোবাইল নম্বর *</label><input id="lostPhone" inputmode="tel">
+<label for="lostPhoto">ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><img id="lostPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="lostPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
+<label class="consentRow"><input type="checkbox" id="lostConsent"><span>এই তথ্য ও মোবাইল নম্বর ওয়েবসাইটে প্রকাশে সম্মতি দিচ্ছি।</span></label>
+<div class="err" id="lostErr"></div>
+<div class="formMsg" id="lostFormMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="lostSubmit" type="button">জানান</button>
+</div>
+</section>
+
+<section class="view" id="view-help">
+<div class="crumb"><a href="#/">প্রথম পাতা</a> › মানবিক সহায়তা</div>
+<div class="secHead"><div class="kicker">Humanitarian Help</div><h2>মানবিক সহায়তার আবেদন</h2><p>অসহায় পরিবারের পাশে দাঁড়াতে অনুমোদিত আবেদনগুলো এখানে থাকে। সাহায্য করার আগে নিজে যাচাই করে নিন, আর কারো ব্যক্তিগত তথ্য অন্য কোথাও ছড়াবেন না।</p></div>
+<div class="formMsg" id="helpMsg" aria-live="polite"></div>
+<div class="listGrid" id="helpList"></div>
+<div class="card">
+<h3>সহায়তার আবেদন করুন</h3>
+<p style="color:var(--muted)">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। আবেদন যাচাই বাকি অবস্থায় জমা হবে, অনুমোদনের পর প্রকাশ হবে। নিজের বা পরিবারের সংবেদনশীল তথ্য (এনআইডি, ব্যাংক হিসাবের গোপন তথ্য) লিখবেন না।</p>
+<label for="helpName">আবেদনকারীর নাম *</label><input id="helpName">
+<label for="helpCategory">বিভাগ</label><select id="helpCategory"><option>চিকিৎসা</option><option>খাদ্য ও নিত্যপ্রয়োজন</option><option>শিক্ষা</option><option>ঘরবাড়ি মেরামত</option><option>এতিম / বিধবা পরিবার</option><option>দুর্যোগে ক্ষতিগ্রস্ত</option><option>অন্যান্য</option></select>
+<label for="helpTitle">শিরোনাম *</label><input id="helpTitle" placeholder="যেমন: চিকিৎসার জন্য সাহায্য প্রয়োজন">
+<label for="helpDesc">বিবরণ</label><textarea id="helpDesc" rows="4" placeholder="পরিস্থিতি সংক্ষেপে লিখুন"></textarea>
+<label for="helpPara">পাড়া / এলাকা</label><input id="helpPara">
+<label for="helpUrgency">জরুরি মাত্রা</label><select id="helpUrgency"><option value="normal">সাধারণ</option><option value="urgent">জরুরি</option><option value="critical">অতি জরুরি</option></select>
+<label for="helpPhone">মোবাইল নম্বর</label><input id="helpPhone" inputmode="tel">
+<label for="helpPhoto">ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><img id="helpPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="helpPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে। কারো ছবি দিলে তাঁর সম্মতি নিন।</div></div>
+<label class="consentRow"><input type="checkbox" id="helpConsent"><span>আমার আবেদনের তথ্য ও মোবাইল নম্বর ওয়েবসাইটে প্রকাশে সম্মতি দিচ্ছি।</span></label>
+<div class="err" id="helpErr"></div>
+<div class="formMsg" id="helpFormMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="helpSubmit" type="button">আবেদন জমা দিন</button>
+</div>
 </section>
 
 <section class="view" id="view-about">
@@ -613,15 +769,17 @@ html[data-theme="dark"] .emgAdminRow b{color:#F2EEE3}
 
 <section class="view" id="view-contact">
 <div class="crumb"><a href="#/">প্রথম পাতা</a> › যোগাযোগ</div>
-<div class="secHead"><div class="kicker">Contact</div><h2>যোগাযোগ ও মতামত</h2><p>তথ্য সংশোধন, প্রতিষ্ঠানের হালনাগাদ বা ছবি পাঠানোর লেখা এখানে সাজিয়ে কপি করুন। <b>ডাটাবেস না থাকায় লেখা এখানে সেভ হয় না</b> — কপি করে পরিচালকের কাছে পাঠাতে হবে।</p></div>
+<div class="secHead"><div class="kicker">Contact</div><h2>যোগাযোগ ও মতামত</h2><p>মতামত, তথ্য সংশোধন বা প্রতিষ্ঠানের হালনাগাদ এখান থেকে সরাসরি পাঠান — পরিচালকের কাছে জমা হবে। লগইন ছাড়াও পাঠানো যাবে।</p></div>
 <div class="card">
 <label for="ctType">কী পাঠাতে চান</label>
 <select id="ctType"><option>মতামত</option><option>তথ্য সংশোধন</option><option>প্রতিষ্ঠানের হালনাগাদ</option><option>ছবি পাঠানো</option><option>সংবাদ পাঠানো</option></select>
 <label for="ctName">আপনার নাম *</label><input id="ctName">
+<label for="ctPhone">মোবাইল নম্বর (ঐচ্ছিক)</label><input id="ctPhone" inputmode="tel">
 <label for="ctMsg">বিস্তারিত লিখুন *</label><textarea id="ctMsg" rows="5"></textarea>
 <div class="err" id="ctErr"></div>
 <div class="out" id="ctOut">লিখলেই পাঠানোর মতো সাজানো লেখা তৈরি হবে।</div>
-<button class="btn btnGold" onclick="copyOut('ctOut')"> লেখা কপি করুন</button>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btnGold" id="ctSubmit" type="button">পাঠিয়ে দিন</button><button class="btn btnNavy" onclick="copyOut('ctOut')">লেখা কপি করুন</button></div>
+<div class="formMsg" id="ctFormMsg" aria-live="polite"></div>
 </div>
 </section>
 
@@ -702,6 +860,19 @@ html[data-theme="dark"] .emgAdminRow b{color:#F2EEE3}
 <button class="btn" id="emgCancelBtn" type="button" style="display:none">সম্পাদনা বাতিল</button>
 </div>
 </div>
+<div class="adminBox" id="adminGalleryBox">
+<h4>গ্যালারিতে ছবি যোগ করুন</h4>
+<p style="color:var(--muted);margin:0">গ্রামের ছবি আপলোড করুন — সরাসরি প্রকাশ বা যাচাই বাকি রাখা যাবে। প্রকাশিত ছবি হোম পাতা ও গ্যালারিতে দেখা যাবে। নিচের তালিকা থেকে ছবি সম্পাদনা ও মোছাও যাবে।</p>
+<label for="galTitle">ছবির শিরোনাম *</label><input id="galTitle" placeholder="যেমন: বাঙ্গি ক্ষেতে ভোর">
+<label for="galCaption">বিবরণ</label><textarea id="galCaption" rows="3"></textarea>
+<label for="galCategory">বিভাগ</label><select id="galCategory"><option>গ্রাম</option><option>কৃষি</option><option>প্রকৃতি</option><option>প্রতিষ্ঠান</option><option>অনুষ্ঠান</option><option>অন্যান্য</option></select>
+<label for="galPhoto">ছবি *</label>
+<div class="photoPick"><img id="galPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="galPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
+<label for="galStatus">অবস্থা</label><select id="galStatus"><option value="approved">সরাসরি প্রকাশ করুন</option><option value="pending">যাচাই বাকি রাখুন</option></select>
+<div class="err" id="galErr"></div>
+<div class="formMsg" id="galMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="galSubmit" type="button">ছবি যোগ করুন</button>
+</div>
 <div class="visitorBox" id="visitorBox">
 <h4>ভিজিটর হিসাব</h4>
 <p style="color:var(--muted);margin:0">ওয়েবসাইট কয়জন দেখছেন — আজকের ও মোট হিসাব, বাংলাদেশ সময় অনুযায়ী। কারো ব্যক্তিগত তথ্য রাখা হয় না।</p>
@@ -767,7 +938,7 @@ html[data-theme="dark"] .emgAdminRow b{color:#F2EEE3}
 <div class="toast" id="toast"></div>
 
 <script>
-const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["blood","রক্তদাতা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
+const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["blood","রক্তদাতা"],["prayer","নামাজের সময়"],["business","ব্যবসা"],["jobs","চাকরি"],["lost","হারানো-পাওয়া"],["help","সহায়তা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
 const nav=document.getElementById('mainNav'),foot=document.getElementById('footNav');
 MENUS.forEach(([id,label])=>{
   const a=document.createElement('a');a.textContent=label;a.href='#/'+id;a.dataset.view=id||'home';nav.appendChild(a);
@@ -826,6 +997,10 @@ const HOME_CARDS=[
 ["blood","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z'/></svg>","রক্তদাতা","গ্রুপ অনুযায়ী দাতা খোঁজা ও নাম লেখানো।"],
 ["government","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 21h18M4 10h16M12 3l9 6H3z'/><path d='M6 10v8M10 10v8M14 10v8M18 10v8'/></svg>","সরকারি সেবা","পাসপোর্ট, এনআইডি, জন্ম নিবন্ধন ও জরুরি নম্বর।"],
 ["history","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 3h12a1 1 0 0 1 1 1v17l-3-2-4 2-4-2-3 2V4a1 1 0 0 1 1-1z'/><path d='M9 8h6M9 12h6'/></svg>","ইতিহাস","দুইশো বছরের বাঙ্গি চাষ ও সময়ের পাতা।"],
+["prayer","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3v3'/><path d='M5 21v-8a7 7 0 0 1 14 0v8'/><path d='M3 21h18'/><path d='M10 21v-4a2 2 0 0 1 4 0v4'/></svg>","নামাজের সময়","আজকের ফজর থেকে এশা, পরের নামাজের বাকি সময়সহ।"],
+["business","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16l-1 13H5z'/><path d='M8 10V6a4 4 0 0 1 8 0v4'/></svg>","ব্যবসা ও দোকান","গ্রামের দোকান-ব্যবসার তালিকা ছবিসহ।"],
+["jobs","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='8' width='18' height='12' rx='2'/><path d='M9 8V6a3 3 0 0 1 6 0v2M3 13h18'/></svg>","চাকরি ও কাজ","কাজের খবর ও পোস্ট করার ব্যবস্থা।"],
+["help","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 20s-7-4.3-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 11C19 15.7 12 20 12 20z'/></svg>","মানবিক সহায়তা","সহায়তার আবেদন ও পাশে দাঁড়ানো।"],
 ["gallery","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='M3 17l5-4 4 3 3-2 6 4'/></svg>","গ্যালারি ও কৃষি","বাঙ্গি-টমেটোর মৌসুম আর গ্রামের ছবি।"]];
 document.getElementById('homeGrid').innerHTML=HOME_CARDS.map(([id,ic,t,d])=>
 `<a class="card" href="#/${id}"><div class="icon">${ic}</div><h3>${t}</h3><p>${d}</p><span class="more">বিস্তারিত দেখুন </span></a>`).join('');
@@ -1241,7 +1416,8 @@ route();
     { table: "lost_found",      label: "হারানো-পাওয়া",        title: ["item_name"] },
     { table: "help_requests",   label: "মানবিক সহায়তা",       title: ["title", "requester_name"] },
     { table: "submissions",     label: "জনগণের তথ্য জমা",     title: ["title"] },
-    { table: "news_posts",      label: "গ্রামের খবর",          title: ["title"] }
+    { table: "news_posts",      label: "গ্রামের খবর",          title: ["title"] },
+    { table: "gallery_photos",  label: "গ্যালারির ছবি",        title: ["title"] }
   ];
   function isReviewer(){
     return currentRoles.indexOf("admin") >= 0
@@ -1526,6 +1702,7 @@ route();
       loadBloodRequests();
       loadVillageNews();
       loadEmergencyNumbers();
+      loadBatch2Lists();
       loadMyStatus();
     }).catch(function(){
       if (msg) msg.textContent = word + " হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
@@ -1607,6 +1784,12 @@ route();
       ["title", "শিরোনাম", "text", true],
       ["category", "বিভাগ", "select", ["গ্রামের খবর", "কৃষি", "শিক্ষা", "খেলাধুলা", "ধর্মীয়", "উন্নয়ন", "অন্যান্য"]],
       ["body", "বিস্তারিত", "textarea", true]
+    ],
+    gallery_photos: [
+      ["title", "শিরোনাম", "text", true],
+      ["category", "বিভাগ", "select", ["গ্রাম", "কৃষি", "প্রকৃতি", "প্রতিষ্ঠান", "অনুষ্ঠান", "অন্যান্য"]],
+      ["caption", "বিবরণ", "textarea"],
+      ["sort_order", "ক্রম (ছোট সংখ্যা আগে)", "number"]
     ],
     submissions: [
       ["category", "বিভাগ", "text"], ["title", "শিরোনাম", "text", true],
@@ -1704,6 +1887,7 @@ route();
       if (msg) msg.textContent = "“" + missing + "” ঘরটি খালি রাখা যাবে না।";
       return;
     }
+    if (table === "gallery_photos" || table === "news_posts") delete payload.consent_phone_public;
     payload.reviewed_by = currentUser.id;
     payload.reviewed_at = new Date().toISOString();
     if (saveBtn) saveBtn.disabled = true;
@@ -1734,6 +1918,7 @@ route();
         loadBloodRequests();
         loadVillageNews();
         loadEmergencyNumbers();
+        loadBatch2Lists();
         loadMyStatus();
       }).catch(function(){
         if (msg) msg.textContent = "সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
@@ -1779,6 +1964,7 @@ route();
       loadBloodRequests();
       loadVillageNews();
       loadEmergencyNumbers();
+      loadBatch2Lists();
       loadMyStatus();
     }).catch(function(){
       if (msg) msg.textContent = "মুছে ফেলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
@@ -1836,7 +2022,12 @@ route();
       sb.from("blood_donors").select("blood_group,status").eq("owner_id", currentUser.id),
       sb.from("expatriates").select("country,status").eq("owner_id", currentUser.id),
       sb.from("blood_requests").select("blood_group,status").eq("owner_id", currentUser.id),
-      sb.from("news_posts").select("title,status").eq("owner_id", currentUser.id)
+      sb.from("news_posts").select("title,status").eq("owner_id", currentUser.id),
+      sb.from("businesses").select("business_name,status").eq("owner_id", currentUser.id),
+      sb.from("jobs").select("title,status").eq("owner_id", currentUser.id),
+      sb.from("lost_found").select("item_name,status").eq("owner_id", currentUser.id),
+      sb.from("help_requests").select("title,status").eq("owner_id", currentUser.id),
+      sb.from("submissions").select("title,status").eq("owner_id", currentUser.id)
     ]).then(function(results){
       var html = "";
       var donors = results[0].data || [], exps = results[1].data || [];
@@ -1856,6 +2047,15 @@ route();
       myNews.forEach(function(n){
         html += '<div class="dbCard"><h3>গ্রামের খবর: ' + esc(n.title) + '</h3><p>অবস্থা: '
           + esc(STATUS_BN[n.status] || n.status) + "</p></div>";
+      });
+      var extraLabels = ["ব্যবসা", "চাকরি", "হারানো-পাওয়া", "মানবিক সহায়তা", "যোগাযোগ / মতামত"];
+      var extraTitles = ["business_name", "title", "item_name", "title", "title"];
+      extraLabels.forEach(function(label, i){
+        var rows = (results[4 + i] && results[4 + i].data) || [];
+        rows.forEach(function(r){
+          html += '<div class="dbCard"><h3>' + esc(label) + ": " + esc(r[extraTitles[i]] || "")
+            + '</h3><p>অবস্থা: ' + esc(STATUS_BN[r.status] || r.status) + "</p></div>";
+        });
       });
       box.innerHTML = html || '<p style="color:var(--muted)">এখনো কোনো তালিকায় নাম লেখাননি।</p>';
     }).catch(function(){ box.innerHTML = ""; });
@@ -2427,6 +2627,571 @@ route();
       loadEmergencyNumbers();
     }).catch(function(){ $("emgSaveBtn").disabled = false; msg.textContent = DB_OFF_MSG; });
   };
+
+
+  // ---------- ফিচার ব্যাচ ২: নামাজ, ব্যবসা, চাকরি, হারানো-পাওয়া, সহায়তা, গ্যালারি, যোগাযোগ ----------
+  var BATCH2_SETUP_MSG = "এই অংশটি এখনো চালু হয়নি। পরিচালক feature-batch2-setup.sql ফাইলটি চালালেই চালু হবে।";
+  function isMissingTable2(err){
+    var m = String((err && (err.message || err.code)) || "");
+    return /does not exist|schema cache|PGRST205|42P01/i.test(m);
+  }
+  function bnDigits(t){
+    return String(t).replace(/[0-9]/g, function(d){ return "০১২৩৪৫৬৭৮৯"[Number(d)]; });
+  }
+  function telBtn(phone){
+    if (!phone) return "";
+    return '<p><a class="smallBtn" href="tel:' + esc(String(phone).replace(/[^0-9+]/g, ""))
+      + '">কল করুন: ' + esc(bnDigits(phone)) + "</a></p>";
+  }
+  function cardPhoto(url, alt){
+    if (!url) return "";
+    return '<img class="cardPhoto" src="' + esc(url) + '" alt="' + esc(alt || "ছবি")
+      + '" loading="lazy" onerror="this.style.display=\'none\'">';
+  }
+
+  // ----- নামাজের সময় (ব্রাউজারেই হিসাব, করাচি পদ্ধতি, হানাফি আসর) -----
+  var PRAYER_LAT = 23.52659, PRAYER_LNG = 90.86164, PRAYER_TZ = 6;
+  function dsin(d){ return Math.sin(d * Math.PI / 180); }
+  function dcos(d){ return Math.cos(d * Math.PI / 180); }
+  function dtan(d){ return Math.tan(d * Math.PI / 180); }
+  function dasin(x){ return Math.asin(x) * 180 / Math.PI; }
+  function dacos(x){ return Math.acos(x) * 180 / Math.PI; }
+  function datan2(y, x){ return Math.atan2(y, x) * 180 / Math.PI; }
+  function darccot(x){ return Math.atan(1 / x) * 180 / Math.PI; }
+  function fixAngle(a){ a = a % 360; return a < 0 ? a + 360 : a; }
+  function fixHour(h){ h = h % 24; return h < 0 ? h + 24 : h; }
+  function julianDay(y, m, d){
+    if (m <= 2) { y -= 1; m += 12; }
+    var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+  function sunPosition(jd){
+    var D = jd - 2451545.0;
+    var g = fixAngle(357.529 + 0.98560028 * D);
+    var q = fixAngle(280.459 + 0.98564736 * D);
+    var L = fixAngle(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g));
+    var e = 23.439 - 0.00000036 * D;
+    var RA = fixHour(datan2(dcos(e) * dsin(L), dcos(L)) / 15);
+    var decl = dasin(dsin(e) * dsin(L));
+    var eqt = q / 15 - RA;
+    if (eqt > 12) eqt -= 24; else if (eqt < -12) eqt += 24;
+    return { declination: decl, equation: eqt };
+  }
+  function prayerTimesFor(y, m, d){
+    var jd = julianDay(y, m, d) - PRAYER_LNG / (15 * 24);
+    var sun = sunPosition(jd);
+    var decl = sun.declination;
+    var noon = fixHour(12 - sun.equation);
+    function hourAngle(angle){
+      var cosH = (-dsin(angle) - dsin(decl) * dsin(PRAYER_LAT))
+        / (dcos(decl) * dcos(PRAYER_LAT));
+      if (cosH < -1 || cosH > 1) return NaN;
+      return dacos(cosH) / 15;
+    }
+    function timeAt(angle, beforeNoon){
+      var h = hourAngle(angle);
+      if (isNaN(h)) return NaN;
+      return fixHour(beforeNoon ? noon - h : noon + h);
+    }
+    // আসর (হানাফি): ছায়া = বস্তুর দ্বিগুণ + দুপুরের ছায়া
+    var asrAngle = -darccot(2 + dtan(Math.abs(PRAYER_LAT - decl)));
+    var times = {
+      fajr: timeAt(18, true),
+      sunrise: timeAt(0.833, true),
+      dhuhr: noon,
+      asr: timeAt(asrAngle, false),
+      maghrib: timeAt(0.833, false),
+      isha: timeAt(18, false)
+    };
+    // স্থানীয় (বাংলাদেশ) সময়ে রূপান্তর
+    Object.keys(times).forEach(function(k){
+      if (!isNaN(times[k])) times[k] = fixHour(times[k] + PRAYER_TZ - PRAYER_LNG / 15);
+    });
+    return times;
+  }
+  var PRAYER_NAMES = [
+    ["fajr", "ফজর"], ["sunrise", "সূর্যোদয়"], ["dhuhr", "যোহর"],
+    ["asr", "আসর"], ["maghrib", "মাগরিব"], ["isha", "এশা"]
+  ];
+  function fmtPrayerTime(h){
+    if (h == null || isNaN(h)) return "—";
+    var total = Math.round(h * 60) % (24 * 60);
+    var hh = Math.floor(total / 60), mm = total % 60;
+    var period = hh < 4 ? "রাত" : hh < 12 ? "সকাল" : hh < 16 ? "দুপুর" : hh < 19 ? "বিকেল" : "রাত";
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    return period + " " + bnDigits(h12) + ":" + bnDigits(String(mm).padStart(2, "0"));
+  }
+  function dhakaNow(){
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+    }).formatToParts(new Date());
+    var o = {};
+    parts.forEach(function(pt){ o[pt.type] = Number(pt.value); });
+    if (o.hour === 24) o.hour = 0;
+    return o;
+  }
+  function renderPrayer(){
+    var now = dhakaNow();
+    var today = prayerTimesFor(now.year, now.month, now.day);
+    var nowH = now.hour + now.minute / 60 + now.second / 3600;
+    var nextKey = null, nextH = null, nextDay = false;
+    for (var i = 0; i < PRAYER_NAMES.length; i++) {
+      var k = PRAYER_NAMES[i][0];
+      if (k === "sunrise") continue;
+      if (!isNaN(today[k]) && today[k] > nowH) { nextKey = k; nextH = today[k]; break; }
+    }
+    if (!nextKey) {
+      var tm = new Date(Date.UTC(now.year, now.month - 1, now.day + 1));
+      var tomorrow = prayerTimesFor(tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate());
+      nextKey = "fajr"; nextH = tomorrow.fajr; nextDay = true;
+    }
+    var remainH = nextDay ? (24 - nowH + nextH) : (nextH - nowH);
+    var remainMin = Math.max(0, Math.round(remainH * 60));
+    var remainTxt = remainMin >= 60
+      ? bnDigits(Math.floor(remainMin / 60)) + " ঘণ্টা " + bnDigits(remainMin % 60) + " মিনিট"
+      : bnDigits(remainMin) + " মিনিট";
+    var nextName = "";
+    PRAYER_NAMES.forEach(function(pn){ if (pn[0] === nextKey) nextName = pn[1]; });
+    var dateTxt = "";
+    try {
+      dateTxt = new Intl.DateTimeFormat("bn-BD", {
+        timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric"
+      }).format(new Date());
+    } catch (e) {}
+    var cells = PRAYER_NAMES.map(function(pn){
+      var isNext = pn[0] === nextKey && !nextDay;
+      return '<div class="prayerCell' + (isNext ? " next" : "") + '"><b>' + pn[1]
+        + "</b><span>" + esc(fmtPrayerTime(today[pn[0]])) + "</span></div>";
+    }).join("");
+    var html = '<div class="kicker">Prayer Times · টামটা</div>'
+      + '<div class="prayerNext"><div><div class="nextName">পরের নামাজ: ' + esc(nextName)
+      + (nextDay ? " (আগামীকাল)" : "") + '</div>'
+      + '<div class="remain">আর ' + remainTxt + " বাকি · " + esc(dateTxt) + "</div></div>"
+      + '<div class="nextTime">' + esc(fmtPrayerTime(nextH)) + "</div></div>"
+      + '<div class="prayerGrid">' + cells + "</div>"
+      + '<div class="prayerNote">করাচি পদ্ধতি ও হানাফি আসর অনুযায়ী হিসাব, বাংলাদেশ সময়। জামাতের সময় নিজের মসজিদে জেনে নিন।</div>';
+    ["homePrayerCard", "prayerCard"].forEach(function(id){
+      var el = $(id);
+      if (el) el.innerHTML = html;
+    });
+  }
+  renderPrayer();
+  setInterval(renderPrayer, 30000);
+
+  // ----- সাধারণ তালিকা (ব্যবসা / চাকরি / হারানো-পাওয়া / সহায়তা) -----
+  function listCardHtml(cfg, r){
+    var title = r[cfg.title] || "";
+    var tag = cfg.tag ? cfg.tag(r) : "";
+    var lines = cfg.lines.map(function(fn){ return fn(r); }).filter(Boolean)
+      .map(function(t){ return "<p>" + t + "</p>"; }).join("");
+    return '<div class="listCard" data-list-search="' + esc(cfg.search(r).toLowerCase()) + '">'
+      + cardPhoto(r.photo_url, title)
+      + tag + "<h3>" + esc(title) + "</h3>" + lines
+      + (r.consent_phone_public ? telBtn(r.phone) : "")
+      + "</div>";
+  }
+  var LIST_CONFIGS = {
+    businesses: {
+      box: "bizList", msg: "bizMsg", search: "bizSearch",
+      select: "business_name,owner_name,category,address,para,opening_hours,phone,details,consent_phone_public,photo_url",
+      empty: "অনুমোদিত ব্যবসার নাম এখনো তালিকায় যোগ হয়নি। নিচে আপনার ব্যবসার নাম লেখান।",
+      title: "business_name",
+      tag: function(r){ return r.category ? '<span class="dbTag">' + esc(r.category) + "</span>" : ""; },
+      lines: [
+        function(r){ return r.owner_name ? "মালিক: " + esc(r.owner_name) : ""; },
+        function(r){ return r.address ? "ঠিকানা: " + esc(r.address) + (r.para ? ", " + esc(r.para) : "") : (r.para ? "পাড়া / এলাকা: " + esc(r.para) : ""); },
+        function(r){ return r.opening_hours ? "খোলার সময়: " + esc(bnDigits(r.opening_hours)) : ""; },
+        function(r){ return r.details ? esc(r.details) : ""; }
+      ],
+      search: function(r){ return [r.business_name, r.category, r.para, r.address, r.owner_name].join(" "); }
+    },
+    jobs: {
+      box: "jobList", msg: "jobMsg", search: "jobSearch",
+      select: "title,employer,location,job_type,salary_text,deadline,contact_name,phone,details,consent_phone_public,photo_url",
+      empty: "অনুমোদিত কাজের খবর এখনো নেই। নিচে কাজের খবর পোস্ট করুন।",
+      title: "title",
+      tag: function(r){
+        var t = { full_time: "পূর্ণকালীন", part_time: "খণ্ডকালীন", contract: "চুক্তিভিত্তিক", temporary: "অস্থায়ী", other: "অন্য" }[r.job_type];
+        return t ? '<span class="dbTag">' + t + "</span>" : "";
+      },
+      lines: [
+        function(r){ return "প্রতিষ্ঠান: " + esc(r.employer) + (r.location ? " · " + esc(r.location) : ""); },
+        function(r){ return r.salary_text ? "বেতন / মজুরি: " + esc(bnDigits(r.salary_text)) : ""; },
+        function(r){ return r.deadline ? "আবেদনের শেষ তারিখ: " + esc(bnDate(r.deadline)) : ""; },
+        function(r){ return r.contact_name ? "যোগাযোগ: " + esc(r.contact_name) : ""; },
+        function(r){ return r.details ? esc(r.details) : ""; }
+      ],
+      search: function(r){ return [r.title, r.employer, r.location].join(" "); }
+    },
+    lost_found: {
+      box: "lostList", msg: "lostMsg", search: "lostSearch",
+      select: "kind,item_name,description,location,event_date,contact_name,phone,consent_phone_public,photo_url",
+      empty: "হারানো-পাওয়ার কোনো অনুমোদিত খবর এখনো নেই। নিচে জানান।",
+      title: "item_name",
+      tag: function(r){
+        return '<span class="kindTag' + (r.kind === "found" ? " found" : "") + '">'
+          + (r.kind === "found" ? "পাওয়া গেছে" : "হারিয়েছে") + "</span>";
+      },
+      lines: [
+        function(r){ return r.description ? esc(r.description) : ""; },
+        function(r){ return r.location ? "জায়গা: " + esc(r.location) : ""; },
+        function(r){ return r.event_date ? "তারিখ: " + esc(bnDate(r.event_date)) : ""; },
+        function(r){ return "যোগাযোগ: " + esc(r.contact_name); }
+      ],
+      search: function(r){ return [r.item_name, r.location, r.description].join(" "); }
+    },
+    help_requests: {
+      box: "helpList", msg: "helpMsg", search: null,
+      select: "requester_name,category,title,description,para,urgency,phone,consent_phone_public,photo_url",
+      empty: "অনুমোদিত সহায়তার আবেদন এখনো নেই। প্রয়োজনে নিচে আবেদন করুন।",
+      title: "title",
+      tag: function(r){
+        var u = { normal: "সাধারণ", urgent: "জরুরি", critical: "অতি জরুরি" }[r.urgency] || "";
+        return (r.category ? '<span class="dbTag">' + esc(r.category) + "</span> " : "")
+          + (u ? '<span class="urgencyTag ' + esc(r.urgency || "") + '">' + u + "</span>" : "");
+      },
+      lines: [
+        function(r){ return "আবেদনকারী: " + esc(r.requester_name) + (r.para ? " · " + esc(r.para) : ""); },
+        function(r){ return r.description ? esc(r.description) : ""; }
+      ],
+      search: function(r){ return [r.title, r.category, r.para].join(" "); }
+    }
+  };
+  function loadList(table){
+    var cfg = LIST_CONFIGS[table];
+    var box = $(cfg.box), msg = $(cfg.msg);
+    if (!box) return;
+    if (!sb) { if (msg) msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
+    box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
+    function query(withPhoto){
+      var sel = withPhoto ? cfg.select : cfg.select.replace(",photo_url", "");
+      return sb.from(table).select(sel)
+        .eq("status", "approved").eq("consent_phone_public", true)
+        .order("created_at", { ascending: false }).limit(200);
+    }
+    query(true).then(function(res){
+      if (res.error && isMissingPhotoColumn(res.error)) return query(false);
+      return res;
+    }).then(function(res){
+      if (res.error) {
+        if (msg) msg.textContent = isMissingTable2(res.error) ? BATCH2_SETUP_MSG : DB_OFF_MSG;
+        box.innerHTML = "";
+        return;
+      }
+      var rows = res.data || [];
+      if (msg) msg.textContent = rows.length ? "" : cfg.empty;
+      box.innerHTML = rows.map(function(r){ return listCardHtml(cfg, r); }).join("");
+      applyListSearch(table);
+    }).catch(function(){
+      if (msg) msg.textContent = DB_OFF_MSG;
+      box.innerHTML = "";
+    });
+  }
+  function applyListSearch(table){
+    var cfg = LIST_CONFIGS[table];
+    if (!cfg.search) return;
+    var input = $(cfg.search), box = $(cfg.box);
+    if (!input || !box) return;
+    var q = input.value.trim().toLowerCase();
+    box.querySelectorAll("[data-list-search]").forEach(function(card){
+      card.style.display = (!q || card.getAttribute("data-list-search").indexOf(q) >= 0) ? "" : "none";
+    });
+  }
+  Object.keys(LIST_CONFIGS).forEach(function(table){
+    var cfg = LIST_CONFIGS[table];
+    if (cfg.search && $(cfg.search)) {
+      $(cfg.search).addEventListener("input", function(){ applyListSearch(table); });
+    }
+  });
+
+  // ----- সাধারণ জমা দেওয়ার ফর্ম -----
+  function submitListing(opts){
+    var msg = $(opts.msg), err = $(opts.err), btn = $(opts.btn);
+    msg.textContent = ""; err.textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    var payload = opts.payload();
+    if (!payload) return;
+    if (opts.consent && !$(opts.consent).checked) {
+      err.textContent = "প্রকাশে সম্মতির ঘরে টিক দিন, নইলে তালিকায় প্রকাশ করা যাবে না।";
+      return;
+    }
+    var photoInput = opts.photo ? $(opts.photo) : null;
+    var photoFile = photoInput && photoInput.files && photoInput.files[0];
+    if (photoFile && photoFileError(photoFile)) { err.textContent = photoFileError(photoFile); return; }
+    payload.owner_id = currentUser.id;
+    payload.status = "pending";
+    if (opts.consent) payload.consent_phone_public = true;
+    btn.disabled = true;
+    if (photoFile) msg.textContent = "ছবি আপলোড হচ্ছে…";
+    uploadPhoto(photoFile, opts.table).then(function(photoUrl){
+      if (photoUrl) payload.photo_url = photoUrl;
+      return insertWithPhoto(opts.table, payload).then(function(res){
+        btn.disabled = false;
+        if (res.error) {
+          msg.textContent = isMissingTable2(res.error) ? BATCH2_SETUP_MSG
+            : "জমা হয়নি। লেখাগুলো ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+          return;
+        }
+        var note = "";
+        if (photoFile && !photoUrl) note = " " + PHOTO_OFF_MSG;
+        if (res.photoDropped) note = " ছবির কলাম এখনো তৈরি হয়নি, তাই ছবি ছাড়া জমা হয়েছে।";
+        msg.textContent = "ধন্যবাদ, জমা হয়েছে। যাচাই ও অনুমোদনের পর প্রকাশ হবে।" + note;
+        if (opts.reset) opts.reset();
+        loadMyStatus();
+      });
+    }).catch(function(){ btn.disabled = false; msg.textContent = DB_OFF_MSG; });
+  }
+  function val(id){ var el = $(id); return el ? el.value.trim() : ""; }
+  function valOrNull(id){ var v = val(id); return v ? v : null; }
+  function clearFields(ids){
+    ids.forEach(function(id){
+      var el = $(id);
+      if (!el) return;
+      if (el.type === "checkbox") el.checked = false;
+      else if (el.tagName !== "SELECT") el.value = "";
+    });
+  }
+
+  if ($("bizSubmit")) $("bizSubmit").onclick = function(){
+    submitListing({
+      table: "businesses", btn: "bizSubmit", msg: "bizFormMsg", err: "bizErr",
+      photo: "bizPhoto", consent: "bizConsent",
+      payload: function(){
+        if (val("bizName").length < 2) { $("bizErr").textContent = "ব্যবসার নাম লিখুন।"; return null; }
+        return {
+          business_name: val("bizName"), owner_name: valOrNull("bizOwner"),
+          category: valOrNull("bizCategory"), address: valOrNull("bizAddress"),
+          para: valOrNull("bizPara"), opening_hours: valOrNull("bizHours"),
+          phone: valOrNull("bizPhone"), details: valOrNull("bizDetails")
+        };
+      },
+      reset: function(){ clearFields(["bizName","bizOwner","bizAddress","bizPara","bizHours","bizPhone","bizDetails","bizPhoto","bizConsent"]); }
+    });
+  };
+  if ($("jobSubmit")) $("jobSubmit").onclick = function(){
+    submitListing({
+      table: "jobs", btn: "jobSubmit", msg: "jobFormMsg", err: "jobErr",
+      photo: "jobPhoto", consent: "jobConsent",
+      payload: function(){
+        if (val("jobTitle").length < 2 || val("jobEmployer").length < 2) {
+          $("jobErr").textContent = "পদের শিরোনাম ও প্রতিষ্ঠানের নাম লিখুন।"; return null;
+        }
+        return {
+          title: val("jobTitle"), employer: val("jobEmployer"),
+          location: valOrNull("jobLocation"), job_type: valOrNull("jobType"),
+          salary_text: valOrNull("jobSalary"), deadline: valOrNull("jobDeadline"),
+          contact_name: valOrNull("jobContact"), phone: valOrNull("jobPhone"),
+          details: valOrNull("jobDetails")
+        };
+      },
+      reset: function(){ clearFields(["jobTitle","jobEmployer","jobLocation","jobSalary","jobDeadline","jobContact","jobPhone","jobDetails","jobPhoto","jobConsent"]); }
+    });
+  };
+  if ($("lostSubmit")) $("lostSubmit").onclick = function(){
+    submitListing({
+      table: "lost_found", btn: "lostSubmit", msg: "lostFormMsg", err: "lostErr",
+      photo: "lostPhoto", consent: "lostConsent",
+      payload: function(){
+        if (val("lostItem").length < 2 || val("lostContact").length < 2 || val("lostPhone").length < 6) {
+          $("lostErr").textContent = "জিনিসের নাম, আপনার নাম ও সঠিক মোবাইল নম্বর লিখুন।"; return null;
+        }
+        return {
+          kind: val("lostKind") || "lost", item_name: val("lostItem"),
+          description: valOrNull("lostDesc"), location: valOrNull("lostLocation"),
+          event_date: valOrNull("lostDate"), contact_name: val("lostContact"),
+          phone: val("lostPhone")
+        };
+      },
+      reset: function(){ clearFields(["lostItem","lostDesc","lostLocation","lostDate","lostContact","lostPhone","lostPhoto","lostConsent"]); }
+    });
+  };
+  if ($("helpSubmit")) $("helpSubmit").onclick = function(){
+    submitListing({
+      table: "help_requests", btn: "helpSubmit", msg: "helpFormMsg", err: "helpErr",
+      photo: "helpPhoto", consent: "helpConsent",
+      payload: function(){
+        if (val("helpName").length < 2 || val("helpTitle").length < 2) {
+          $("helpErr").textContent = "আবেদনকারীর নাম ও শিরোনাম লিখুন।"; return null;
+        }
+        return {
+          requester_name: val("helpName"), category: valOrNull("helpCategory"),
+          title: val("helpTitle"), description: valOrNull("helpDesc"),
+          para: valOrNull("helpPara"), urgency: val("helpUrgency") || "normal",
+          phone: valOrNull("helpPhone")
+        };
+      },
+      reset: function(){ clearFields(["helpName","helpTitle","helpDesc","helpPara","helpPhone","helpPhoto","helpConsent"]); }
+    });
+  };
+  ["biz", "job", "lost", "help"].forEach(function(pre){
+    bindPhotoPreview(pre + "Photo", pre + "PhotoPreview");
+  });
+
+  // ----- ছবির গ্যালারি -----
+  var galleryRows = {};
+  function galleryItemHtml(g){
+    return '<button class="galleryItem" type="button" data-gallery-id="' + esc(g.id) + '">'
+      + '<img src="' + esc(g.photo_url) + '" alt="' + esc(g.title) + '" loading="lazy" onerror="this.style.display=\'none\'">'
+      + '<span class="cap"><b>' + esc(g.title) + "</b>"
+      + (g.caption ? "<span>" + esc(g.caption) + "</span>" : "")
+      + "</span></button>";
+  }
+  function loadGallery(){
+    var grid = $("galleryGrid"), msg = $("galleryMsg");
+    var homeWrap = $("homeGalleryWrap"), homeGrid = $("homeGallery");
+    if (!grid) return;
+    if (!sb) {
+      if (msg) msg.textContent = DB_OFF_MSG;
+      grid.innerHTML = "";
+      if (homeWrap) homeWrap.style.display = "none";
+      return;
+    }
+    sb.from("gallery_photos")
+      .select("id,title,caption,category,photo_url,sort_order,created_at")
+      .eq("status", "approved")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .limit(120)
+      .then(function(res){
+        if (res.error) {
+          if (msg) msg.textContent = isMissingTable2(res.error)
+            ? BATCH2_SETUP_MSG
+            : "গ্যালারির ছবি লোড করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।";
+          grid.innerHTML = "";
+          if (homeWrap) homeWrap.style.display = "none";
+          return;
+        }
+        var rows = (res.data || []).filter(function(g){ return g.photo_url; });
+        galleryRows = {};
+        rows.forEach(function(g){ galleryRows[g.id] = g; });
+        if (msg) msg.textContent = rows.length ? ""
+          : "গ্যালারিতে এখনো ছবি যোগ হয়নি। পরিচালক ছবি আপলোড করলেই এখানে দেখা যাবে।";
+        grid.innerHTML = rows.map(galleryItemHtml).join("");
+        if (homeWrap && homeGrid) {
+          if (rows.length) {
+            homeWrap.style.display = "";
+            homeGrid.innerHTML = rows.slice(0, 6).map(galleryItemHtml).join("");
+          } else {
+            homeWrap.style.display = "none";
+            homeGrid.innerHTML = "";
+          }
+        }
+      }).catch(function(){
+        if (msg) msg.textContent = DB_OFF_MSG;
+        grid.innerHTML = "";
+        if (homeWrap) homeWrap.style.display = "none";
+      });
+  }
+  document.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-gallery-id]") : null;
+    if (!btn) return;
+    var g = galleryRows[btn.getAttribute("data-gallery-id")];
+    if (!g) return;
+    openModal(
+      (g.category ? '<span class="dbTag">' + esc(g.category) + "</span>" : "")
+      + "<h3>" + esc(g.title) + "</h3>"
+      + '<img class="modalPhoto" src="' + esc(g.photo_url) + '" alt="' + esc(g.title)
+      + '" style="max-height:70vh;object-fit:contain;background:var(--surface2)" onerror="this.style.display=\'none\'">'
+      + (g.caption ? "<p>" + esc(g.caption) + "</p>" : "")
+    );
+  });
+  bindPhotoPreview("galPhoto", "galPhotoPreview");
+  if ($("galSubmit")) $("galSubmit").onclick = function(){
+    var msg = $("galMsg"), err = $("galErr"), btn = $("galSubmit");
+    msg.textContent = ""; err.textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    if (!currentUser) { needLogin(msg); return; }
+    if (!isReviewer()) { err.textContent = "গ্যালারিতে ছবি যোগ করা শুধু পরিচালকদের জন্য।"; return; }
+    var title = val("galTitle");
+    var photoFile = $("galPhoto") && $("galPhoto").files && $("galPhoto").files[0];
+    if (title.length < 2) { err.textContent = "ছবির শিরোনাম লিখুন।"; return; }
+    if (!photoFile) { err.textContent = "একটি ছবি বেছে নিন।"; return; }
+    if (photoFileError(photoFile)) { err.textContent = photoFileError(photoFile); return; }
+    btn.disabled = true;
+    msg.textContent = "ছবি আপলোড হচ্ছে…";
+    uploadPhoto(photoFile, "gallery_photos").then(function(photoUrl){
+      if (!photoUrl) {
+        btn.disabled = false;
+        msg.textContent = PHOTO_OFF_MSG;
+        return;
+      }
+      var payload = {
+        owner_id: currentUser.id, title: title,
+        caption: valOrNull("galCaption"), category: valOrNull("galCategory"),
+        photo_url: photoUrl, status: val("galStatus") || "approved",
+        reviewed_by: currentUser.id, reviewed_at: new Date().toISOString()
+      };
+      sb.from("gallery_photos").insert(payload).select("id").then(function(res){
+        btn.disabled = false;
+        if (res.error || !res.data || !res.data.length) {
+          msg.textContent = isMissingTable2(res.error) ? BATCH2_SETUP_MSG
+            : "ছবি যোগ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+          return;
+        }
+        msg.textContent = payload.status === "approved"
+          ? "হয়ে গেছে — ছবিটি গ্যালারিতে প্রকাশ হয়েছে।"
+          : "হয়ে গেছে — ছবিটি যাচাই বাকি অবস্থায় রাখা হয়েছে।";
+        clearFields(["galTitle", "galCaption", "galPhoto"]);
+        var pv = $("galPhotoPreview");
+        if (pv) { pv.style.display = "none"; pv.removeAttribute("src"); }
+        loadGallery();
+        loadAdminPanel();
+      }).catch(function(){ btn.disabled = false; msg.textContent = DB_OFF_MSG; });
+    }).catch(function(){ btn.disabled = false; msg.textContent = DB_OFF_MSG; });
+  };
+
+  // ----- যোগাযোগ / মতামত (submissions) -----
+  if ($("ctSubmit")) $("ctSubmit").onclick = function(){
+    var msg = $("ctFormMsg"), err = $("ctErr"), btn = $("ctSubmit");
+    msg.textContent = ""; err.textContent = "";
+    if (!sb) { msg.textContent = DB_OFF_MSG; return; }
+    var name = val("ctName"), body = val("ctMsg");
+    if (name.length < 2 || body.length < 2) {
+      err.textContent = "আপনার নাম ও বিস্তারিত লিখুন।";
+      return;
+    }
+    var catMap = {
+      "মতামত": "feedback", "তথ্য সংশোধন": "correction",
+      "প্রতিষ্ঠানের হালনাগাদ": "institution_update",
+      "ছবি পাঠানো": "photo", "সংবাদ পাঠানো": "news_tip"
+    };
+    var typeBn = val("ctType") || "মতামত";
+    btn.disabled = true;
+    msg.textContent = "পাঠানো হচ্ছে…";
+    sb.from("submissions").insert({
+      owner_id: currentUser ? currentUser.id : null,
+      category: catMap[typeBn] || "general",
+      title: typeBn + " — " + name,
+      body: body,
+      submitter_name: name,
+      phone: valOrNull("ctPhone"),
+      consent_publish: false,
+      consent_phone_public: false,
+      status: "pending"
+    }).then(function(res){
+      btn.disabled = false;
+      if (res.error) {
+        msg.textContent = "পাঠানো হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা লেখাটা কপি করে পরিচালকের কাছে পাঠান।";
+        return;
+      }
+      msg.textContent = "ধন্যবাদ, আপনার বার্তা পরিচালকের কাছে জমা হয়েছে।";
+      clearFields(["ctName", "ctPhone", "ctMsg"]);
+      var out = $("ctOut");
+      if (out) out.textContent = "লিখলেই পাঠানোর মতো সাজানো লেখা তৈরি হবে।";
+      loadMyStatus();
+    }).catch(function(){ btn.disabled = false; msg.textContent = DB_OFF_MSG; });
+  };
+
+  function loadBatch2Lists(){
+    loadList("businesses");
+    loadList("jobs");
+    loadList("lost_found");
+    loadList("help_requests");
+    loadGallery();
+  }
+  loadBatch2Lists();
 
 
   // ---------- শুরু ----------
