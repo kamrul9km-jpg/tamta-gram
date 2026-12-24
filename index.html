@@ -932,9 +932,23 @@ button.newsOpen:focus-visible,button.villageNewsOpen:focus-visible{outline:2px s
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
 <button class="btn btnGold" id="loginBtn" type="button">লগইন করুন</button>
 <button class="btn btnNavy" id="registerBtn" type="button">নতুন অ্যাকাউন্ট খুলুন</button>
-<button class="btn" id="resetBtn" type="button">পাসওয়ার্ড ভুলে গেছি</button>
+<button class="btn" id="resetBtn" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
 </div>
 <p style="color:var(--muted);margin-top:14px">নতুন অ্যাকাউন্ট খুললে ইমেইলে যাচাইয়ের লিংক যেতে পারে। লিংকে চাপ দিয়ে যাচাই শেষ করে তারপর লগইন করুন। ইমেইল না পেলে স্প্যাম ফোল্ডার দেখুন।</p>
+</div>
+
+<div class="card" id="authRecovery" style="display:none">
+<h3>নতুন পাসওয়ার্ড বসান</h3>
+<p style="color:var(--muted)">ইমেইলের লিংক থেকে এসেছেন। নতুন পাসওয়ার্ড লিখে সংরক্ষণ করুন, তারপর এই পাসওয়ার্ড দিয়েই লগইন হবে।</p>
+<label for="recoveryPass">নতুন পাসওয়ার্ড * (কমপক্ষে ৬ অক্ষর)</label>
+<input id="recoveryPass" type="password" autocomplete="new-password">
+<label for="recoveryPass2">নতুন পাসওয়ার্ড আবার লিখুন *</label>
+<input id="recoveryPass2" type="password" autocomplete="new-password">
+<div class="err" id="recoveryErr"></div>
+<div class="formMsg" id="recoveryMsg" aria-live="polite"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+<button class="btn btnGold" id="recoverySaveBtn" type="button">নতুন পাসওয়ার্ড সংরক্ষণ করুন</button>
+</div>
 </div>
 
 <div class="card" id="authLoggedIn" style="display:none">
@@ -973,6 +987,11 @@ button.newsOpen:focus-visible,button.villageNewsOpen:focus-visible{outline:2px s
 <h4>ভিজিটর হিসাব</h4>
 <p style="color:var(--muted);margin:0">ওয়েবসাইট কয়জন দেখছেন — আজকের ও মোট হিসাব, বাংলাদেশ সময় অনুযায়ী। কারো ব্যক্তিগত তথ্য রাখা হয় না।</p>
 <div id="visitorStats"><p style="color:var(--muted)">ভিজিটর হিসাব লোড হচ্ছে…</p></div>
+</div>
+<div class="visitorBox" id="loginStatsBox" style="display:none">
+<h4>লগইন হিসাব</h4>
+<p style="color:var(--muted);margin:0">কয়জন অ্যাকাউন্ট খুলেছেন ও কয়জন লগইন করছেন — শুধু অ্যাডমিন দেখতে পাবেন। বিস্তারিত তালিকা “ব্যবহারকারী ও ভূমিকা” ট্যাবে।</p>
+<div id="loginStats"><p style="color:var(--muted)">লগইন হিসাব লোড হচ্ছে…</p></div>
 </div>
 <h4 class="adminSectionTitle">সেকশন অনুযায়ী অবস্থা</h4>
 <p class="adminSectionHint">যেকোনো কার্ডে চাপ দিলে সেই সেকশন খুলবে।</p>
@@ -1018,6 +1037,8 @@ button.newsOpen:focus-visible,button.villageNewsOpen:focus-visible{outline:2px s
 <div id="adminSectionUsers" style="display:none">
 <h4 class="adminSectionTitle">ব্যবহারকারী ও ভূমিকা</h4>
 <p class="adminSectionHint">শুধু অ্যাডমিন এই অংশ দেখতে ও বদলাতে পারবেন। মডারেটর বানালে তিনি যাচাই বাকি তথ্য অনুমোদন বা বাতিল করতে পারবেন, কিন্তু তথ্য সম্পাদনা, মোছা বা ভূমিকা বদল করতে পারবেন না। সম্পাদক তথ্য সম্পাদনা ও মোছাও পারবেন। উপরের খোঁজার ঘরে নাম, ইমেইল বা ফোন লিখে খুঁজুন।</p>
+<div id="adminUsersStats"></div>
+<p class="adminSectionHint">কারও পাসওয়ার্ড ভুলে গেলে তাঁর কার্ডে “পাসওয়ার্ড রিসেট ইমেইল পাঠান” বাটনে চাপ দিন — রিসেট লিংক তাঁর ইমেইলেই যাবে, তিনি নিজে নতুন পাসওয়ার্ড বসাবেন। নিরাপত্তার জন্য অ্যাডমিন কারও পাসওয়ার্ড দেখতে বা সরাসরি বসাতে পারবেন না।</p>
 <div class="dbList" id="adminUsersList"><p style="color:var(--muted)">ব্যবহারকারীদের তালিকা লোড হচ্ছে…</p></div>
 </div>
 <div id="adminSectionEmergency" style="display:none">
@@ -1691,6 +1712,18 @@ route();
         .format(new Date(iso));
     } catch (e) { return String(iso).slice(0, 10); }
   }
+  function bnDateTime(iso){
+    if (!iso) return "";
+    try {
+      return new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" })
+        .format(new Date(iso));
+    } catch (e) { return bnDate(iso); }
+  }
+  function bdDayKey(d){
+    try {
+      return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Dhaka" }).format(d);
+    } catch (e) { return d.toISOString().slice(0, 10); }
+  }
   // ---------- ভিজিটর হিসাব ----------
   var visitRecorded = false;
   function recordVisit(){
@@ -2085,6 +2118,7 @@ route();
     var box = $("adminPending"), stats = $("adminStats"), msg = $("adminMsg");
     if (!box || !sb || !currentUser || !isReviewer()) return;
     loadVisitorStats();
+    if (isAdmin()) loadAdminUsers();
     setHeaderHeightVar();
     if (adminSection !== "summary" && adminSection !== "emergency") {
       box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
@@ -2452,16 +2486,49 @@ route();
     sb.rpc("admin_list_users").then(function(res){
       if (!currentUser || !isAdmin()) return;
       if (res.error || !Array.isArray(res.data)) {
-        box.innerHTML = '<p style="color:var(--muted)">ব্যবহারকারীদের তালিকা এখনো চালু হয়নি। Supabase-এর SQL Editor-এ moderator-system-setup.sql ফাইলটি একবার চালালেই তালিকা ও ভূমিকা বদল চালু হবে।</p>';
+        box.innerHTML = '<p style="color:var(--muted)">ব্যবহারকারীদের তালিকা এখনো চালু হয়নি। Supabase-এর SQL Editor-এ moderator-system-setup.sql ও login-stats-setup.sql ফাইল দুটি একবার করে চালালেই তালিকা, ভূমিকা বদল ও লগইন হিসাব চালু হবে।</p>';
+        var ls0 = $("loginStats");
+        if (ls0) ls0.innerHTML = '<p style="color:var(--muted)">লগইন হিসাব চালু করতে login-stats-setup.sql ফাইলটি একবার চালান।</p>';
         return;
       }
       adminUsersCache = res.data;
+      renderLoginStats();
       var badge = document.querySelector('[data-admin-badge="users"]');
       if (badge) badge.textContent = bnNum(adminUsersCache.length) + " জন";
       renderAdminUsers();
     }).catch(function(){
       box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>';
     });
+  }
+  function renderLoginStats(){
+    var users = adminUsersCache || [];
+    var todayKey = bdDayKey(new Date());
+    var weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    var today = 0, week = 0, never = 0, hasLoginData = false;
+    users.forEach(function(u){
+      if (!("last_sign_in_at" in u)) return;
+      hasLoginData = true;
+      if (!u.last_sign_in_at) { never++; return; }
+      var t = new Date(u.last_sign_in_at).getTime();
+      if (bdDayKey(new Date(u.last_sign_in_at)) === todayKey) today++;
+      if (t >= weekAgo) week++;
+    });
+    var html;
+    if (!hasLoginData) {
+      html = '<p style="color:var(--muted)">মোট ব্যবহারকারী: ' + bnNum(users.length)
+        + ' জন। শেষ লগইনের হিসাব চালু করতে Supabase-এর SQL Editor-এ login-stats-setup.sql ফাইলটি একবার চালান।</p>';
+    } else {
+      html = '<div class="adminStats">'
+        + '<div class="adminStat"><b>' + bnNum(users.length) + '</b><span>মোট ব্যবহারকারী</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(today) + '</b><span>আজ লগইন করেছেন</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(week) + '</b><span>শেষ ৭ দিনে সক্রিয়</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(never) + '</b><span>এখনো লগইন করেননি</span></div>'
+        + "</div>";
+    }
+    var a = $("adminUsersStats"); if (a) a.innerHTML = html;
+    var b = $("loginStats"); if (b) b.innerHTML = html;
+    var boxEl = $("loginStatsBox");
+    if (boxEl) boxEl.style.display = isAdmin() ? "" : "none";
   }
   function renderAdminUsers(){
     var box = $("adminUsersList");
@@ -2501,10 +2568,39 @@ route();
         + (u.email ? "<p><b>ইমেইল:</b> " + esc(u.email) + "</p>" : "")
         + (u.phone ? '<p><b>মোবাইল:</b> <a href="tel:' + esc(u.phone) + '">' + esc(u.phone) + "</a></p>" : "")
         + (u.para ? "<p><b>পাড়া / এলাকা:</b> " + esc(u.para) + "</p>" : "")
-        + '<div class="userRoleBtns">' + btns + "</div></div>";
+        + ("last_sign_in_at" in u
+            ? "<p><b>শেষ লগইন:</b> " + (u.last_sign_in_at ? esc(bnDateTime(u.last_sign_in_at)) : "এখনো লগইন করেননি") + "</p>"
+            : "")
+        + (("email_confirmed" in u && !u.email_confirmed)
+            ? '<p style="color:var(--muted)">ইমেইল যাচাই এখনো হয়নি</p>' : "")
+        + '<div class="userRoleBtns">' + btns
+        + (u.email ? '<button type="button" data-reset-user="' + esc(u.id) + '">পাসওয়ার্ড রিসেট ইমেইল পাঠান</button>' : "")
+        + "</div></div>";
     }).join("");
   }
   if ($("adminUsersList")) $("adminUsersList").addEventListener("click", function(ev){
+    var resetBtnEl = ev.target.closest ? ev.target.closest("[data-reset-user]") : null;
+    if (resetBtnEl && !resetBtnEl.disabled && isAdmin()) {
+      var ru = adminUsersCache.filter(function(x){ return x.id === resetBtnEl.getAttribute("data-reset-user"); })[0];
+      if (!ru || !ru.email) return;
+      var rWho = ru.full_name || ru.email;
+      if (!window.confirm("“" + rWho + "” — তাঁর ইমেইলে পাসওয়ার্ড রিসেটের লিংক পাঠাবেন? লিংকে চাপ দিয়ে তিনি নিজে নতুন পাসওয়ার্ড বসাবেন।")) return;
+      resetBtnEl.disabled = true;
+      var rMsg = $("adminMsg");
+      if (rMsg) rMsg.textContent = "রিসেট ইমেইল পাঠানো হচ্ছে…";
+      sb.auth.resetPasswordForEmail(ru.email, {
+        redirectTo: location.origin + location.pathname + "#/account"
+      }).then(function(res){
+        resetBtnEl.disabled = false;
+        if (rMsg) rMsg.textContent = res.error
+          ? "রিসেট ইমেইল পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"
+          : "হয়ে গেছে — “" + rWho + "” তাঁর ইমেইলে পাসওয়ার্ড রিসেটের লিংক পাঠানো হয়েছে। স্প্যাম ফোল্ডার দেখতে বলুন।";
+      }).catch(function(){
+        resetBtnEl.disabled = false;
+        if (rMsg) rMsg.textContent = "রিসেট ইমেইল পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+      });
+      return;
+    }
     var btn = ev.target.closest ? ev.target.closest("[data-role-user]") : null;
     if (!btn || btn.disabled || !isAdmin()) return;
     var uid = btn.getAttribute("data-role-user");
@@ -2718,8 +2814,26 @@ route();
       redirectTo: location.origin + location.pathname + "#/account"
     }).then(function(res){
       if (res.error) { $("authErr").textContent = authErrorText(res.error); return; }
-      $("authMsg").textContent = "পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে।";
+      $("authMsg").textContent = "পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে। লিংকে চাপ দিলে নতুন পাসওয়ার্ড বসানোর ঘর আসবে। ইমেইল না পেলে স্প্যাম ফোল্ডার দেখুন।";
     }).catch(function(){ $("authErr").textContent = DB_OFF_MSG; });
+  };
+  if ($("recoverySaveBtn")) $("recoverySaveBtn").onclick = function(){
+    var p1 = $("recoveryPass").value, p2 = $("recoveryPass2").value;
+    $("recoveryErr").textContent = ""; $("recoveryMsg").textContent = "";
+    if (!sb) { $("recoveryErr").textContent = DB_OFF_MSG; return; }
+    if (p1.length < 6) { $("recoveryErr").textContent = "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।"; return; }
+    if (p1 !== p2) { $("recoveryErr").textContent = "দুই ঘরে একই পাসওয়ার্ড লিখুন।"; return; }
+    $("recoverySaveBtn").disabled = true;
+    sb.auth.updateUser({ password: p1 }).then(function(res){
+      $("recoverySaveBtn").disabled = false;
+      if (res.error) { $("recoveryErr").textContent = authErrorText(res.error); return; }
+      $("recoveryMsg").textContent = "নতুন পাসওয়ার্ড সংরক্ষণ হয়েছে। এখন লগইন অবস্থায় আছেন।";
+      $("recoveryPass").value = ""; $("recoveryPass2").value = "";
+      setTimeout(function(){ var c = $("authRecovery"); if (c) c.style.display = "none"; }, 4000);
+    }).catch(function(){
+      $("recoverySaveBtn").disabled = false;
+      $("recoveryErr").textContent = DB_OFF_MSG;
+    });
   };
   if ($("authHeaderLogout")) $("authHeaderLogout").onclick = function(){ if (sb) sb.auth.signOut(); };
   if ($("logoutBtn")) $("logoutBtn").onclick = function(){
@@ -3870,6 +3984,11 @@ route();
     }).catch(function(){ setAuthUI(); });
     sb.auth.onAuthStateChange(function(_event, session){
       currentUser = session ? session.user : null;
+      if (_event === "PASSWORD_RECOVERY") {
+        var rc = $("authRecovery");
+        if (rc) rc.style.display = "";
+        if (location.hash !== "#/account") location.hash = "#/account";
+      }
       setAuthUI();
     });
   } else {
