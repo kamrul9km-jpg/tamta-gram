@@ -4003,5 +4003,113 @@ route();
   loadEmergencyNumbers();
 })();
 </script>
+<!-- লাইভ চ্যাট ইনবক্স -->
+<style>
+#tamtaChatBtn{position:fixed;right:18px;bottom:18px;z-index:3000;display:flex;align-items:center;gap:9px;background:var(--navy);color:#fff;border:2px solid var(--gold);border-radius:999px;padding:12px 18px 12px 14px;font-size:16px;font-weight:600;box-shadow:0 10px 28px rgba(23,29,51,.35)}
+#tamtaChatBtn svg{width:24px;height:24px;flex:none}
+#tamtaChatBtn:hover{background:var(--mid)}
+#tamtaChatPanel{position:fixed;right:18px;bottom:84px;z-index:3001;width:380px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100dvh - 110px);background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 24px 60px rgba(23,29,51,.35);display:none;flex-direction:column;overflow:hidden}
+#tamtaChatPanel.open{display:flex}
+.tc-head{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--gold)}
+.tc-head svg{width:26px;height:26px;color:var(--gold);flex:none}
+.tc-head b{font-family:"Tiro Bangla",serif;font-weight:400;font-size:18px;display:block;line-height:1.3}
+.tc-head small{color:#C9CFDD;font-size:12.5px;display:block;line-height:1.4}
+.tc-close{margin-left:auto;background:none;border:none;color:#fff;font-size:24px;line-height:1;padding:4px 8px}
+#tamtaChatMsgs{flex:1;overflow-y:auto;padding:14px;background:var(--surface2);display:flex;flex-direction:column;gap:10px}
+.tc-msg{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.tc-bot{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text)}
+.tc-user{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.tc-msg a{font-weight:600;text-decoration:underline}
+.tc-wa{display:inline-block;margin-top:8px;background:#1F5946;color:#fff!important;padding:9px 14px;border-radius:999px;text-decoration:none!important;font-weight:600}
+.tc-quick{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--border)}
+.tc-quick button{background:var(--cream);border:1px solid var(--gold);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13.5px}
+.tc-quick button:hover{background:var(--gold);color:#171D33}
+.tc-form{display:flex;gap:8px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--border)}
+.tc-form input{flex:1;border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:15px;font-family:inherit;background:var(--surface2);color:var(--text);min-width:0}
+.tc-form button{background:var(--gold);border:none;color:#171D33;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px}
+@media(max-width:640px){
+ #tamtaChatBtn{right:12px;bottom:12px;padding:11px 15px 11px 12px;font-size:15px}
+ #tamtaChatPanel{right:0;left:0;bottom:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:none}
+}
+</style>
+<button id="tamtaChatBtn" type="button" aria-label="লাইভ চ্যাট খুলুন">
+<svg viewBox="0 0 24 24" fill="none" stroke="#D6A84F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+<span>লাইভ চ্যাট</span>
+</button>
+<div id="tamtaChatPanel" role="dialog" aria-label="লাইভ চ্যাট ইনবক্স">
+  <div class="tc-head">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <div><b>আমাদের ডিজিটাল টামটা গ্রাম</b><small>সাধারণ প্রশ্নের উত্তর সঙ্গে সঙ্গে, বাকিটা WhatsApp-এ</small></div>
+    <button class="tc-close" id="tamtaChatClose" type="button" aria-label="চ্যাট বন্ধ করুন">&times;</button>
+  </div>
+  <div id="tamtaChatMsgs"></div>
+  <div class="tc-quick" id="tamtaChatQuick"></div>
+  <form class="tc-form" id="tamtaChatForm">
+    <input id="tamtaChatInput" type="text" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off">
+    <button type="submit">পাঠান</button>
+  </form>
+</div>
+<script>
+(function(){
+  var WA = "966577493645";
+  var faqs = [
+    {q:"অ্যাকাউন্ট খুলব কীভাবে?", k:["অ্যাকাউন্ট","একাউন্ট","লগইন","রেজিস্ট্রেশন","সাইন"],
+     a:"উপরে “লগইন / নতুন অ্যাকাউন্ট” বাটনে চাপ দিন। নাম, ইমেইল ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলুন। ইমেইলে যাচাইয়ের লিংক এলে তাতে চাপ দিয়ে যাচাই শেষ করে লগইন করুন। একই অ্যাকাউন্ট দিয়ে রক্তদাতা, প্রবাসীসহ সব তালিকায় নাম লেখানো যাবে।"},
+    {q:"রক্তদাতা হিসেবে নাম লেখাব কীভাবে?", k:["রক্তদাতা","রক্ত দিতে","নাম লেখা"],
+     a:"আগে অ্যাকাউন্টে লগইন করুন। তারপর রক্তদাতা পাতায় গিয়ে নাম, রক্তের গ্রুপ, পাড়া ও মোবাইল নম্বর লিখে জমা দিন। যাচাই ও অনুমোদনের পর আপনার নাম রক্তদাতার তালিকায় উঠবে। ফোন নম্বর শুধু আপনার সম্মতি থাকলেই প্রকাশ হবে।"},
+    {q:"প্রবাসী হিসেবে নাম লেখাব কীভাবে?", k:["প্রবাসী","বিদেশ"],
+     a:"আগে অ্যাকাউন্টে লগইন করুন। তারপর প্রবাসী কর্নারে নাম, দেশ, শহর, পেশা, পাড়া ও মোবাইল/WhatsApp নম্বর লিখে জমা দিন। যাচাই ও অনুমোদনের পর নাম তালিকায় উঠবে। প্রবাসী সেবা পাতায় সরকারি সেবার অফিসিয়াল লিংকও পাবেন।"},
+    {q:"জরুরি রক্ত লাগবে", k:["জরুরি রক্ত","রক্ত লাগবে","রক্ত দরকার"],
+     a:"রক্তদাতা পাতায় রক্তের গ্রুপ বেছে, নাম বা পাড়া লিখে খুঁজুন এবং সরাসরি কল করুন। রক্ত না পেলে লগইন করে জরুরি রক্তের অনুরোধ জমা দিন; অনুমোদনের পর অনুরোধটি রক্তদাতা পাতায় ও প্রথম পাতায় জরুরি কার্ডে উঠবে। খুব জরুরি হলে ৯৯৯-এও কল করুন।"},
+    {q:"গ্রামের খবর পাঠাব কীভাবে?", k:["খবর","সংবাদ","নিউজ"],
+     a:"মেনু থেকে “সংবাদ” অপশনে গ্রামের খবর পড়তে পারবেন। নিজে খবর পাঠাতে আগে লগইন করুন, তারপর “গ্রামের খবর পাঠান” অংশে শিরোনাম, বিভাগ ও বিস্তারিত লিখুন, চাইলে ছবি যোগ করে “খবর জমা দিন” চাপ দিন। যাচাই ও অনুমোদনের পরেই খবর প্রকাশ হবে।"},
+    {q:"পাসওয়ার্ড ভুলে গেছি", k:["পাসওয়ার্ড","পাসওয়ার্ড ভুল","আইডি ভুল"],
+     a:"লগইন পাতায় “পাসওয়ার্ড ভুলে গেছেন?” লিংকে চাপ দিয়ে আপনার ইমেইল দিন। ইমেইলে পাসওয়ার্ড বদলানোর লিংক যাবে, সেখান থেকে নতুন পাসওয়ার্ড বসাতে পারবেন। ইমেইল না এলে Spam ফোল্ডার দেখুন। তবু সমস্যা হলে নিচের WhatsApp বাটনে জানান।"}
+  ];
+  var btn=document.getElementById("tamtaChatBtn"), panel=document.getElementById("tamtaChatPanel"),
+      msgs=document.getElementById("tamtaChatMsgs"), quick=document.getElementById("tamtaChatQuick"),
+      form=document.getElementById("tamtaChatForm"), input=document.getElementById("tamtaChatInput"),
+      closeBtn=document.getElementById("tamtaChatClose"), started=false;
+  function waLink(text){return "https://wa.me/"+WA+"?text="+encodeURIComponent(text);}
+  function addMsg(text, who, waText){
+    var d=document.createElement("div"); d.className="tc-msg "+(who==="user"?"tc-user":"tc-bot");
+    d.textContent=text;
+    if(waText){
+      var br=document.createElement("br"), a=document.createElement("a");
+      a.className="tc-wa"; a.href=waLink(waText); a.target="_blank"; a.rel="noopener";
+      a.textContent="WhatsApp-এ জিজ্ঞেস করুন";
+      d.appendChild(br); d.appendChild(a);
+    }
+    msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+  }
+  function answer(question){
+    var q=question.toLowerCase();
+    for(var i=0;i<faqs.length;i++){
+      for(var j=0;j<faqs[i].k.length;j++){
+        if(q.indexOf(faqs[i].k[j])!==-1){ addMsg(faqs[i].a,"bot"); return; }
+      }
+    }
+    addMsg("দুঃখিত, এই প্রশ্নের তৈরি উত্তর আমার কাছে নেই। নিচের বাটনে চাপ দিলে আপনার প্রশ্নটি সরাসরি WhatsApp-এ পাঠিয়ে দিতে পারবেন, সেখান থেকে উত্তর পাবেন।","bot",
+      "আসসালামু আলাইকুম। আমাদের ডিজিটাল টামটা গ্রাম ওয়েবসাইট থেকে জিজ্ঞেস করছি: "+question);
+  }
+  function ask(question){ addMsg(question,"user"); setTimeout(function(){answer(question);},350); }
+  faqs.forEach(function(f){
+    var b=document.createElement("button"); b.type="button"; b.textContent=f.q;
+    b.addEventListener("click",function(){ask(f.q);});
+    quick.appendChild(b);
+  });
+  btn.addEventListener("click",function(){
+    panel.classList.add("open"); btn.style.display="none";
+    if(!started){ started=true;
+      addMsg("আসসালামু আলাইকুম। আমাদের ডিজিটাল টামটা গ্রামে স্বাগতম। নিচের সাধারণ প্রশ্নগুলোতে চাপ দিলে সঙ্গে সঙ্গে উত্তর পাবেন, অথবা নিজের প্রশ্ন লিখে পাঠান।","bot");
+    }
+    input.focus();
+  });
+  closeBtn.addEventListener("click",function(){ panel.classList.remove("open"); btn.style.display=""; });
+  form.addEventListener("submit",function(e){
+    e.preventDefault(); var v=input.value.trim(); if(!v)return; input.value=""; ask(v);
+  });
+})();
+</script>
 </body>
 </html>
