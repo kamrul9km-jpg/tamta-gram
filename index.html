@@ -1448,7 +1448,7 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 </div>
 <div class="visitorBox" id="loginStatsBox" style="display:none">
 <h4>লগইন হিসাব</h4>
-<p style="color:var(--muted);margin:0">কয়জন অ্যাকাউন্ট খুলেছেন ও কয়জন লগইন করছেন — শুধু অ্যাডমিন দেখতে পাবেন। বিস্তারিত তালিকা “ব্যবহারকারী ও ভূমিকা” ট্যাবে।</p>
+<p style="color:var(--muted);margin:0">কয়জন অ্যাকাউন্ট খুলেছেন ও কয়জন লগইন করছেন — শুধু সুপার অ্যাডমিন ও অ্যাডমিন দেখতে পাবেন। বিস্তারিত তালিকা “ব্যবহারকারী ও ভূমিকা” ট্যাবে।</p>
 <div id="loginStats"><p style="color:var(--muted)">লগইন হিসাব লোড হচ্ছে…</p></div><p style="margin:12px 0 0"><button class="btn btnGold" type="button" data-goto-section="users">কে কে লগইন করেছে দেখুন — মডারেটর বানান</button></p>
 </div>
 <h4 class="adminSectionTitle">সেকশন অনুযায়ী অবস্থা</h4>
@@ -1494,9 +1494,9 @@ html[data-theme="dark"] .feeTag{background:var(--surface2);color:var(--gold)}
 </div>
 <div id="adminSectionUsers" style="display:none">
 <h4 class="adminSectionTitle">ব্যবহারকারী ও ভূমিকা</h4>
-<p class="adminSectionHint">শুধু অ্যাডমিন এই অংশ দেখতে ও বদলাতে পারবেন। মডারেটর বানালে তিনি যাচাই বাকি তথ্য অনুমোদন বা বাতিল করতে পারবেন, কিন্তু তথ্য সম্পাদনা, মোছা বা ভূমিকা বদল করতে পারবেন না। সম্পাদক তথ্য সম্পাদনা ও মোছাও পারবেন। প্রতিটি কার্ডে নাম, ইমেইল ও শেষ লগইন দেখা যাবে। কাউকে মডারেটর বানাতে তাঁর কার্ডে “মডারেটর বানান” বাটনে চাপ দিন। উপরের খোঁজার ঘরে নাম, ইমেইল বা ফোন লিখে খুঁজুন।</p>
+<p class="adminSectionHint">সুপার অ্যাডমিন ও অ্যাডমিন এই অংশ দেখতে পারবেন। অ্যাডমিন শুধু মডারেটর বানাতে বা সরাতে পারবেন; অ্যাডমিন বানানো বা সরানো শুধু সুপার অ্যাডমিন পারবেন, আর সুপার অ্যাডমিনকে কেউ বদলাতে পারবেন না। মডারেটর শুধু যাচাই বাকি তথ্য অনুমোদন বা বাতিল করতে পারবেন। প্রতিটি কার্ডে নাম, ইমেইল ও শেষ লগইন দেখা যাবে। উপরের খোঁজার ঘরে নাম, ইমেইল বা ফোন লিখে খুঁজুন।</p>
 <div id="adminUsersStats"></div>
-<p class="adminSectionHint">কারও পাসওয়ার্ড ভুলে গেলে তাঁর কার্ডে “পাসওয়ার্ড রিসেট ইমেইল পাঠান” বাটনে চাপ দিন — রিসেট লিংক তাঁর ইমেইলেই যাবে, তিনি নিজে নতুন পাসওয়ার্ড বসাবেন। নিরাপত্তার জন্য অ্যাডমিন কারও পাসওয়ার্ড দেখতে বা সরাসরি বসাতে পারবেন না।</p>
+<p class="adminSectionHint">পাসওয়ার্ড রিসেট ইমেইল পাঠানোর বাটন শুধু সুপার অ্যাডমিন দেখতে পাবেন। রিসেট লিংক ব্যবহারকারীর নিজের ইমেইলেই যাবে, তিনি নিজে নতুন পাসওয়ার্ড বসাবেন। কারও পাসওয়ার্ড দেখা বা সরাসরি বসানো যায় না।</p>
 <div class="dbList" id="adminUsersList"><p style="color:var(--muted)">ব্যবহারকারীদের তালিকা লোড হচ্ছে…</p></div>
 </div>
 <div id="adminSectionEmergency" style="display:none">
@@ -2134,8 +2134,9 @@ route();
     return "কাজটা হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
   }
   // ---------- ভূমিকা (role) ও অ্যাডমিন প্যানেল ----------
-  var ROLE_BN = { admin: "অ্যাডমিন", editor: "সম্পাদক", moderator: "মডারেটর", member: "সদস্য" };
-  var ROLE_ORDER = ["admin", "editor", "moderator", "member"];
+  var ROLE_BN = { super_admin: "সুপার অ্যাডমিন", admin: "অ্যাডমিন", editor: "সম্পাদক", moderator: "মডারেটর", member: "সদস্য" };
+  var ROLE_ORDER = ["super_admin", "admin", "editor", "moderator", "member"];
+  var isSuperAdminFlag = false;
   var currentRoles = [];
   var authLoadSeq = 0;
   var REVIEW_TABLES = [
@@ -2153,16 +2154,30 @@ route();
     { table: "news_posts",      label: "গ্রামের খবর",          title: ["title"] },
     { table: "gallery_photos",  label: "গ্যালারির ছবি",        title: ["title"] }
   ];
+  // তিন ধাপ: সুপার অ্যাডমিন (মূল মালিক) > অ্যাডমিন > মডারেটর।
+  // সুপার অ্যাডমিন চেনা হয় ডাটাবেসের my_admin_level() থেকে; শুধু
+  // user_roles-এ সারি থাকলেই সুপার অ্যাডমিন ধরা হয় না।
+  function isSuperAdmin(){ return isSuperAdminFlag === true; }
+  function isAdmin(){
+    return isSuperAdmin() || currentRoles.indexOf("admin") >= 0;
+  }
   function isReviewer(){
-    return currentRoles.indexOf("admin") >= 0
+    return isAdmin()
       || currentRoles.indexOf("editor") >= 0
       || currentRoles.indexOf("moderator") >= 0;
   }
-  function isAdmin(){ return currentRoles.indexOf("admin") >= 0; }
-  // সম্পাদনা, মোছা, সরাসরি পোস্ট ও সেটিংস: শুধু অ্যাডমিন ও সম্পাদক
+  // সম্পাদনা, মোছা, সরাসরি প্রকাশ, জরুরি নম্বর, গ্যালারি, হিসাব:
+  // সুপার অ্যাডমিন ও অ্যাডমিন (আগের সম্পাদক SQL চালানোর আগ পর্যন্ত)
   function canManage(){
-    return currentRoles.indexOf("admin") >= 0
-      || currentRoles.indexOf("editor") >= 0;
+    return isAdmin() || currentRoles.indexOf("editor") >= 0;
+  }
+  // ব্যাজে শুধু সবচেয়ে উপরের ধাপটা দেখানো হয়
+  function topRole(roles){
+    var order = ["super_admin", "admin", "editor", "moderator", "member"];
+    for (var i = 0; i < order.length; i++) {
+      if ((roles || []).indexOf(order[i]) >= 0) return order[i];
+    }
+    return "member";
   }
   function isModeratorOnly(){ return isReviewer() && !canManage(); }
   function bnNum(n){
@@ -2268,12 +2283,14 @@ route();
     roleBox.innerHTML = '<span style="color:var(--muted)">আপনার ভূমিকা দেখা হচ্ছে…</span>';
     Promise.all([
       sb.from("user_roles").select("role,status").eq("user_id", currentUser.id),
-      sb.from("profiles").select("full_name,avatar_url").eq("id", currentUser.id).maybeSingle()
+      sb.from("profiles").select("full_name,avatar_url").eq("id", currentUser.id).maybeSingle(),
+      sb.rpc("my_admin_level")
     ]).then(function(results){
       if (seq !== authLoadSeq || !currentUser) return;
-      var roleRes = results[0], profRes = results[1];
+      var roleRes = results[0], profRes = results[1], levelRes = results[2];
       if (roleRes.error) {
         currentRoles = [];
+        isSuperAdminFlag = false;
         roleBox.innerHTML = '<span style="color:var(--muted)">লগইন ঠিক আছে, তবে ভূমিকা পড়া যায়নি। কিছুক্ষণ পরে পাতা আবার লোড করুন; তবু না হলে পরিচালককে জানান।</span>';
         if (panel) panel.style.display = "none";
         return;
@@ -2281,6 +2298,8 @@ route();
       currentRoles = (roleRes.data || [])
         .filter(function(r){ return !r.status || r.status === "approved"; })
         .map(function(r){ return r.role; });
+      isSuperAdminFlag = !!(levelRes && !levelRes.error
+        && levelRes.data === "super_admin");
       var avatar = profRes && profRes.data && profRes.data.avatar_url;
       var avatarImg = $("profilePhotoPreview");
       if (avatarImg) {
@@ -2293,8 +2312,8 @@ route();
         $("authWho").textContent = "লগইন করা আছে: " + name
           + (currentUser.email ? " (" + currentUser.email + ")" : "");
       }
-      var shown = ROLE_ORDER.filter(function(r){ return currentRoles.indexOf(r) >= 0; });
-      if (!shown.length) {
+      var shown = [isSuperAdmin() ? "super_admin" : topRole(currentRoles)];
+      if (shown[0] === "member" && !currentRoles.length) {
         roleBox.innerHTML = '<span class="roleBadge member">সদস্য</span>'
           + '<span style="color:var(--muted)">আপনার অ্যাকাউন্টে বিশেষ ভূমিকা দেওয়া হয়নি।</span>';
       } else {
@@ -2305,17 +2324,25 @@ route();
             }).join("");
       }
       var link = $("authNavLink");
-      if (link) link.textContent = currentRoles.indexOf("admin") >= 0
-        ? "আমার অ্যাকাউন্ট (অ্যাডমিন)" : "আমার অ্যাকাউন্ট";
+      if (link) link.textContent = isSuperAdmin()
+        ? "আমার অ্যাকাউন্ট (সুপার অ্যাডমিন)"
+        : isAdmin() ? "আমার অ্যাকাউন্ট (অ্যাডমিন)" : "আমার অ্যাকাউন্ট";
       updateAuthHeader();
       if ($("adminUsersTab")) $("adminUsersTab").style.display = isAdmin() ? "" : "none";
       if ($("visitorBox")) $("visitorBox").style.display = canManage() ? "" : "none";
       if ($("adminPanelTitle")) {
-        $("adminPanelTitle").textContent = isAdmin() ? "অ্যাডমিন প্যানেল"
+        $("adminPanelTitle").textContent = isSuperAdmin() ? "সুপার অ্যাডমিন প্যানেল"
+          : isAdmin() ? "অ্যাডমিন প্যানেল"
           : canManage() ? "সম্পাদক প্যানেল" : "মডারেটর প্যানেল";
       }
-      if ($("adminPanelIntro") && isModeratorOnly()) {
-        $("adminPanelIntro").textContent = "মডারেটর হিসেবে আপনি যাচাই বাকি তথ্য দেখে অনুমোদন বা বাতিল করতে পারবেন। তথ্য সম্পাদনা, মোছা, সরাসরি পোস্ট ও ভূমিকা বদল শুধু অ্যাডমিন ও সম্পাদকের জন্য। উপরের ট্যাবে চাপ দিলে সেই সেকশন খুলবে, প্রতিটি ট্যাবে মোট ও যাচাই-বাকি সংখ্যা দেখা যাবে।";
+      if ($("adminPanelIntro")) {
+        $("adminPanelIntro").textContent = isSuperAdmin()
+          ? "সুপার অ্যাডমিন হিসেবে আপনার ফুল অ্যাক্সেস আছে। অ্যাডমিন ও মডারেটর বানানো, পাসওয়ার্ড রিসেট পাঠানো — সবই শুধু আপনার হাতে। সুপার অ্যাডমিন ওয়েবসাইট থেকে কেউ বদলাতে পারবে না।"
+          : isAdmin()
+          ? "অ্যাডমিন হিসেবে সংবাদ সরাসরি প্রকাশ, তথ্য অনুমোদন, সম্পাদনা ও মোছা, গ্যালারি, জরুরি নম্বর, ভিজিটর ও লগইন হিসাব এবং মডারেটর বানানো বা সরানো পারবেন। অ্যাডমিন বানানো, পাসওয়ার্ড রিসেট ও সুপার অ্যাডমিনের বিষয় শুধু সুপার অ্যাডমিনের জন্য।"
+          : isModeratorOnly()
+          ? "মডারেটর হিসেবে আপনি যাচাই বাকি তথ্য দেখে অনুমোদন বা বাতিল করতে পারবেন। তথ্য সম্পাদনা, মোছা, সরাসরি প্রকাশ ও ভূমিকা বদল শুধু সুপার অ্যাডমিন ও অ্যাডমিনের জন্য। উপরের ট্যাবে চাপ দিলে সেই সেকশন খুলবে, প্রতিটি ট্যাবে মোট ও যাচাই-বাকি সংখ্যা দেখা যাবে।"
+          : $("adminPanelIntro").textContent;
       }
       if (panel) {
         if (isReviewer()) { panel.style.display = ""; loadAdminPanel(); }
@@ -2925,7 +2952,7 @@ route();
     if (msg) msg.textContent = "মুছে ফেলা হচ্ছে…";
     sb.from(table).delete().eq("id", id).select("id").then(function(res){
       if (res.error || !res.data || !res.data.length) {
-        if (msg) msg.textContent = "মুছে ফেলা যায়নি। অ্যাডমিন হলে ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন; সম্পাদক বা মডারেটর হলে ডাটাবেসে admin-delete-policy.sql ফাইলটি একবার চালানো লাগতে পারে।";
+        if (msg) msg.textContent = "মুছে ফেলা যায়নি। সুপার অ্যাডমিন বা অ্যাডমিন হলে ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন; মডারেটর তথ্য মুছতে পারবেন না।";
         if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
         return;
       }
@@ -2954,7 +2981,7 @@ route();
       if (res.error || !Array.isArray(res.data)) {
         var sqlMsg = '<div class="adminBox"><h4>ব্যবহারকারীদের তালিকা চালু করতে একবার SQL চালাতে হবে</h4>'
           + '<p style="margin:0 0 8px">কে কে লগইন করেছে, কার ইমেইল কী, কাকে মডারেটর বানাবেন — এই তালিকা আসতে ডাটাবেসে একবার একটি SQL ফাইল চালাতে হয়। এখনো চালানো হয়নি বলেই তালিকা দেখা যাচ্ছে না।</p>'
-          + '<p style="margin:0 0 8px"><b>ধাপ:</b> ১. নিচের লিংকে Supabase SQL Editor খুলুন। ২. <b>users-moderator-setup.sql</b> ফাইলের পুরো লেখা কপি করে বসান। ৩. <b>Run</b> চাপুন। ৪. এই পাতায় ফিরে “তালিকা আবার লোড করুন” চাপুন।</p>'
+          + '<p style="margin:0 0 8px"><b>ধাপ:</b> ১. নিচের লিংকে Supabase SQL Editor খুলুন। ২. <b>super-admin-system-setup.sql</b> ফাইলে ★★★ লাইনে নিজের মূল Gmail বসিয়ে পুরো লেখা কপি করে বসান। ৩. <b>Run</b> চাপুন। ৪. এই পাতায় ফিরে “তালিকা আবার লোড করুন” চাপুন।</p>'
           + '<p style="margin:0"><a class="btn btnGold" href="https://supabase.com/dashboard/project/pnfylbplgibxyzytzjed/sql/new" target="_blank" rel="noopener">Supabase SQL Editor খুলুন</a></p></div>';
         box.innerHTML = sqlMsg;
         var ls0 = $("loginStats");
@@ -2986,7 +3013,7 @@ route();
     var html;
     if (!hasLoginData) {
       html = '<p style="color:var(--muted)">মোট ব্যবহারকারী: ' + bnNum(users.length)
-        + ' জন। শেষ লগইনের হিসাব চালু করতে Supabase-এর SQL Editor-এ login-stats-setup.sql ফাইলটি একবার চালান।</p>';
+        + ' জন। শেষ লগইনের হিসাব চালু করতে Supabase-এর SQL Editor-এ super-admin-system-setup.sql ফাইলটি একবার চালান।</p>';
     } else {
       html = '<div class="adminStats">'
         + '<div class="adminStat"><b>' + bnNum(users.length) + '</b><span>মোট ব্যবহারকারী</span></div>'
@@ -3016,16 +3043,27 @@ route();
     box.innerHTML = users.map(function(u){
       var roles = Array.isArray(u.roles) ? u.roles : [];
       var isSelf = currentUser && u.id === currentUser.id;
-      var badges = ROLE_ORDER.filter(function(r){ return roles.indexOf(r) >= 0; })
-        .map(function(r){
-          return '<span class="roleBadge' + (r === "member" ? " member" : "") + '">'
-            + esc(ROLE_BN[r] || r) + "</span>";
-        }).join("");
-      var btns = ["moderator", "editor", "admin"].map(function(r){
+      var targetSuper = u.is_super_admin === true
+        || roles.indexOf("super_admin") >= 0;
+      var targetAdmin = roles.indexOf("admin") >= 0;
+      var top = targetSuper ? "super_admin" : topRole(roles);
+      var badges = '<span class="roleBadge' + (top === "member" ? " member" : "") + '">'
+        + esc(ROLE_BN[top] || top) + "</span>"
+        + (targetSuper
+            ? '<span style="color:var(--muted);font-size:14px">মূল মালিক — কেউ বদলাতে পারবেন না</span>'
+            : "");
+      // বাটনের সীমা: অ্যাডমিন বানানো/সরানো শুধু সুপার অ্যাডমিন;
+      // মডারেটর সুপার অ্যাডমিন ও অ্যাডমিন, তবে অ্যাডমিনের অ্যাকাউন্টে
+      // অ্যাডমিন হাত দিতে পারবেন না; সুপার অ্যাডমিনের কার্ডে কোনো বাটন নয়।
+      var btnRoles = [];
+      if (!targetSuper) {
+        if (isSuperAdmin() || !targetAdmin) btnRoles.push("moderator");
+        if (isSuperAdmin()) btnRoles.push("admin");
+      }
+      var btns = btnRoles.map(function(r){
         var has = roles.indexOf(r) >= 0;
         var label = (has ? ROLE_BN[r] + " সরান" : ROLE_BN[r] + " বানান");
-        var dis = (isSelf && r === "admin" && has) ? " disabled" : "";
-        return '<button type="button" class="' + (has ? "on" : "") + (r === "moderator" && !has ? " btnGold" : "") + '"' + dis
+        return '<button type="button" class="' + (has ? "on" : "") + (r === "moderator" && !has ? " btnGold" : "") + '"'
           + ' data-role-user="' + esc(u.id) + '" data-role-name="' + r
           + '" data-role-grant="' + (has ? "0" : "1") + '">' + esc(label) + "</button>";
       }).join("");
@@ -3042,13 +3080,15 @@ route();
             ? "<p><b>শেষ লগইন:</b> " + (u.last_sign_in_at ? esc(bnDateTime(u.last_sign_in_at)) : "এখনো লগইন করেননি") + "</p>"
             : "")
         + '<div class="userRoleBtns">' + btns
-        + (u.email ? '<button type="button" data-reset-user="' + esc(u.id) + '">পাসওয়ার্ড রিসেট ইমেইল পাঠান</button>' : "")
+        + (isSuperAdmin() && !targetSuper && u.email
+            ? '<button type="button" data-reset-user="' + esc(u.id) + '">পাসওয়ার্ড রিসেট ইমেইল পাঠান</button>'
+            : "")
         + "</div></div>";
     }).join("");
   }
   if ($("adminUsersList")) $("adminUsersList").addEventListener("click", function(ev){
     var resetBtnEl = ev.target.closest ? ev.target.closest("[data-reset-user]") : null;
-    if (resetBtnEl && !resetBtnEl.disabled && isAdmin()) {
+    if (resetBtnEl && !resetBtnEl.disabled && isSuperAdmin()) {
       var ru = adminUsersCache.filter(function(x){ return x.id === resetBtnEl.getAttribute("data-reset-user"); })[0];
       if (!ru || !ru.email) return;
       var rWho = ru.full_name || ru.email;
@@ -3073,6 +3113,8 @@ route();
     if (!btn || btn.disabled || !isAdmin()) return;
     var uid = btn.getAttribute("data-role-user");
     var role = btn.getAttribute("data-role-name");
+    if (role === "admin" && !isSuperAdmin()) return;
+    if (role !== "admin" && role !== "moderator") return;
     var grant = btn.getAttribute("data-role-grant") === "1";
     var u = adminUsersCache.filter(function(x){ return x.id === uid; })[0];
     var who = (u && (u.full_name || u.email)) || "এই ব্যবহারকারী";
@@ -3084,7 +3126,7 @@ route();
     sb.rpc("admin_set_role", { target_user: uid, role_name: role, grant_role: grant })
       .then(function(res){
         if (res.error) {
-          if (msg) msg.textContent = "ভূমিকা বদল হয়নি। moderator-system-setup.sql চালানো হয়েছে কিনা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+          if (msg) msg.textContent = "ভূমিকা বদল হয়নি। super-admin-system-setup.sql চালানো হয়েছে কিনা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
           btn.disabled = false;
           return;
         }
@@ -3148,7 +3190,7 @@ route();
         card = $("homeAuthCard");
     if (currentUser) {
       var metaName = currentUser.user_metadata && currentUser.user_metadata.full_name;
-      var shown = ROLE_ORDER.filter(function(r){ return currentRoles.indexOf(r) >= 0; });
+      var shown = [isSuperAdmin() ? "super_admin" : topRole(currentRoles)];
       if (btn) btn.setAttribute("aria-label", "আমার অ্যাকাউন্ট");
       if (lo) lo.classList.add("show");
       if (card) card.style.display = "none";
@@ -3173,6 +3215,7 @@ route();
     } else {
       authLoadSeq++;
       currentRoles = [];
+      isSuperAdminFlag = false;
       out.style.display = ""; inn.style.display = "none";
       var panel = $("adminPanel");
       if (panel) panel.style.display = "none";
@@ -3663,7 +3706,7 @@ route();
     });
   };
   if ($("adminNewsSubmit")) $("adminNewsSubmit").onclick = function(){
-    if (!canManage()) { $("adminNewsMsg").textContent = "শুধু অ্যাডমিন ও সম্পাদক এখান থেকে সরাসরি খবর পোস্ট করতে পারবেন। মডারেটর যাচাই বাকি খবর অনুমোদন বা বাতিল করতে পারবেন।"; return; }
+    if (!canManage()) { $("adminNewsMsg").textContent = "শুধু সুপার অ্যাডমিন ও অ্যাডমিন এখান থেকে সরাসরি খবর পোস্ট করতে পারবেন। মডারেটর যাচাই বাকি খবর অনুমোদন বা বাতিল করতে পারবেন।"; return; }
     submitVillageNews({
       titleId: "adminNewsTitle", bodyId: "adminNewsBody", categoryId: "adminNewsCategory",
       photoId: "adminNewsPhoto", previewId: "adminNewsPhotoPreview",
@@ -3848,7 +3891,7 @@ route();
   if ($("emgSaveBtn")) $("emgSaveBtn").onclick = function(){
     var msg = $("emgMsg"); msg.textContent = ""; $("emgErr").textContent = "";
     if (!sb) { msg.textContent = DB_OFF_MSG; return; }
-    if (!currentUser || !canManage()) { msg.textContent = "শুধু অ্যাডমিন ও সম্পাদক জরুরি নম্বর বসাতে বা বদলাতে পারবেন।"; return; }
+    if (!currentUser || !canManage()) { msg.textContent = "শুধু সুপার অ্যাডমিন ও অ্যাডমিন জরুরি নম্বর বসাতে বা বদলাতে পারবেন।"; return; }
     var label = $("emgLabel").value.trim();
     if (label.length < 2) { $("emgErr").textContent = "নাম লিখুন।"; return; }
     var sortVal = parseInt($("emgSort").value, 10);
@@ -4370,7 +4413,7 @@ route();
     msg.textContent = ""; err.textContent = "";
     if (!sb) { msg.textContent = DB_OFF_MSG; return; }
     if (!currentUser) { needLogin(msg); return; }
-    if (!canManage()) { err.textContent = "গ্যালারিতে সরাসরি ছবি যোগ করা শুধু অ্যাডমিন ও সম্পাদকের জন্য।"; return; }
+    if (!canManage()) { err.textContent = "গ্যালারিতে সরাসরি ছবি যোগ করা শুধু সুপার অ্যাডমিন ও অ্যাডমিনের জন্য।"; return; }
     var title = val("galTitle");
     var photoFile = $("galPhoto") && $("galPhoto").files && $("galPhoto").files[0];
     if (title.length < 2) { err.textContent = "ছবির শিরোনাম লিখুন।"; return; }
