@@ -379,6 +379,30 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 .galleryItem .cap span{color:var(--muted);font-size:14px}
 @media(max-width:760px){.galleryGrid{grid-template-columns:repeat(2,1fr)}.galleryItem img{height:150px}}
 @media(max-width:420px){.galleryGrid{grid-template-columns:1fr}.galleryItem img{height:200px}}
+/* শেয়ার বাটন, প্রবাসী সেবা, ইতিহাসের ছবি */
+.shareBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.shareBar .shareLabel{font-weight:700;color:var(--muted);font-size:14px;margin-right:2px}
+.shareBtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface2);color:var(--navy);border-radius:999px;padding:8px 15px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;line-height:1.35}
+.shareBtn:hover{border-color:var(--gold);background:var(--cream)}
+.shareBtn svg{flex:none}
+.shareBtn.fb{color:#1877F2}.shareBtn.wa{color:#128C4B}
+html[data-theme="dark"] .shareBtn{background:var(--surface2);color:#F2EEE3}
+html[data-theme="dark"] .shareBtn.fb{color:#7FB2F5}html[data-theme="dark"] .shareBtn.wa{color:#5BD598}
+.pageShare{margin:4px 0 20px}
+.pageShare .shareBar{margin-top:0}
+.newsCard .shareBar,.villageNewsCard .shareBar{grid-column:1/-1;border-top:1px solid var(--border);padding-top:12px}
+.newsCardMain,.villageNewsMain{display:contents}
+button.newsOpen,button.villageNewsOpen{all:unset;cursor:pointer;display:block;width:100%}
+button.newsOpen:focus-visible,button.villageNewsOpen:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+.svcCard{display:flex;flex-direction:column;gap:4px}
+.svcCard h3{margin:2px 0}
+.svcCard .svcDomain{font-family:system-ui,sans-serif;font-size:13.5px;color:var(--gold2);font-weight:700;overflow-wrap:anywhere}
+.svcCard .btns{margin-top:auto;padding-top:10px}
+.callCard{background:linear-gradient(135deg,var(--navy),var(--mid));border:1px solid var(--gold);border-radius:20px;padding:26px;color:#F7F3EA;box-shadow:var(--shadow2);margin:18px 0}
+.callCard h3{color:#fff;margin:4px 0}
+.callCard .callNum{font-family:"Tiro Bangla",serif;font-size:clamp(38px,7vw,56px);line-height:1.15;color:var(--gold);display:block}
+.callCard p{opacity:.92}
+.historyPhotos{margin-top:8px}
 </style>
 </head>
 <body>
@@ -534,6 +558,7 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 <div class="card"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg></div><h3>সৌদি আরবে এখন</h3><div class="bigTime" id="saTime">—</div><p>বাংলাদেশের সঙ্গে ৩ ঘণ্টা পেছনে</p></div>
 </div>
 <div style="height:18px"></div>
+<div class="btns" style="margin-bottom:16px"><a class="btn btnGold" href="#/probashi-service">প্রবাসী সেবা — সব সরকারি লিংক এক জায়গায়</a></div>
 <div style="display:grid;gap:16px">
 <details class="card"><summary>রেমিট্যান্সের হিসাব — ২.৫% সরকারি প্রণোদনা</summary><div class="body">
 <p>বৈধ পথে টাকা পাঠালে সরকার ২.৫ শতাংশ নগদ প্রণোদনা দেয় — ২০২৬-২৭ অর্থবছরেও এই হার বহাল আছে বলে যাচাই করা তথ্যে পাওয়া গেছে (হালনাগাদ: ২৩ ডিসেম্বর ২০২৬)। হার বদলাতে পারে, পাঠানোর আগে ব্যাংকে জেনে নিন। হুন্ডিতে পাঠালে প্রণোদনা পাওয়া যায় না।</p>
@@ -575,6 +600,31 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 <button class="btn btnNavy" onclick="copyOut('expOut')"> লেখা কপি করুন</button>
 </div></details>
 </div>
+</section>
+
+<section class="view" id="view-probashi-service">
+<div class="crumb"><a href="#/">প্রথম পাতা</a> › <a href="#/probashi">প্রবাসী কর্নার</a> › প্রবাসী সেবা</div>
+<div class="secHead"><div class="kicker">Probashi Services</div><h2>প্রবাসী সেবা</h2><p>বিদেশগামী ও প্রবাসী ভাই-বোনদের দরকারি সরকারি সেবা এক জায়গায়। সব লিংক অফিসিয়াল সরকারি ঠিকানায় — ঠিকানা .gov.bd কিনা দেখে নিন, কারও পাঠানো লিংকে পরিচয়পত্রের তথ্য, পাসওয়ার্ড বা ওটিপি দেবেন না।</p></div>
+<div class="callCard">
+<div class="kicker" style="color:var(--gold);font-weight:700;letter-spacing:2px;font-size:12.5px;text-transform:uppercase;font-family:system-ui,sans-serif">Probash Bandhu Call Centre</div>
+<h3>প্রবাসবন্ধু কল সেন্টার</h3>
+<a class="callNum" href="tel:16135">১৬১৩৫</a>
+<p>দেশের ভেতর থেকে টোল ফ্রি। বিদেশ থেকে কল করুন: <a href="tel:+8809610102030" style="color:var(--gold);font-weight:700">+৮৮০ ৯৬১০ ১০২ ০৩০</a>। বিদেশ যাওয়া, এজেন্সি, বেতন-ভাতা বা বিপদে পড়লে পরামর্শ ও অভিযোগের জন্য এই নম্বরে যোগাযোগ করুন।</p>
+<div class="btns"><a class="btn btnGold" href="tel:16135">এখনই কল করুন</a><a class="btn btnGhost" href="https://probashi.gov.bd/" target="_blank" rel="noopener">মন্ত্রণালয়ের ওয়েবসাইট</a></div>
+</div>
+<div class="grid">
+<div class="card svcCard"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 21h18M4 10h16M12 3l9 6H3z'/><path d='M6 10v8M10 10v8M14 10v8M18 10v8'/></svg></div><h3>প্রবাসী কল্যাণ মন্ত্রণালয়</h3><span class="svcDomain">probashi.gov.bd</span><p>বিদেশগামী ও প্রবাসীদের সেবা, লাইসেন্সপ্রাপ্ত এজেন্সির তালিকা ও নোটিশ।</p><div class="btns"><a class="btn btnNavy" href="https://probashi.gov.bd/" target="_blank" rel="noopener">ওয়েবসাইট খুলুন</a></div></div>
+<div class="card svcCard"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='8' width='18' height='12' rx='2'/><path d='M9 8V6a3 3 0 0 1 6 0v2M3 13h18'/></svg></div><h3>বিএমইটি (BMET)</h3><span class="svcDomain">bmet.gov.bd</span><p>জনশক্তি, কর্মসংস্থান ও প্রশিক্ষণ ব্যুরো — নিবন্ধন, প্রশিক্ষণ ও বহির্গমন ছাড়পত্রের তথ্য।</p><div class="btns"><a class="btn btnNavy" href="https://bmet.gov.bd/" target="_blank" rel="noopener">ওয়েবসাইট খুলুন</a></div></div>
+<div class="card svcCard"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z'/></svg></div><h3>বিদেশে কর্মসংস্থান প্ল্যাটফর্ম (OEP)</h3><span class="svcDomain">oep.gov.bd</span><p>বিএমইটির অনলাইন প্ল্যাটফর্ম — নিবন্ধন থেকে ছাড়পত্র পর্যন্ত ধাপগুলো এখানে।</p><div class="btns"><a class="btn btnNavy" href="https://oep.gov.bd/" target="_blank" rel="noopener">ওয়েবসাইট খুলুন</a></div></div>
+<div class="card svcCard"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 3h12v18H6z'/><circle cx='12' cy='10' r='3'/><path d='M9 17h6'/></svg></div><h3>ই-পাসপোর্ট আবেদন</h3><span class="svcDomain">epassport.gov.bd</span><p>নতুন ই-পাসপোর্টের অনলাইন আবেদন, ফি ও আবেদনের অবস্থা জানা। হেল্পলাইন: <a href="tel:16445"><b>১৬৪৪৫</b></a>।</p><div class="btns"><a class="btn btnNavy" href="https://www.epassport.gov.bd/" target="_blank" rel="noopener">আবেদন করুন</a></div></div>
+<div class="card svcCard"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 3h12v18H6z'/><circle cx='12' cy='10' r='3'/><path d='M9 17h6'/></svg></div><h3>বহিরাগমন ও পাসপোর্ট অধিদপ্তর</h3><span class="svcDomain">dip.gov.bd</span><p>পাসপোর্ট অফিসের তালিকা, নোটিশ ও অধিদপ্তরের সেবার তথ্য।</p><div class="btns"><a class="btn btnNavy" href="https://dip.gov.bd/" target="_blank" rel="noopener">ওয়েবসাইট খুলুন</a></div></div>
+<div class="card svcCard"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 20s-7-4.3-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 11C19 15.7 12 20 12 20z'/></svg></div><h3>ওয়েজ আর্নার্স কল্যাণ বোর্ড</h3><span class="svcDomain">wewb.gov.bd</span><p>প্রবাসী কর্মী ও পরিবারের কল্যাণ তহবিল, বীমা ও সহায়তার তথ্য।</p><div class="btns"><a class="btn btnNavy" href="https://wewb.gov.bd/" target="_blank" rel="noopener">ওয়েবসাইট খুলুন</a></div></div>
+<div class="card svcCard"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='6' width='18' height='13' rx='2'/><path d='M3 10h18M7 15h4'/></svg></div><h3>প্রবাসী কল্যাণ ব্যাংক</h3><span class="svcDomain">pkb.gov.bd</span><p>বিদেশ যাওয়ার খরচ ও দেশে ফিরে পুনর্বাসনের ঋণসহ প্রবাসীদের ব্যাংকিং সেবা।</p><div class="btns"><a class="btn btnNavy" href="https://pkb.gov.bd/" target="_blank" rel="noopener">ওয়েবসাইট খুলুন</a></div></div>
+<div class="card svcCard"><div class="icon"><svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 17l6-6 4 4 6-8'/><path d='M14 7h6v6'/></svg></div><h3>বৈধ পথে রেমিট্যান্স — বাংলাদেশ ব্যাংক</h3><span class="svcDomain">bb.org.bd</span><p>ব্যাংক ও বৈধ চ্যানেলে টাকা পাঠালে সরকারি নগদ প্রণোদনা মেলে; হুন্ডিতে পাঠালে মেলে না, ঝুঁকিও থাকে। হার ও নিয়ম পাঠানোর আগে ব্যাংকে জেনে নিন।</p><div class="btns"><a class="btn btnNavy" href="https://www.bb.org.bd/" target="_blank" rel="noopener">বাংলাদেশ ব্যাংক</a><a class="btn btnGold" href="#/probashi">প্রণোদনার হিসাব</a></div></div>
+</div>
+<div class="secHead"><div class="kicker">Stay Connected</div><h2>গ্রামের সঙ্গে যুক্ত থাকুন</h2><p>প্রবাসী তালিকায় নাম লেখালে গ্রামের মানুষ প্রয়োজনে যোগাযোগ করতে পারবেন। ফোন নম্বর শুধু আপনার সম্মতি থাকলেই প্রকাশ হবে।</p></div>
+<div class="btns"><a class="btn btnGold" href="#/probashi">প্রবাসী তালিকায় নাম লেখান</a><a class="btn btnNavy" href="#/government">আরও সরকারি সেবা</a><a class="btn btnNavy" href="#/emergency">জরুরি নম্বর</a></div>
+<div class="notice" style="margin-top:18px">সতর্কতা: বিদেশ যাওয়ার আগে এজেন্সির লাইসেন্স ও ভিসার সত্যতা যাচাই করুন, টাকা ব্যাংক হিসাবে দিয়ে লিখিত রসিদ নিন। সন্দেহ হলে প্রবাসবন্ধু কল সেন্টারে <a href="tel:16135"><b>১৬১৩৫</b></a> নম্বরে কল করুন।</div>
 </section>
 
 <section class="view" id="view-blood">
@@ -659,6 +709,11 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 <div class="tl"><b>২০২২ সাল · আদমশুমারি</b><h3>জনসংখ্যা ও ভোটকেন্দ্র</h3><p>ইউনিয়নের জনসংখ্যা ২৯,০৫১ জন; টামটার দুই ওয়ার্ডে দুটি ভোটকেন্দ্র — সরকারি প্রাথমিক বিদ্যালয় ও আলকারী কাওমী মাদ্রাসা।</p></div>
 <div class="tl"><b>২০২৬ সাল</b><h3>টমেটোর সাফল্য ও ডিজিটাল যাত্রা</h3><p>আগাম টমেটো চাষে সাফল্য পত্রিকায়; আর আমাদের ডিজিটাল টামটা গ্রাম ওয়েবসাইটের যাত্রা শুরু।</p></div>
 </div>
+<div class="historyPhotos" id="historyPhotosWrap" style="display:none">
+<div class="secHead"><div class="kicker">History in Photos</div><h2>ছবিতে গ্রামের ইতিহাস</h2><p>পরিচালকের আপলোড করা “ইতিহাস” বিভাগের ছবি। ছবিতে চাপ দিলে বড় করে দেখা যাবে।</p></div>
+<div class="galleryGrid" id="historyGallery"></div>
+</div>
+<div class="notice" id="historyPhotosMsg">ইতিহাসের ছবি এখনো যোগ হয়নি। পুরোনো ছবি থাকলে পরিচালকের কাছে পাঠান — সূত্র ও নামসহ এখানে দেওয়া হবে।</div>
 </section>
 
 <section class="view" id="view-gallery">
@@ -897,10 +952,10 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 </div>
 <div class="adminBox" id="adminGalleryBox">
 <h4>গ্যালারিতে ছবি যোগ করুন</h4>
-<p style="color:var(--muted);margin:0">গ্রামের ছবি আপলোড করুন — সরাসরি প্রকাশ বা যাচাই বাকি রাখা যাবে। প্রকাশিত ছবি হোম পাতা ও গ্যালারিতে দেখা যাবে। নিচের তালিকা থেকে ছবি সম্পাদনা ও মোছাও যাবে।</p>
+<p style="color:var(--muted);margin:0">গ্রামের ছবি আপলোড করুন — সরাসরি প্রকাশ বা যাচাই বাকি রাখা যাবে। প্রকাশিত ছবি হোম পাতা ও গ্যালারিতে দেখা যাবে। বিভাগ “ইতিহাস” বেছে দিলে ছবিটি ইতিহাস পাতায়ও দেখা যাবে। নিচের তালিকা থেকে ছবি সম্পাদনা ও মোছাও যাবে।</p>
 <label for="galTitle">ছবির শিরোনাম *</label><input id="galTitle" placeholder="যেমন: বাঙ্গি ক্ষেতে ভোর">
 <label for="galCaption">বিবরণ</label><textarea id="galCaption" rows="3"></textarea>
-<label for="galCategory">বিভাগ</label><select id="galCategory"><option>গ্রাম</option><option>কৃষি</option><option>প্রকৃতি</option><option>প্রতিষ্ঠান</option><option>অনুষ্ঠান</option><option>অন্যান্য</option></select>
+<label for="galCategory">বিভাগ</label><select id="galCategory"><option>গ্রাম</option><option>ইতিহাস</option><option>কৃষি</option><option>প্রকৃতি</option><option>প্রতিষ্ঠান</option><option>অনুষ্ঠান</option><option>অন্যান্য</option></select>
 <label for="galPhoto">ছবি *</label>
 <div class="photoPick"><img id="galPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="galPhoto" accept="image/jpeg,image/png,image/webp"><br>ছবি নিজে থেকে ছোট হয়ে যাবে।</div></div>
 <label for="galStatus">অবস্থা</label><select id="galStatus"><option value="approved">সরাসরি প্রকাশ করুন</option><option value="pending">যাচাই বাকি রাখুন</option></select>
@@ -954,6 +1009,7 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 <a href="#/blood">রক্তদাতা</a>
 <a href="#/blood">জরুরি রক্তের অনুরোধ</a>
 <a href="#/probashi">প্রবাসী</a>
+<a href="#/probashi-service">প্রবাসী সেবা</a>
 <a href="#/emergency">জরুরি নম্বর</a>
 <a href="#/government">সরকারি সেবা</a>
 <a href="#/prayer">নামাজের সময়</a>
@@ -1004,7 +1060,7 @@ html[data-theme="dark"] .galleryItem .cap b{color:#F2EEE3}
 <div class="toast" id="toast"></div>
 
 <script>
-const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["blood","রক্তদাতা"],["prayer","নামাজের সময়"],["business","ব্যবসা"],["jobs","চাকরি"],["lost","হারানো-পাওয়া"],["help","সহায়তা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
+const MENUS=[["","প্রথম পাতা"],["institutions","প্রতিষ্ঠান"],["map","মানচিত্র"],["news","সংবাদ"],["probashi","প্রবাসী"],["probashi-service","প্রবাসী সেবা"],["blood","রক্তদাতা"],["prayer","নামাজের সময়"],["business","ব্যবসা"],["jobs","চাকরি"],["lost","হারানো-পাওয়া"],["help","সহায়তা"],["emergency","জরুরি নম্বর"],["government","সরকারি সেবা"],["history","ইতিহাস"],["gallery","গ্যালারি"],["about","সম্পর্কে"],["account","অ্যাকাউন্ট"],["contact","যোগাযোগ"]];
 const nav=document.getElementById('mainNav');
 MENUS.forEach(([id,label])=>{
   const a=document.createElement('a');a.textContent=label;a.href='#/'+id;a.dataset.view=id||'home';nav.appendChild(a);
@@ -1049,6 +1105,54 @@ function sharePage(title){
   if(navigator.share){navigator.share({title:title||document.title,url}).catch(()=>{});}
   else copyText(url);
 }
+const SITE_NAME='আমাদের ডিজিটাল টামটা গ্রাম';
+function shareUrlFor(route){
+  const base=location.origin+location.pathname;
+  return route?base+'#/'+route:base;
+}
+function shareTextFor(title,route){
+  return (title?title+'\n':'')+SITE_NAME+'\n'+shareUrlFor(route);
+}
+function shareBarHtml(title,route){
+  const t=encodeURIComponent(title||''),r=encodeURIComponent(route||'');
+  const fb="<svg viewBox='0 0 24 24' width='16' height='16' fill='currentColor' aria-hidden='true'><path d='M14 8h2.5V4.5H14A4.5 4.5 0 0 0 9.5 9v2.5H7V15h2.5v6H13v-6h2.5l.5-3.5h-3V9a1 1 0 0 1 1-1z'/></svg>";
+  const wa="<svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z'/><path d='M9 8.5c.2 3.4 3.1 6.3 6.5 6.5l1-2-2.5-1-1 .8a6.6 6.6 0 0 1-2.3-2.3l.8-1-1-2.5z'/></svg>";
+  const lk="<svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-5.7-5.7L11.5 7'/><path d='M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 5.7 5.7l1.8-1.7'/></svg>";
+  return '<div class="shareBar"><span class="shareLabel">শেয়ার করুন:</span>'
+    +'<button class="shareBtn fb" type="button" data-share="facebook" data-share-title="'+t+'" data-share-route="'+r+'">'+fb+'ফেসবুক</button>'
+    +'<button class="shareBtn wa" type="button" data-share="whatsapp" data-share-title="'+t+'" data-share-route="'+r+'">'+wa+'হোয়াটসঅ্যাপ</button>'
+    +'<button class="shareBtn" type="button" data-share="copy" data-share-title="'+t+'" data-share-route="'+r+'">'+lk+'লিংক কপি</button></div>';
+}
+document.addEventListener('click',function(ev){
+  const btn=ev.target.closest?ev.target.closest('[data-share]'):null;
+  if(!btn)return;
+  ev.preventDefault();ev.stopPropagation();
+  const title=decodeURIComponent(btn.dataset.shareTitle||'');
+  const route=decodeURIComponent(btn.dataset.shareRoute||'');
+  const url=shareUrlFor(route);
+  if(btn.dataset.share==='facebook'){
+    window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(shareTextFor(title,route)),'_blank','noopener');
+  }else if(btn.dataset.share==='whatsapp'){
+    window.open('https://wa.me/?text='+encodeURIComponent(shareTextFor(title,route)),'_blank','noopener');
+  }else{
+    copyText(shareTextFor(title,route));
+  }
+});
+function addPageShareBars(){
+  document.querySelectorAll('.view').forEach(function(view){
+    if(view.querySelector(':scope > .pageShare'))return;
+    const route=view.id.replace('view-','');
+    const h=view.querySelector('h1,h2');
+    const title=h?h.textContent.trim():SITE_NAME;
+    const wrap=document.createElement('div');
+    wrap.className='pageShare';
+    wrap.innerHTML=shareBarHtml(title,route==='home'?'':route);
+    const head=view.querySelector(':scope > .secHead');
+    if(head&&head.nextSibling)view.insertBefore(wrap,head.nextSibling);
+    else if(head)view.appendChild(wrap);
+    else view.insertBefore(wrap,view.firstChild);
+  });
+}
 function openModal(html){document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').classList.add('on');}
 function closeModal(){document.getElementById('modal').classList.remove('on');}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on');}));
@@ -1060,6 +1164,7 @@ const HOME_CARDS=[
 ["map","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z'/><circle cx='12' cy='10' r='2.6'/></svg>","মানচিত্র","পিনের পাশে নামসহ টামটার জায়গা, পথ দেখুন।"],
 ["news","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 5h13v14H6a2 2 0 0 1-2-2z'/><path d='M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2'/><path d='M7 9h7M7 13h7M7 17h4'/></svg>","সংবাদ","২০২৬ সালের যাচাই করা আপডেট, সূত্রসহ।"],
 ["probashi","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z'/></svg>","প্রবাসী কর্নার","লাইভ সময়, রেমিট্যান্স হিসাব, নিরাপদ যাত্রা।"],
+["probashi-service","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 21h18M4 10h16M12 3l9 6H3z'/><path d='M6 10v8M10 10v8M14 10v8M18 10v8'/></svg>","প্রবাসী সেবা","প্রবাসবন্ধু ১৬১৩৫, বিএমইটি, পাসপোর্ট ও ব্যাংকের সরকারি লিংক।"],
 ["blood","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z'/></svg>","রক্তদাতা","গ্রুপ অনুযায়ী দাতা খোঁজা ও নাম লেখানো।"],
 ["government","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 21h18M4 10h16M12 3l9 6H3z'/><path d='M6 10v8M10 10v8M14 10v8M18 10v8'/></svg>","সরকারি সেবা","পাসপোর্ট, এনআইডি, জন্ম নিবন্ধন ও জরুরি নম্বর।"],
 ["history","<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 3h12a1 1 0 0 1 1 1v17l-3-2-4 2-4-2-3 2V4a1 1 0 0 1 1-1z'/><path d='M9 8h6M9 12h6'/></svg>","ইতিহাস","দুইশো বছরের বাঙ্গি চাষ ও সময়ের পাতা।"],
@@ -1165,16 +1270,14 @@ const NEWS=[
 ["<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 12h16v8H4z'/><path d='M9 12V5l3-2 3 2v7'/><path d='M9 16h6'/></svg>","সংসদ সদস্য ও ভোট","২০২৬","নির্বাচন","১২ ফেব্রুয়ারি ২০২৬-এর ত্রয়োদশ জাতীয় সংসদ নির্বাচনে কুমিল্লা-১ (দাউদকান্দি-মেঘনা) আসনে বিএনপির ড. খন্দকার মোশাররফ হোসেন ১,৪১,৪৪০ ভোট পেয়ে নির্বাচিত হয়েছেন; আসনে মোট ভোটার ৪,৩৮,৬১৬ জন। পরের ইউনিয়ন পরিষদ নির্বাচন ২০২৭ সালে হবে বলে নির্বাচন কমিশন জানিয়েছে।","https://www.prothomalo.com/amp/story/bangladesh%2Fdistrict%2Fqak2b1huad","প্রথম আলো"],
 ["<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z'/><circle cx='12' cy='10' r='2.6'/></svg>","টামটার দুই ওয়ার্ড — যাচাই করা হিসাব","২৩ ডিসেম্বর ২০২৬","তথ্য","৮ নং ওয়ার্ড (টামটা পূর্ব): ভোটার ১,৬০১ জন, ভোটকেন্দ্র ১টি। ৯ নং ওয়ার্ড: ভোটার ২,১২২ জন, ভোটকেন্দ্র ১টি; টামটা সরকারি প্রাথমিক বিদ্যালয় এই ওয়ার্ডে। টামটা শুধু এই দুই ওয়ার্ডেই, আর কোনো ওয়ার্ডে নয়।","https://nirbachon.ai/home/local/cumilla/daudkandi/elliotganj-dakshin/","ওয়ার্ডের হিসাব"]];
 function newsCard([ic,t,date,cat,d,url,src],i){
-  return `<button class="card newsCard" onclick="newsDetail(${i})"><div class="newsDate">${ic}<span>${date}</span></div><div><span class="badge">${cat}</span><h3 style="margin-top:8px">${t}</h3><p>${d.slice(0,130)}…</p><span class="more">বিস্তারিত পড়ুন </span></div></button>`;
+  return `<article class="card newsCard"><div class="newsDate">${ic}<span>${date}</span></div><div><span class="badge">${cat}</span><button class="newsOpen" type="button" onclick="newsDetail(${i})"><h3 style="margin-top:8px">${t}</h3><p>${d.slice(0,130)}…</p><span class="more">বিস্তারিত পড়ুন </span></button></div>${shareBarHtml(t,'news')}</article>`;
 }
 function newsDetail(i){
   const [ic,t,date,cat,d,url,src]=NEWS[i];
   openModal(`<span class="badge">${cat}</span> <span class="badge pending">${date}</span><h3>${ic} ${t}</h3><p>${d}</p>
   <p><b>সূত্র:</b> ${src}<br><b>যাচাইয়ের অবস্থা:</b> সূত্রসহ যাচাই করা</p>
   <div class="placeBtns"><a class="smallBtn" target="_blank" rel="noopener" href="${url}">মূল প্রতিবেদন পড়ুন </a>
-  <button class="smallBtn alt" onclick="sharePage('${t}')"> শেয়ার করুন</button>
-  <button class="smallBtn alt" onclick="copyText(location.href)"> লিংক কপি</button>
-  <button class="smallBtn alt" onclick="window.print()"> ছাপুন</button></div>`);
+  <button class="smallBtn alt" onclick="window.print()"> ছাপুন</button></div>${shareBarHtml(t,'news')}`);
 }
 function renderNews(){
   const q=(document.getElementById('newsSearch').value||'').trim();
@@ -1256,6 +1359,7 @@ function tick(){
   }catch(e){$('bdTime').textContent='সময় পাওয়া যাচ্ছে না';}
 }
 tick();setInterval(tick,1000);
+addPageShareBars();
 route();
 </script>
 
@@ -1377,7 +1481,9 @@ route();
       + "<h3>" + esc(d.full_name) + "</h3></div></div>"
       + (d.para ? "<p>পাড়া / এলাকা: " + esc(d.para) + "</p>" : "")
       + last + avail
-      + '<p><a class="smallBtn" href="tel:' + esc(d.phone) + '">কল করুন: ' + esc(d.phone) + "</a></p></div>";
+      + '<p><a class="smallBtn" href="tel:' + esc(d.phone) + '">কল করুন: ' + esc(d.phone) + "</a></p>"
+      + (window.shareBarHtml ? shareBarHtml("রক্তদাতা: " + (d.full_name || "") + " (" + (d.blood_group || "") + ")" + (d.para ? " — " + d.para : ""), "blood") : "")
+      + "</div>";
   }
   function loadDonors(group){
     currentGroup = group || null;
@@ -1449,6 +1555,7 @@ route();
             + (x.occupation ? "<p>পেশা: " + esc(x.occupation) + "</p>" : "")
             + (x.para ? "<p>গ্রামের পাড়া: " + esc(x.para) + "</p>" : "")
             + (x.phone ? '<p><a class="smallBtn" href="tel:' + esc(x.phone) + '">কল করুন: ' + esc(x.phone) + "</a></p>" : "")
+            + (window.shareBarHtml ? shareBarHtml("প্রবাসী: " + (x.full_name || "") + " — " + (x.country || "") + (x.city ? ", " + x.city : ""), "probashi") : "")
             + "</div>";
         }).join("");
       }).catch(function(){ box.innerHTML = '<p style="color:var(--muted)">' + DB_OFF_MSG + "</p>"; });
@@ -2042,7 +2149,7 @@ route();
     ],
     gallery_photos: [
       ["title", "শিরোনাম", "text", true],
-      ["category", "বিভাগ", "select", ["গ্রাম", "কৃষি", "প্রকৃতি", "প্রতিষ্ঠান", "অনুষ্ঠান", "অন্যান্য"]],
+      ["category", "বিভাগ", "select", ["গ্রাম", "ইতিহাস", "কৃষি", "প্রকৃতি", "প্রতিষ্ঠান", "অনুষ্ঠান", "অন্যান্য"]],
       ["caption", "বিবরণ", "textarea"],
       ["sort_order", "ক্রম (ছোট সংখ্যা আগে)", "number"]
     ],
@@ -2511,7 +2618,9 @@ route();
       + (r.needed_by ? "<p>কবে লাগবে: " + esc(bnDate(r.needed_by)) + "</p>" : "")
       + (r.details ? "<p>" + esc(r.details) + "</p>" : "")
       + "<p>অনুরোধকারী: " + esc(r.requester_name || "") + "</p>"
-      + '<p><a class="smallBtn" href="tel:' + esc(r.phone) + '">কল করুন: ' + esc(r.phone) + "</a></p></div>";
+      + '<p><a class="smallBtn" href="tel:' + esc(r.phone) + '">কল করুন: ' + esc(r.phone) + "</a></p>"
+      + (window.shareBarHtml ? shareBarHtml("জরুরি রক্ত প্রয়োজন: " + (r.blood_group || "") + " — " + (r.bags_needed || 1) + " ব্যাগ, " + (r.hospital || "") + (r.location ? ", " + r.location : "") + "। যোগাযোগ: " + (r.phone || ""), "blood") : "")
+      + "</div>";
   }
   function loadBloodRequests(){
     var listBox = $("bloodRequestList"), msg = $("bloodReqMsg");
@@ -2634,13 +2743,16 @@ route();
     var photo = n.photo_url
       ? '<img src="' + esc(n.photo_url) + '" alt="' + esc(n.title) + '" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;newsNoPhoto&quot;>গ্রামের খবর</div>\'">'
       : '<div class="newsNoPhoto">গ্রামের খবর</div>';
-    return '<button class="card villageNewsCard" type="button" data-village-news="' + esc(n.id) + '">'
-      + photo
+    return '<article class="card villageNewsCard">'
+      + '<button class="villageNewsOpen" type="button" data-village-news="' + esc(n.id) + '" aria-label="খবরটি পড়ুন: ' + esc(n.title) + '">' + photo + "</button>"
       + "<div><span class=\"badge\">" + esc(n.category || "গ্রামের খবর") + "</span> "
       + '<span class="badge pending">' + esc(bnDate(n.created_at)) + "</span>"
+      + '<button class="villageNewsOpen" type="button" data-village-news="' + esc(n.id) + '">'
       + '<h3 style="margin-top:8px">' + esc(n.title) + "</h3>"
       + "<p>" + esc(String(n.body || "").slice(0, 160)) + (String(n.body || "").length > 160 ? "…" : "") + "</p>"
-      + '<span class="more">বিস্তারিত পড়ুন</span></div></button>';
+      + '<span class="more">বিস্তারিত পড়ুন</span></button></div>'
+      + (window.shareBarHtml ? shareBarHtml(n.title || "গ্রামের খবর", "news") : "")
+      + "</article>";
   }
   function villageNewsDetail(id){
     var n = villageNewsCache[id];
@@ -2651,12 +2763,8 @@ route();
       + "<h3>" + esc(n.title) + "</h3>"
       + (n.photo_url ? '<img class="modalPhoto" src="' + esc(n.photo_url) + '" alt="' + esc(n.title) + '" onerror="this.style.display=\'none\'">' : "")
       + String(n.body || "").split(/\n+/).map(function(p){ return "<p>" + esc(p) + "</p>"; }).join("")
-      + '<div class="placeBtns"><button class="smallBtn alt" type="button" id="villageNewsShare">শেয়ার করুন</button>'
-      + '<button class="smallBtn alt" type="button" id="villageNewsCopy">লিংক কপি</button></div>'
+      + (window.shareBarHtml ? shareBarHtml(n.title || "গ্রামের খবর", "news") : "")
     );
-    var sh = $("villageNewsShare"), cp = $("villageNewsCopy");
-    if (sh) sh.onclick = function(){ if (window.sharePage) sharePage(n.title); };
-    if (cp) cp.onclick = function(){ if (window.copyText) copyText(location.href); };
   }
   document.addEventListener("click", function(ev){
     var btn = ev.target.closest ? ev.target.closest("[data-village-news]") : null;
@@ -3351,11 +3459,18 @@ route();
   function loadGallery(){
     var grid = $("galleryGrid"), msg = $("galleryMsg");
     var homeWrap = $("homeGalleryWrap"), homeGrid = $("homeGallery");
+    var histWrap = $("historyPhotosWrap"), histGrid = $("historyGallery"), histMsg = $("historyPhotosMsg");
+    function hideHistory(){
+      if (histWrap) histWrap.style.display = "none";
+      if (histGrid) histGrid.innerHTML = "";
+      if (histMsg) histMsg.style.display = "";
+    }
     if (!grid) return;
     if (!sb) {
       if (msg) msg.textContent = DB_OFF_MSG;
       grid.innerHTML = "";
       if (homeWrap) homeWrap.style.display = "none";
+      hideHistory();
       return;
     }
     sb.from("gallery_photos")
@@ -3371,6 +3486,7 @@ route();
             : "গ্যালারির ছবি লোড করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।";
           grid.innerHTML = "";
           if (homeWrap) homeWrap.style.display = "none";
+          hideHistory();
           return;
         }
         var rows = (res.data || []).filter(function(g){ return g.photo_url; });
@@ -3388,10 +3504,19 @@ route();
             homeGrid.innerHTML = "";
           }
         }
+        var histRows = rows.filter(function(g){ return String(g.category || "").trim() === "ইতিহাস"; });
+        if (histRows.length && histWrap && histGrid) {
+          histWrap.style.display = "";
+          histGrid.innerHTML = histRows.map(galleryItemHtml).join("");
+          if (histMsg) histMsg.style.display = "none";
+        } else {
+          hideHistory();
+        }
       }).catch(function(){
         if (msg) msg.textContent = DB_OFF_MSG;
         grid.innerHTML = "";
         if (homeWrap) homeWrap.style.display = "none";
+        hideHistory();
       });
   }
   document.addEventListener("click", function(ev){
