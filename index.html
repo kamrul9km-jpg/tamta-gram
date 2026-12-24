@@ -457,6 +457,32 @@ html[data-theme="dark"] .loginCard h3{color:#F2EEE3}
 .homeAuthCard .btn{width:100%;text-align:center}
 .loginCard{padding:26px 20px 22px}
 }
+
+/* Mobile header — tidy single row */
+@media(max-width:760px){
+.utilbar{display:none}
+.topbar{flex-wrap:nowrap;gap:4px;padding:8px 0;align-items:center}
+.brandLink{flex:1 1 auto;min-width:0;gap:8px;overflow:hidden}
+.logo{width:44px!important;height:44px!important;border-radius:11px;flex:none}
+.brand{min-width:0}
+.brand b{font-size:15.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{display:none}
+.spacer{display:none}
+.authHeaderBtn{flex:none;width:42px;padding:4px 2px;max-width:42px}
+.authHeaderBtn svg{width:23px;height:23px}
+.authHeaderBtn .authMain{max-width:42px;font-size:10.5px}
+.authLogoutBtn{flex:none;width:38px;padding:4px 2px;font-size:0}
+.authLogoutBtn svg{width:21px;height:21px}
+.iconBtn{width:38px;height:38px;flex:none}
+.iconBtn svg{width:19px;height:19px}
+}
+@media(max-width:380px){
+.brand b{font-size:14px}
+.logo{width:40px!important;height:40px!important}
+.iconBtn{width:35px;height:35px}
+.authHeaderBtn{width:38px;max-width:38px}
+.authLogoutBtn{width:34px}
+}
 </style>
 </head>
 <body>
@@ -2700,7 +2726,7 @@ route();
     if (currentUser) {
       var metaName = currentUser.user_metadata && currentUser.user_metadata.full_name;
       var shown = ROLE_ORDER.filter(function(r){ return currentRoles.indexOf(r) >= 0; });
-      main.textContent = metaName || currentUser.email || "আমার অ্যাকাউন্ট";
+      main.textContent = "অ্যাকাউন্ট";
       sub.textContent = shown.length
         ? shown.map(function(r){ return ROLE_BN[r] || r; }).join(" · ")
         : "লগইন করা আছে";
