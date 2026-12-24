@@ -2729,6 +2729,7 @@ route();
         ? "আমার অ্যাকাউন্ট (সুপার অ্যাডমিন)"
         : isAdmin() ? "আমার অ্যাকাউন্ট (অ্যাডমিন)" : "আমার অ্যাকাউন্ট";
       updateAuthHeader();
+      if (typeof loadChobighor === "function" && document.getElementById("chobiFeed")) loadChobighor();
       if ($("adminUsersTab")) $("adminUsersTab").style.display = isAdmin() ? "" : "none";
       if ($("visitorBox")) $("visitorBox").style.display = canManage() ? "" : "none";
       if ($("adminPanelTitle")) {
@@ -5247,7 +5248,8 @@ route();
   }
   function avatarHtml(userId, name, cls){
     var prof = profileOf(userId);
-    var url = prof && prof.avatar_url;
+    var url = (prof && prof.avatar_url)
+      || (currentUser && userId === currentUser.id ? myProfile.avatar : "");
     var initial = esc(String(name || "ট").trim().charAt(0) || "ট");
     var inner = initial + (url
       ? '<img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
@@ -5276,12 +5278,26 @@ route();
     (ids || []).forEach(function(id){
       if (id && !publicProfiles[id] && want.indexOf(id) === -1) want.push(id);
     });
+    if (currentUser && myProfile.avatar && want.indexOf(currentUser.id) !== -1) {
+      publicProfiles[currentUser.id] = { id: currentUser.id,
+        full_name: myProfile.name, para: myProfile.para,
+        avatar_url: myProfile.avatar };
+      want = want.filter(function(id){ return id !== currentUser.id; });
+    }
     if (!want.length || !sb) return Promise.resolve();
-    // SQL এখনো চালু না থাকলে নীরবে বাদ — নাম ও প্রথম অক্ষরেই ফিড চলবে
     return sb.rpc("public_profiles", { p_ids: want.slice(0, 200) })
       .then(function(res){
-        if (res.error) return;
-        (res.data || []).forEach(function(p){ publicProfiles[p.id] = p; });
+        if (!res.error) {
+          (res.data || []).forEach(function(p){ publicProfiles[p.id] = p; });
+          return;
+        }
+        // RPC চালু না থাকলে সরাসরি profiles থেকে পড়ার চেষ্টা
+        return sb.from("profiles").select("id,full_name,para,avatar_url")
+          .in("id", want.slice(0, 200))
+          .then(function(r2){
+            if (!r2.error) (r2.data || []).forEach(function(p){
+              publicProfiles[p.id] = p; });
+          }).catch(function(){});
       }).catch(function(){});
   }
   function updateComposerWho(){
