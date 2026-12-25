@@ -735,8 +735,10 @@ html[data-theme="dark"] .chobiAuthorName{color:#F2EEE3}
 .chobiAuthorMeta{color:var(--muted);font-size:13.5px;line-height:1.5}
 .chobiCard .chobiImg{height:auto;aspect-ratio:4/3;max-height:560px}
 .chobiCaption{font-size:17px;margin:2px 0 4px;line-height:1.65;color:var(--text)}
-.chobiActions{border-top:1px solid var(--border);padding-top:12px}
-.chobiActions .chobiBtn{flex:1;justify-content:center;padding:11px 8px}
+.chobiActions{border-top:1px solid var(--border);padding-top:10px;flex-wrap:nowrap;align-items:stretch}
+.chobiActions .chobiBtn{flex:1 1 0;min-width:0;justify-content:center;padding:8px 4px;font-size:13.5px;white-space:nowrap;line-height:1.3}
+.chobiActions .chobiBtn svg{flex:none}
+@media(max-width:420px){.chobiActions{gap:6px}.chobiActions .chobiBtn{font-size:12.5px;padding:8px 2px;gap:4px}}
 .chobiComment{display:flex;gap:10px;align-items:flex-start}
 .chobiCommentBody{flex:1;min-width:0}
 .chobiComposerWho{display:flex;gap:12px;align-items:center;margin:6px 0 12px}
@@ -2991,7 +2993,9 @@ route();
         || (currentUser.user_metadata && currentUser.user_metadata.full_name) || "";
       if (currentUser) publicProfiles[currentUser.id] = {
         id: currentUser.id, full_name: myProfile.name,
-        para: myProfile.para, avatar_url: myProfile.avatar };
+        para: myProfile.para, avatar_url: myProfile.avatar,
+        is_verified: publicProfiles[currentUser.id]
+          ? publicProfiles[currentUser.id].is_verified : undefined };
       var avatarImg = $("profilePhotoPreview");
       if (avatarImg) {
         if (avatar) { avatarImg.src = avatar; avatarImg.style.display = ""; }
@@ -4619,7 +4623,9 @@ route();
           myProfile.avatar = url;
           if (currentUser) publicProfiles[currentUser.id] = {
             id: currentUser.id, full_name: myProfile.name,
-            para: myProfile.para, avatar_url: url };
+            para: myProfile.para, avatar_url: url,
+            is_verified: publicProfiles[currentUser.id]
+              ? publicProfiles[currentUser.id].is_verified : undefined };
           var editPrev2 = $("profileEditPreview");
           if (editPrev2) { editPrev2.src = url; editPrev2.style.display = ""; }
           updateAuthHeader();
@@ -5772,23 +5778,42 @@ route();
   function fetchPublicProfiles(ids){
     var want = [];
     (ids || []).forEach(function(id){
-      if (id && !publicProfiles[id] && want.indexOf(id) === -1) want.push(id);
+      // ক্যাশে থাকলেও ব্যাজের তথ্য না থাকলে আবার আনতে হবে,
+      // নইলে নিজের পোস্টে ব্যাজ কখনো আসে না
+      if (id && want.indexOf(id) === -1
+          && (!publicProfiles[id] || publicProfiles[id].is_verified === undefined)) {
+        want.push(id);
+      }
     });
     if (!want.length || !sb) return Promise.resolve();
+    function mergeProfiles(rows){
+      (rows || []).forEach(function(p){
+        publicProfiles[p.id] = Object.assign({}, publicProfiles[p.id], p);
+      });
+      if (currentUser && myProfile.avatar && publicProfiles[currentUser.id]
+          && !publicProfiles[currentUser.id].avatar_url) {
+        publicProfiles[currentUser.id].avatar_url = myProfile.avatar;
+      }
+    }
+    function directFetch(){
+      return sb.from("profiles").select("id,full_name,para,avatar_url,is_verified")
+        .in("id", want.slice(0, 200))
+        .then(function(r2){ if (!r2.error) mergeProfiles(r2.data); })
+        .catch(function(){});
+    }
     return sb.rpc("public_profiles", { p_ids: want.slice(0, 200) })
       .then(function(res){
         if (!res.error) {
-          (res.data || []).forEach(function(p){ publicProfiles[p.id] = p; });
-          if (currentUser && myProfile.avatar && publicProfiles[currentUser.id] && !publicProfiles[currentUser.id].avatar_url) publicProfiles[currentUser.id].avatar_url = myProfile.avatar;
+          mergeProfiles(res.data);
+          // পুরোনো RPC ব্যাজের ঘর না দিলে সরাসরি profiles থেকে পূরণ
+          var missing = want.some(function(id){
+            return !publicProfiles[id]
+              || publicProfiles[id].is_verified === undefined;
+          });
+          if (missing) return directFetch();
           return;
         }
-        // RPC চালু না থাকলে সরাসরি profiles থেকে পড়ার চেষ্টা
-        return sb.from("profiles").select("id,full_name,para,avatar_url,is_verified")
-          .in("id", want.slice(0, 200))
-          .then(function(r2){
-            if (!r2.error) (r2.data || []).forEach(function(p){
-              publicProfiles[p.id] = p; });
-          }).catch(function(){});
+        return directFetch();
       }).catch(function(){});
   }
   function updateComposerWho(){
@@ -6523,6 +6548,10 @@ route();
       if (!btn || res.error || !res.data || !res.data[0]) return;
       var st = res.data[0];
       if (st.is_verified) {
+        if (currentUser) {
+          publicProfiles[currentUser.id] = Object.assign(
+            {}, publicProfiles[currentUser.id], { is_verified: true });
+        }
         box.innerHTML = '';
       } else if (st.request_status === "pending") {
         btn.disabled = true;
