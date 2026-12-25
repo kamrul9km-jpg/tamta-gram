@@ -726,6 +726,10 @@ html[data-theme="dark"] .homeChobiAuthor b{color:#F2EEE3}
 .avatar36{width:36px;height:36px;font-size:15px;border:2px solid var(--gold)}
 .avatar28{width:28px;height:28px;font-size:13px;border:1.5px solid var(--gold)}
 .chobiAuthorName{font-weight:800;color:var(--navy);text-decoration:none;font-size:16.5px;line-height:1.35}
+.verifiedTick{display:inline-flex;vertical-align:-3px;margin-left:5px;color:#1d9bf0}
+.verifiedTick svg{width:18px;height:18px;display:block}
+.profileHead .verifiedTick svg{width:24px;height:24px}
+.verifyReqBtn{margin-top:12px}
 html[data-theme="dark"] .chobiAuthorName{color:#F2EEE3}
 .chobiAuthorMeta{color:var(--muted);font-size:13.5px;line-height:1.5}
 .chobiCard .chobiImg{height:auto;aspect-ratio:4/3;max-height:560px}
@@ -4047,7 +4051,9 @@ route();
         + esc(ROLE_BN[top] || top) + "</span>"
         + (targetSuper
             ? '<span style="color:var(--muted);font-size:14px">মূল মালিক — কেউ বদলাতে পারবেন না</span>'
-            : "");
+            : "")
+        + (isSuperAdmin() && u.verification_pending
+            ? '<span class="badge pending">ব্লু ভেরিফাই আবেদন বাকি</span>' : "");
       // বাটনের সীমা: অ্যাডমিন বানানো/সরানো শুধু সুপার অ্যাডমিন;
       // মডারেটর সুপার অ্যাডমিন ও অ্যাডমিন, তবে অ্যাডমিনের অ্যাকাউন্টে
       // অ্যাডমিন হাত দিতে পারবেন না; সুপার অ্যাডমিনের কার্ডে কোনো বাটন নয়।
@@ -4068,7 +4074,8 @@ route();
         + (isSelf ? '<span style="color:var(--muted);font-size:14px">আপনি নিজে</span>' : "")
         + (u.created_at ? '<span style="color:var(--muted);font-size:14px">যোগ দিয়েছেন: ' + esc(bnDate(u.created_at)) + "</span>" : "")
         + "</div>"
-        + "<h4>" + esc(u.full_name || "(নাম দেওয়া হয়নি)") + "</h4>"
+        + "<h4>" + esc(u.full_name || "(নাম দেওয়া হয়নি)")
+        + verifiedTickFor(u.is_verified === true) + "</h4>"
         + (u.email ? "<p><b>ইমেইল:</b> " + esc(u.email) + "</p>" : "")
         + (u.phone ? '<p><b>মোবাইল:</b> <a href="tel:' + esc(u.phone) + '">' + esc(u.phone) + "</a></p>" : "")
         + (u.para ? "<p><b>পাড়া / এলাকা:</b> " + esc(u.para) + "</p>" : "")
@@ -4076,6 +4083,12 @@ route();
             ? "<p><b>শেষ লগইন:</b> " + (u.last_sign_in_at ? esc(bnDateTime(u.last_sign_in_at)) : "এখনো লগইন করেননি") + "</p>"
             : "")
         + '<div class="userRoleBtns">' + btns
+        + (isSuperAdmin()
+            ? '<button type="button" class="' + (u.is_verified ? "on" : "btnGold") + '"'
+              + ' data-verify-user="' + esc(u.id) + '"'
+              + ' data-verify-grant="' + (u.is_verified ? "0" : "1") + '">'
+              + (u.is_verified ? "ব্লু ভেরিফাই সরান" : "ব্লু ভেরিফাই দিন") + "</button>"
+            : "")
         + (isSuperAdmin() && !targetSuper && u.email
             ? '<button type="button" data-reset-user="' + esc(u.id) + '">পাসওয়ার্ড রিসেট ইমেইল পাঠান</button>'
             : "")
@@ -4103,6 +4116,35 @@ route();
         resetBtnEl.disabled = false;
         if (rMsg) rMsg.textContent = "রিসেট ইমেইল পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
       });
+      return;
+    }
+    var verifyBtn = ev.target.closest ? ev.target.closest("[data-verify-user]") : null;
+    if (verifyBtn && !verifyBtn.disabled) {
+      if (!isSuperAdmin()) return;
+      var vUid = verifyBtn.getAttribute("data-verify-user");
+      var vGrant = verifyBtn.getAttribute("data-verify-grant") === "1";
+      var vUser = adminUsersCache.filter(function(x){ return x.id === vUid; })[0];
+      var vWho = (vUser && (vUser.full_name || vUser.email)) || "এই ব্যবহারকারী";
+      if (!window.confirm("“" + vWho + "” — তাঁকে "
+          + (vGrant ? "ব্লু ভেরিফাই দেবেন" : "ব্লু ভেরিফাই সরাবেন") + "?")) return;
+      verifyBtn.disabled = true;
+      var vMsg = $("adminMsg");
+      if (vMsg) vMsg.textContent = "ব্লু ভেরিফাই বদল করা হচ্ছে…";
+      sb.rpc("super_admin_set_verified", { target_user: vUid, grant_verified: vGrant })
+        .then(function(res){
+          if (res.error) {
+            if (vMsg) vMsg.textContent = "ব্লু ভেরিফাই বদল হয়নি। blue-verify-setup.sql চালানো হয়েছে কিনা দেখে আবার চেষ্টা করুন।";
+            verifyBtn.disabled = false;
+            return;
+          }
+          if (vMsg) vMsg.textContent = "হয়ে গেছে — “" + vWho + "” "
+            + (vGrant ? "এখন ব্লু ভেরিফাই করা।" : "এর ব্লু ভেরিফাই সরানো হয়েছে।");
+          if (publicProfiles[vUid]) publicProfiles[vUid].is_verified = vGrant;
+          loadAdminUsers();
+        }).catch(function(){
+          if (vMsg) vMsg.textContent = "ব্লু ভেরিফাই বদল হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+          verifyBtn.disabled = false;
+        });
       return;
     }
     var btn = ev.target.closest ? ev.target.closest("[data-role-user]") : null;
@@ -5661,6 +5703,23 @@ route();
   function profileOf(userId){
     return (userId && publicProfiles[userId]) || null;
   }
+  // ব্লু ভেরিফাই: নীল টিক শুধু সুপার অ্যাডমিন দিতে/সরাতে পারেন
+  function isVerifiedUser(userId){
+    var prof = profileOf(userId);
+    return !!(prof && prof.is_verified === true);
+  }
+  function verifiedTickHtml(userId){
+    if (!isVerifiedUser(userId)) return "";
+    return '<span class="verifiedTick" data-no-i18n title="যাচাই করা অ্যাকাউন্ট"'
+      + ' aria-label="যাচাই করা অ্যাকাউন্ট"><svg viewBox="0 0 24 24" fill="currentColor"'
+      + ' aria-hidden="true"><path d="M12 1.8l2.5 2 3.1-.5 1 3 3 1-.5 3.1 2 2.5-2 2.5.5 3.1-3 1-1 3-3.1-.5-2.5 2-2.5-2-3.1.5-1-3-3-1 .5-3.1-2-2.5 2-2.5-.5-3.1 3-1 1-3 3.1.5z"/>'
+      + '<path d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z" fill="#fff"/></svg></span>';
+  }
+  function verifiedTickFor(flag){
+    return flag === true
+      ? '<span class="verifiedTick" data-no-i18n title="যাচাই করা অ্যাকাউন্ট" aria-label="যাচাই করা অ্যাকাউন্ট"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 2 3.1-.5 1 3 3 1-.5 3.1 2 2.5-2 2.5.5 3.1-3 1-1 3-3.1-.5-2.5 2-2.5-2-3.1.5-1-3-3-1 .5-3.1-2-2.5 2-2.5-.5-3.1 3-1 1-3 3.1.5z"/><path d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z" fill="#fff"/></svg></span>'
+      : "";
+  }
   function avatarHtml(userId, name, cls){
     var prof = profileOf(userId);
     var url = (prof && prof.avatar_url)
@@ -5696,7 +5755,9 @@ route();
     if (currentUser && myProfile.avatar && want.indexOf(currentUser.id) !== -1) {
       publicProfiles[currentUser.id] = { id: currentUser.id,
         full_name: myProfile.name, para: myProfile.para,
-        avatar_url: myProfile.avatar };
+        avatar_url: myProfile.avatar,
+        is_verified: !!(publicProfiles[currentUser.id]
+          && publicProfiles[currentUser.id].is_verified) };
       want = want.filter(function(id){ return id !== currentUser.id; });
     }
     if (!want.length || !sb) return Promise.resolve();
@@ -5707,7 +5768,7 @@ route();
           return;
         }
         // RPC চালু না থাকলে সরাসরি profiles থেকে পড়ার চেষ্টা
-        return sb.from("profiles").select("id,full_name,para,avatar_url")
+        return sb.from("profiles").select("id,full_name,para,avatar_url,is_verified")
           .in("id", want.slice(0, 200))
           .then(function(r2){
             if (!r2.error) (r2.data || []).forEach(function(p){
@@ -5732,7 +5793,8 @@ route();
       || (currentUser.user_metadata && currentUser.user_metadata.full_name)
       || "গ্রামের সদস্য";
     box.innerHTML = avatarHtml(currentUser.id, name, "avatar48")
-      + '<div><div class="chobiAuthorName">' + esc(name) + "</div>"
+      + '<div><div class="chobiAuthorName">' + esc(name)
+      + verifiedTickHtml(currentUser.id) + "</div>"
       + '<div class="chobiAuthorMeta">'
       + (myProfile.para ? esc(myProfile.para) + " · " : "")
       + '<a href="#/profile">প্রোফাইল সাজান</a></div></div>';
@@ -5876,6 +5938,7 @@ route();
       + '<div class="chobiAuthor">' + avatarHtml(p.owner_id, authorName, "avatar48")
       + '<div style="min-width:0"><a class="chobiAuthorName" href="#/profile?id='
       + esc(p.owner_id) + '">' + esc(authorName) + "</a>"
+      + verifiedTickHtml(p.owner_id)
       + '<div class="chobiAuthorMeta">' + esc(metaParts.join(" · ")) + "</div></div>"
       + statusNote + "</div>"
       + '<div class="chobiCaptionWrap"><p class="chobiCaption">' + esc(p.caption) + "</p></div>"
@@ -5947,6 +6010,7 @@ route();
               + '<div class="homeChobiAuthor">' + avatarHtml(p.owner_id, nm, "avatar48")
               + '<div style="min-width:0"><a class="chobiAuthorName" href="#/profile?id='
               + esc(p.owner_id) + '">' + esc(nm) + "</a>"
+              + verifiedTickHtml(p.owner_id)
               + '<div class="homeChobiMeta">' + esc(meta.join(" · ")) + "</div></div></div>"
               + '<div class="homeChobiCaption">' + esc(p.caption) + "</div>"
               + '<a href="#/chobighor?post=' + esc(p.id) + '"><img src="' + esc(p.photo_url)
@@ -6067,6 +6131,7 @@ route();
           return '<div class="chobiComment">' + avatarHtml(c.owner_id, cname, "avatar36")
             + '<div class="chobiCommentBody"><a class="chobiAuthorName" href="#/profile?id='
             + esc(c.owner_id) + '">' + esc(cname) + "</a>"
+            + verifiedTickHtml(c.owner_id)
             + (c.is_hidden ? ' <span class="badge pending">লুকানো</span>' : "")
             + "<p>" + esc(c.body) + "</p>"
             + '<div class="chobiMeta">' + esc(bnRelative(c.created_at)) + btns + "</div></div></div>";
@@ -6429,6 +6494,46 @@ route();
 
 
   // ----- প্রোফাইল পাতা -----
+  function loadVerifyRequestBox(){
+    var box = $("verifyReqBox");
+    if (!box || !sb || !currentUser) return;
+    if (isVerifiedUser(currentUser.id)) {
+      box.innerHTML = '<p style="margin:6px 0 0"><span class="dbTag">ব্লু ভেরিফাই করা অ্যাকাউন্ট</span></p>';
+      return;
+    }
+    box.innerHTML = '<button class="btn btnGold verifyReqBtn" type="button" id="verifyReqBtn">ব্লু ভেরিফাইয়ের আবেদন করুন</button>'
+      + '<div class="formMsg" id="verifyReqMsg" aria-live="polite"></div>';
+    sb.rpc("my_verification_status").then(function(res){
+      var btn = $("verifyReqBtn"), msg = $("verifyReqMsg");
+      if (!btn || res.error || !res.data || !res.data[0]) return;
+      var st = res.data[0];
+      if (st.is_verified) {
+        box.innerHTML = '<p style="margin:6px 0 0"><span class="dbTag">ব্লু ভেরিফাই করা অ্যাকাউন্ট</span></p>';
+      } else if (st.request_status === "pending") {
+        btn.disabled = true;
+        btn.textContent = "আবেদন পাঠানো হয়েছে";
+        if (msg) msg.textContent = "সিদ্ধান্ত শুধু সুপার অ্যাডমিন নেবেন।";
+      }
+    }).catch(function(){});
+    var btn0 = $("verifyReqBtn");
+    if (btn0) btn0.onclick = function(){
+      var msg = $("verifyReqMsg");
+      btn0.disabled = true;
+      if (msg) msg.textContent = "আবেদন পাঠানো হচ্ছে…";
+      sb.rpc("request_blue_verification", { p_note: null }).then(function(res){
+        if (res.error) {
+          btn0.disabled = false;
+          if (msg) msg.textContent = "আবেদন পাঠানো যায়নি। blue-verify-setup.sql চালানো হয়েছে কিনা দেখে আবার চেষ্টা করুন।";
+          return;
+        }
+        btn0.textContent = "আবেদন পাঠানো হয়েছে";
+        if (msg) msg.textContent = "সিদ্ধান্ত শুধু সুপার অ্যাডমিন নেবেন।";
+      }).catch(function(){
+        btn0.disabled = false;
+        if (msg) msg.textContent = "আবেদন পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+      });
+    };
+  }
   function loadProfilePage(){
     var head = $("profileHeadWrap"), grid = $("profilePhotos"),
         msg = $("profilePhotosMsg"), edit = $("profileEditCard"),
@@ -6506,7 +6611,8 @@ route();
       var postCount = postGroups.reduce(function(n, g){ return n + g[2].length; }, 0);
       head.innerHTML = '<div class="profileHead">'
         + avatarHtml(targetId, name, "profileAvatarBig avatarWrap")
-        + "<h2>" + esc(name) + "</h2>"
+        + "<h2>" + esc(name) + verifiedTickHtml(targetId) + "</h2>"
+        + (isOwn ? '<div id="verifyReqBox"></div>' : "")
         + (para ? "<p>" + esc(para) + "</p>" : "")
         + (donor ? '<p><span class="dbTag">রক্তদাতা · ' + esc(donor.blood_group)
             + (isOwn ? " · " + esc(STATUS_BN[donor.status] || donor.status) : "") + "</span></p>" : "")
@@ -6514,6 +6620,7 @@ route();
         + "</b><span>ছবিঘরে ছবি</span></div>"
         + '<div class="profileStat"><b>' + bnNum(postCount)
         + "</b><span>অন্য পোস্ট</span></div></div></div>";
+      if (isOwn) loadVerifyRequestBox();
       var postsBox = $("profilePosts"), postsMsg = $("profilePostsMsg");
       if ($("profilePostsHead")) $("profilePostsHead").textContent = isOwn ? "আমার পোস্ট ও অবস্থা" : "পোস্ট ও অবস্থা";
       if (postsBox) {
@@ -6599,7 +6706,9 @@ route();
         if (url) myProfile.avatar = url;
         publicProfiles[currentUser.id] = {
           id: currentUser.id, full_name: name, para: para,
-          avatar_url: myProfile.avatar };
+          avatar_url: myProfile.avatar,
+          is_verified: !!(publicProfiles[currentUser.id]
+            && publicProfiles[currentUser.id].is_verified) };
         var ap = $("profilePhotoPreview");
         if (ap && myProfile.avatar) { ap.src = myProfile.avatar; ap.style.display = ""; }
         updateAuthHeader();
