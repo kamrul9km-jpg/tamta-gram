@@ -749,6 +749,26 @@ html[data-theme="dark"] .mobileNav a.mnChobi{color:var(--gold)}
 .profileHead p{margin:0;color:#EDE8DA}
 .profileAvatarBig{width:112px;height:112px;font-size:44px;border:3px solid var(--gold);margin:0 auto}
 .profileStats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.igHead{text-align:left}
+.igTop{display:flex;align-items:center;gap:18px}
+.igTop .profileAvatarBig{margin:0;flex:0 0 auto;width:92px;height:92px;font-size:38px}
+.igStats{flex:1;display:flex;justify-content:space-around;text-align:center;gap:6px}
+.igStat{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 4px;border-radius:10px;min-width:64px}
+.igStat b{display:block;font-size:19px;color:#fff;line-height:1.25}
+.igStat span{font-size:13px;color:#EDE8DA}
+button.igStat:hover{background:rgba(255,255,255,.08)}
+.igName{margin:14px 0 2px;font-size:19px;color:#fff;font-weight:700}
+.igPara{margin:0;color:#EDE8DA;font-size:14px}
+.igBtns{display:flex;gap:10px;margin-top:16px}
+.igBtns .btn{flex:1;justify-content:center}
+.igFollowBtn{background:#2E7CF6;border-color:#2E7CF6;color:#fff;font-weight:700}
+.igFollowingBtn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;font-weight:700}
+.igShareBtn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.followListBox{margin-top:14px}
+.followRow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:8px;text-decoration:none;color:var(--text)}
+.followRow .frName{font-weight:700}
+.followRow .frMeta{font-size:13px;color:var(--muted)}
+@media(max-width:560px){.igTop{gap:12px}.igTop .profileAvatarBig{width:76px;height:76px}.igStat{min-width:54px}.igStat b{font-size:17px}}
 .profileStat{background:rgba(255,255,255,.08);border:1px solid rgba(214,168,79,.5);border-radius:14px;padding:10px 20px}
 .profileStat b{display:block;font-size:20px;color:var(--gold)}
 .profilePhotoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
@@ -1901,6 +1921,7 @@ details.card summary{font-size:16px}
 
 <div class="secHead"><h2>প্রোফাইল</h2><p>নিজের ছবি, নাম ও পাড়া সাজান। ফোন নম্বর এখানে সবার সামনে দেখানো হয় না।</p></div>
 <div id="profileHeadWrap"><p style="color:var(--muted)">প্রোফাইল লোড হচ্ছে…</p></div>
+<div id="followListBox" class="followListBox"></div>
 <div class="homeAuthCard" id="homeAuthCard">
 <div class="hacIcon"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg></div>
 <div style="flex:1">
@@ -6528,6 +6549,159 @@ route();
       });
     };
   }
+
+  // ---------- ফলো সিস্টেম (Facebook/Instagram-এর মতো) ----------
+  var FOLLOW_SETUP_MSG = "ফলো সিস্টেম চালু করতে follow-system-setup.sql ফাইলটি Supabase-এ একবার Run দিতে হবে।";
+  var followCache = {}; // targetId -> {followers, following, isFollowing, ready}
+  function isMissingFollowTable(err){
+    var m = String((err && (err.message || err.code)) || "");
+    return /user_follows/i.test(m)
+      && /does not exist|schema cache|PGRST205|42P01/i.test(m);
+  }
+  function loadFollowStats(targetId){
+    if (!sb || !targetId) return Promise.resolve(null);
+    var q1 = sb.from("user_follows").select("follower_id", { count: "exact", head: true })
+      .eq("following_id", targetId);
+    var q2 = sb.from("user_follows").select("following_id", { count: "exact", head: true })
+      .eq("follower_id", targetId);
+    var q3 = (currentUser && currentUser.id !== targetId)
+      ? sb.from("user_follows").select("follower_id")
+          .eq("follower_id", currentUser.id).eq("following_id", targetId).maybeSingle()
+      : Promise.resolve({ data: null, error: null });
+    return Promise.all([q1, q2, q3]).then(function(r){
+      if (r[0].error || r[1].error) {
+        var err = r[0].error || r[1].error;
+        followCache[targetId] = { ready: false, setup: isMissingFollowTable(err) };
+        return followCache[targetId];
+      }
+      followCache[targetId] = {
+        ready: true,
+        followers: r[0].count || 0,
+        following: r[1].count || 0,
+        isFollowing: !!(r[2] && r[2].data)
+      };
+      return followCache[targetId];
+    }).catch(function(){
+      followCache[targetId] = { ready: false, setup: false };
+      return followCache[targetId];
+    });
+  }
+  function paintFollowStats(targetId){
+    var st = followCache[targetId];
+    var fEl = $("igFollowersNum"), gEl = $("igFollowingNum"), btn = $("igFollowBtn");
+    if (!st || !st.ready) {
+      if (fEl) fEl.textContent = "—";
+      if (gEl) gEl.textContent = "—";
+      return;
+    }
+    if (fEl) fEl.textContent = bnNum(st.followers);
+    if (gEl) gEl.textContent = bnNum(st.following);
+    if (btn && currentUser && currentUser.id !== targetId) {
+      btn.disabled = false;
+      btn.textContent = st.isFollowing ? "ফলো করছেন" : "ফলো করুন";
+      btn.className = "btn " + (st.isFollowing ? "igFollowingBtn" : "igFollowBtn");
+      btn.setAttribute("aria-pressed", st.isFollowing ? "true" : "false");
+    }
+  }
+  function toggleFollow(targetId){
+    var btn = $("igFollowBtn"), msg = $("igFollowMsg");
+    if (!currentUser) { location.hash = "#/account"; return; }
+    if (currentUser.id === targetId) return;
+    var st = followCache[targetId];
+    if (!st || !st.ready) {
+      if (msg) msg.textContent = (st && st.setup) ? FOLLOW_SETUP_MSG
+        : "ফলো করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
+      return;
+    }
+    if (btn) btn.disabled = true;
+    var op = st.isFollowing
+      ? sb.from("user_follows").delete()
+          .eq("follower_id", currentUser.id).eq("following_id", targetId)
+      : sb.from("user_follows").insert({
+          follower_id: currentUser.id, following_id: targetId });
+    op.then(function(res){
+      if (btn) btn.disabled = false;
+      if (res.error) {
+        if (msg) msg.textContent = isMissingFollowTable(res.error)
+          ? FOLLOW_SETUP_MSG : "ফলো করা যায়নি। আবার চেষ্টা করুন।";
+        return;
+      }
+      st.isFollowing = !st.isFollowing;
+      st.followers += st.isFollowing ? 1 : -1;
+      if (st.followers < 0) st.followers = 0;
+      if (msg) msg.textContent = "";
+      paintFollowStats(targetId);
+    }).catch(function(){
+      if (btn) btn.disabled = false;
+      if (msg) msg.textContent = "ফলো করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+    });
+  }
+  function showFollowList(targetId, kind){
+    var box = $("followListBox");
+    if (!box || !sb) return;
+    var isFollowers = kind === "followers";
+    box.innerHTML = '<div class="secHead"><h2>'
+      + (isFollowers ? "ফলোয়ার" : "ফলোয়িং") + '</h2></div>'
+      + '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
+    box.scrollIntoView({ block: "start", behavior: "smooth" });
+    var col = isFollowers ? "follower_id" : "following_id";
+    var q = sb.from("user_follows").select(col + ",created_at")
+      .eq(isFollowers ? "following_id" : "follower_id", targetId)
+      .order("created_at", { ascending: false }).limit(200);
+    q.then(function(res){
+      if (res.error) {
+        box.innerHTML = '<div class="secHead"><h2>'
+          + (isFollowers ? "ফলোয়ার" : "ফলোয়িং") + '</h2></div><p style="color:var(--muted)">'
+          + esc(isMissingFollowTable(res.error) ? FOLLOW_SETUP_MSG
+            : "তালিকা লোড করা যায়নি।") + "</p>";
+        return;
+      }
+      var ids = (res.data || []).map(function(r){ return r[col]; });
+      if (!ids.length) {
+        box.innerHTML = '<div class="secHead"><h2>'
+          + (isFollowers ? "ফলোয়ার" : "ফলোয়িং") + '</h2></div><p style="color:var(--muted)">'
+          + (isFollowers ? "এখনো কেউ ফলো করেননি।" : "এখনো কাউকে ফলো করেননি।")
+          + "</p>";
+        return;
+      }
+      fetchPublicProfiles(ids).then(function(){
+        var html = '<div class="secHead"><h2>'
+          + (isFollowers ? "ফলোয়ার" : "ফলোয়িং") + " · " + bnNum(ids.length)
+          + "</h2></div>";
+        html += ids.map(function(id){
+          var prof = profileOf(id) || {};
+          var nm = prof.full_name || "গ্রামের সদস্য";
+          return '<a class="followRow" href="#/profile?id=' + esc(id) + '">'
+            + avatarHtml(id, nm, "avatar48")
+            + '<span><span class="frName">' + esc(nm) + verifiedTickHtml(id)
+            + "</span>"
+            + (prof.para ? '<br><span class="frMeta">' + esc(prof.para) + "</span>" : "")
+            + "</span></a>";
+        }).join("");
+        box.innerHTML = html;
+      });
+    }).catch(function(){
+      box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড করা যায়নি।</p>';
+    });
+  }
+  function shareProfile(targetId, name){
+    var url = location.origin + location.pathname + "#/profile?id=" + targetId;
+    var msg = $("igFollowMsg");
+    if (navigator.share) {
+      navigator.share({ title: name + " — আমাদের ডিজিটাল টামটা গ্রাম", url: url })
+        .catch(function(){});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function(){
+        if (msg) msg.textContent = "প্রোফাইলের লিংক কপি হয়েছে।";
+      }).catch(function(){
+        if (msg) msg.textContent = url;
+      });
+    } else if (msg) {
+      msg.textContent = url;
+    }
+  }
   function loadProfilePage(){
     var head = $("profileHeadWrap"), grid = $("profilePhotos"),
         msg = $("profilePhotosMsg"), edit = $("profileEditCard"),
@@ -6543,6 +6717,7 @@ route();
         + '<div class="btns" style="justify-content:center;margin-top:16px">'
         + '<a class="btn btnGold btnBigChobi" href="#/account">লগইন / নতুন অ্যাকাউন্ট</a></div></div>';
       grid.innerHTML = "";
+      if ($("followListBox")) $("followListBox").innerHTML = "";
       if (msg) msg.textContent = "";
       if ($("profilePosts")) $("profilePosts").innerHTML = "";
       if ($("profilePostsMsg")) $("profilePostsMsg").textContent = "";
@@ -6603,18 +6778,43 @@ route();
         ["জরুরি রক্তের অনুরোধ", "blood", (results[9] && results[9].data) || [], "blood_group"]
       ];
       var postCount = postGroups.reduce(function(n, g){ return n + g[2].length; }, 0);
-      head.innerHTML = '<div class="profileHead">'
+      var totalPosts = photos.length + postCount;
+      head.innerHTML = '<div class="profileHead igHead">'
+        + '<div class="igTop">'
         + avatarHtml(targetId, name, "profileAvatarBig avatarWrap")
-        + "<h2>" + esc(name) + verifiedTickHtml(targetId) + "</h2>"
-        + (isOwn ? '<div id="verifyReqBox"></div>' : "")
-        + (para ? "<p>" + esc(para) + "</p>" : "")
-        + (donor ? '<p><span class="dbTag">রক্তদাতা · ' + esc(donor.blood_group)
+        + '<div class="igStats">'
+        + '<div class="igStat"><b>' + bnNum(totalPosts) + "</b><span>পোস্ট</span></div>"
+        + '<button type="button" class="igStat" id="igFollowersBtn" aria-label="ফলোয়ার তালিকা দেখুন"><b id="igFollowersNum">…</b><span>ফলোয়ার</span></button>'
+        + '<button type="button" class="igStat" id="igFollowingBtn" aria-label="ফলোয়িং তালিকা দেখুন"><b id="igFollowingNum">…</b><span>ফলোয়িং</span></button>'
+        + "</div></div>"
+        + '<div class="igName">' + esc(name) + verifiedTickHtml(targetId) + "</div>"
+        + (para ? '<p class="igPara">' + esc(para) + "</p>" : "")
+        + (donor ? '<p style="margin-top:8px"><span class="dbTag">রক্তদাতা · ' + esc(donor.blood_group)
             + (isOwn ? " · " + esc(STATUS_BN[donor.status] || donor.status) : "") + "</span></p>" : "")
-        + '<div class="profileStats"><div class="profileStat"><b>' + bnNum(photos.length)
-        + "</b><span>ছবিঘরে ছবি</span></div>"
-        + '<div class="profileStat"><b>' + bnNum(postCount)
-        + "</b><span>অন্য পোস্ট</span></div></div></div>";
+        + (isOwn ? '<div id="verifyReqBox"></div>' : "")
+        + '<div class="igBtns">'
+        + (isOwn
+            ? '<button type="button" class="btn igShareBtn" id="igEditBtn">প্রোফাইল সাজান</button>'
+            : '<button type="button" class="btn igFollowBtn" id="igFollowBtn">'
+              + (currentUser ? "ফলো করুন" : "ফলো করতে লগইন করুন") + "</button>")
+        + '<button type="button" class="btn igShareBtn" id="igShareBtn">প্রোফাইল শেয়ার</button>'
+        + "</div>"
+        + '<div class="formMsg" id="igFollowMsg" aria-live="polite" style="margin-top:8px"></div>'
+        + "</div>";
       if (isOwn) loadVerifyRequestBox();
+      if ($("followListBox")) $("followListBox").innerHTML = "";
+      loadFollowStats(targetId).then(function(){ paintFollowStats(targetId); });
+      if ($("igFollowersBtn")) $("igFollowersBtn").onclick = function(){
+        showFollowList(targetId, "followers"); };
+      if ($("igFollowingBtn")) $("igFollowingBtn").onclick = function(){
+        showFollowList(targetId, "following"); };
+      if ($("igFollowBtn")) $("igFollowBtn").onclick = function(){
+        toggleFollow(targetId); };
+      if ($("igShareBtn")) $("igShareBtn").onclick = function(){
+        shareProfile(targetId, name); };
+      if ($("igEditBtn")) $("igEditBtn").onclick = function(){
+        var c = $("profileEditCard");
+        if (c) c.scrollIntoView({ block: "start", behavior: "smooth" }); };
       var postsBox = $("profilePosts"), postsMsg = $("profilePostsMsg");
       if ($("profilePostsHead")) $("profilePostsHead").textContent = isOwn ? "আমার পোস্ট ও অবস্থা" : "পোস্ট ও অবস্থা";
       if (postsBox) {
