@@ -8062,7 +8062,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 .storyStrip{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 6px;scrollbar-width:none}
 .storyStrip::-webkit-scrollbar{display:none}
 .storyItem{flex:0 0 auto;width:72px;text-align:center;background:none;border:0;color:var(--text);cursor:pointer;padding:0}
-.storyRing{width:64px;height:64px;margin:0 auto;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#D9A441,#17253D,#D9A441)}
+.storyRing{display:block;width:64px;height:64px;aspect-ratio:1/1;flex:none;margin:0 auto;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#D9A441,#17253D,#D9A441)}.avatarWrap{aspect-ratio:1/1!important;flex:0 0 auto!important;align-self:center}.storyRing img{aspect-ratio:1/1}
 .storyRing img,.storyRing .storyInit{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--text);font-size:24px;border:2px solid var(--surface)}
 .storyItem small{display:block;margin-top:5px;font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .storyAdd .storyRing{background:var(--border)}
@@ -8116,6 +8116,43 @@ html[data-theme="dark"] .search{background:var(--surface2);color:var(--text)}
 .footLogo{flex:none;aspect-ratio:1/1}
 .verifiedTick img{aspect-ratio:1/1;object-fit:contain;object-position:center center}
 </style>
+
+<style>
+#modal{z-index:6000}
+#tamtaStoryViewer{position:fixed;inset:0;z-index:5500;background:#050810;display:none;color:#fff}
+#tamtaStoryViewer.on{display:block}
+.svImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050810}
+.svShade{position:absolute;left:0;right:0;height:130px;pointer-events:none}
+.svShadeTop{top:0;background:linear-gradient(rgba(0,0,0,.65),transparent)}
+.svShadeBot{bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.svBars{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:5px;z-index:5}
+.svBar{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+.svBar i{display:block;height:100%;width:0;background:#fff;border-radius:99px}
+.svBar.done i{width:100%}
+.svHead{position:absolute;top:24px;left:14px;right:14px;display:flex;align-items:center;gap:10px;z-index:5}
+.svHead .avatarWrap{border:2px solid #D9A441}
+.svHead b{font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.svHead small{color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.svClose{margin-left:auto;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer;flex:none}
+.svTap{position:absolute;top:0;bottom:90px;width:38%;z-index:4;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.svTapL{left:0}.svTapR{right:0}
+.svCaption{position:absolute;left:16px;right:16px;bottom:96px;z-index:5;text-align:center;font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.svFoot{position:absolute;left:14px;right:14px;bottom:18px;z-index:6;display:flex;align-items:center;gap:12px}
+.svReactBtn{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(0,0,0,.35);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .15s}
+.svReactBtn svg{width:28px;height:28px}
+.svReactBtn:active{transform:scale(1.25)}
+.svReactBtn.onLike{background:#1877F2;border-color:#fff}
+.svReactBtn.onLove{background:#E41E3F;border-color:#fff}
+.svFootNote{font-size:14px;color:rgba(255,255,255,.92);text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.svViewersBtn{margin-left:auto;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
+.svFloat{position:absolute;bottom:86px;z-index:7;pointer-events:none;animation:svFloatUp 1.6s ease-out forwards}
+.svFloat svg{width:34px;height:34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+@keyframes svFloatUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-24px) scale(1.15)}100%{transform:translateY(-240px) translateX(var(--svx,0px)) scale(1);opacity:0}}
+.svViewerRow{display:flex;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border)}
+.svViewerRow .svReactIcon{margin-left:auto;display:grid;place-items:center}
+.svViewerRow .svReactIcon svg{width:24px;height:24px}
+</style>
+<div id="tamtaStoryViewer" role="dialog" aria-label="স্টোরি"></div>
 <div id="tamtaLightbox" role="dialog" aria-label="বড় ছবি">
 <span class="lbCounter" id="lbCounter"></span>
 <button class="lbBtn lbClose" id="lbClose" type="button" aria-label="বন্ধ করুন">&times;</button>
@@ -8205,26 +8242,185 @@ function loadStories(){
       T.fetchPublicProfiles(stories.map(function(s){return s.owner_id;})).then(renderStories);
     }).catch(function(){});
 }
+var storyRaf=null, storyStart=0, storyElapsed=0, storyPaused=false, storyDur=5000, storyHoldModal=false;
+var myStoryReact={}, storyReactBusy=false;
+var LIKE_SVG='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M2 21h3V9H2v12zm19-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L12.17 1 5.59 7.59C5.22 7.95 5 8.45 5 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>';
+var LOVE_SVG='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+function closeStory(){
+  cancelAnimationFrame(storyRaf); storyRaf=null; storyPaused=false;
+  var v=$("tamtaStoryViewer"); if(v){v.classList.remove("on"); v.innerHTML="";}
+  document.body.style.overflow="";
+}
+function storyTick(now){
+  if(!$("tamtaStoryViewer").classList.contains("on")) return;
+  if(storyHoldModal&&!$("modal").classList.contains("on")){
+    storyHoldModal=false; storyPaused=false; storyStart=0;
+  }
+  if(!storyPaused){
+    if(!storyStart) storyStart=now;
+    var pct=Math.min(100,(storyElapsed+now-storyStart)/storyDur*100);
+    var bar=$("svBarFill"); if(bar) bar.style.width=pct+"%";
+    if(pct>=100){
+      if(storyIdx<stories.length-1){ openStory(storyIdx+1); }
+      else closeStory();
+      return;
+    }
+  }
+  storyRaf=requestAnimationFrame(storyTick);
+}
+function floatReact(kind){
+  var v=$("tamtaStoryViewer"); if(!v) return;
+  for(var k=0;k<3;k++){
+    var d=document.createElement("div"); d.className="svFloat";
+    d.innerHTML=kind==="love"?LOVE_SVG:LIKE_SVG;
+    d.style.right=(26+k*30)+"px";
+    d.style.setProperty("--svx",((k-1)*36)+"px");
+    d.style.animationDelay=(k*0.13)+"s";
+    v.appendChild(d);
+    (function(el){ setTimeout(function(){el.remove();},2100); })(d);
+  }
+}
+function paintReactBtns(s){
+  var mine=myStoryReact[s.id]||"";
+  var bl=$("svLike"), bv=$("svLove");
+  if(bl) bl.className="svReactBtn"+(mine==="like"?" onLike":"");
+  if(bv) bv.className="svReactBtn"+(mine==="love"?" onLove":"");
+}
+function reactStory(s,kind){
+  if(!me){ closeStory(); needLogin(); return; }
+  if(storyReactBusy) return;
+  floatReact(kind);
+  var prev=myStoryReact[s.id]||"";
+  var next=(prev===kind)?"":kind;
+  myStoryReact[s.id]=next; paintReactBtns(s);
+  storyReactBusy=true;
+  var q=next
+    ? sb.from("story_reactions").upsert({story_id:s.id,user_id:me.id,reaction:next},{onConflict:"story_id,user_id"})
+    : sb.from("story_reactions").delete().eq("story_id",s.id).eq("user_id",me.id);
+  q.then(function(res){
+    storyReactBusy=false;
+    if(res.error){
+      myStoryReact[s.id]=prev; paintReactBtns(s);
+      toast(isMissing(res.error)
+        ? t("রিঅ্যাক্ট চালু করতে সুপার অ্যাডমিনকে story-reactions-setup.sql ফাইলটি Supabase-এ একবার Run দিতে হবে।","The super admin needs to run story-reactions-setup.sql once in Supabase to enable reactions.")
+        : t("রিঅ্যাক্ট দেওয়া যায়নি।","Could not react."));
+    }
+  }).catch(function(){ storyReactBusy=false; });
+}
+function openStoryViewers(s){
+  storyPaused=true; storyHoldModal=true; storyElapsed+=storyStart?performance.now()-storyStart:0; storyStart=0;
+  window.openModal("<h3>"+t("কে দেখেছেন","Viewers")+'</h3><div class="skel"></div>');
+  Promise.all([
+    sb.from("story_views").select("viewer_id,viewed_at").eq("story_id",s.id).order("viewed_at",{ascending:false}).limit(200),
+    sb.from("story_reactions").select("user_id,reaction,created_at").eq("story_id",s.id).order("created_at",{ascending:false}).limit(200)
+  ]).then(function(rs){
+    var views=(rs[0].data||[]), reacts={};
+    (rs[1].data||[]).forEach(function(r){reacts[r.user_id]=r.reaction;});
+    var ids=views.map(function(r){return r.viewer_id;});
+    Object.keys(reacts).forEach(function(id){ if(ids.indexOf(id)<0) ids.push(id); });
+    T.fetchPublicProfiles(ids).then(function(){
+      var h="<h3>"+t("কে দেখেছেন","Viewers")+" · "+T.bnNum(ids.length)+"</h3>";
+      if(rs[0].error&&isMissing(rs[0].error))
+        h+="<p>"+t("দেখা-হিসাব চালু করতে সুপার অ্যাডমিনকে story-reactions-setup.sql ফাইলটি Supabase-এ একবার Run দিতে হবে।","The super admin needs to run story-reactions-setup.sql once in Supabase to enable view counts.")+"</p>";
+      if(!ids.length) h+='<p style="color:var(--muted)">'+t("এখনো কেউ দেখেননি।","No viewers yet.")+"</p>";
+      h+=ids.map(function(id){
+        var prof=T.profileOf(id)||{}; var nm=prof.full_name||t("গ্রামের সদস্য","Village member");
+        var r=reacts[id];
+        return '<div class="svViewerRow">'+T.avatarHtml(id,nm,"avatar48")
+          +"<span><b>"+esc(nm)+"</b>"+T.verifiedTickHtml(id)+"</span>"
+          +(r?'<span class="svReactIcon" style="color:'+(r==="love"?"#E41E3F":"#1877F2")+'">'
+              +(r==="love"?LOVE_SVG.replace('fill="#fff"','fill="#E41E3F"'):LIKE_SVG.replace('fill="#fff"','fill="#1877F2"'))+"</span>":"")
+          +"</div>";
+      }).join("");
+      $("modalBody").innerHTML=h;
+    });
+  }).catch(function(){});
+}
 function openStory(i){
   if(!stories.length) return;
-  storyIdx=(i+stories.length)%stories.length;
+  if(i<0){ i=0; }
+  if(i>=stories.length){ closeStory(); return; }
+  storyIdx=i;
   var s=stories[storyIdx];
   var prof=T.profileOf(s.owner_id)||{};
-  var nm=prof.full_name||s.author_name||"";
-  window.openModal('<div style="text-align:center"><b>'+esc(nm)+'</b>'+T.verifiedTickHtml(s.owner_id)
-    +' <small style="color:var(--muted)">'+esc(T.bnRelative(s.created_at))+'</small>'
-    +'<img src="'+esc(s.photo_url)+'" alt="" style="width:100%;max-height:68dvh;object-fit:contain;border-radius:14px;margin-top:10px">'
-    +(s.caption?'<p>'+esc(s.caption)+'</p>':'')
-    +'<div class="btns" style="justify-content:center;margin-top:10px">'
-    +'<button class="btn btnNavy" type="button" id="storyPrev">'+t("আগের","Previous")+'</button>'
-    +'<button class="btn btnGold" type="button" id="storyNext">'+t("পরের","Next")+'</button></div></div>');
-  $("storyPrev").onclick=function(){openStory(storyIdx-1);};
-  $("storyNext").onclick=function(){openStory(storyIdx+1);};
-  clearTimeout(storyTimer);
-  storyTimer=setTimeout(function(){
-    if($("modal").classList.contains("on")&&storyIdx<stories.length-1) openStory(storyIdx+1);
-  },5000);
+  var nm=prof.full_name||s.author_name||t("গ্রামের সদস্য","Village member");
+  var own=!!(me&&s.owner_id===me.id);
+  var bars=stories.map(function(_,k){
+    return '<span class="svBar'+(k<storyIdx?" done":"")+'">'
+      +(k===storyIdx?'<i id="svBarFill"></i>':"<i></i>")+"</span>";
+  }).join("");
+  var foot=own
+    ? '<button type="button" class="svViewersBtn" id="svViewers" style="margin-left:0">'
+      +t("কে দেখেছেন","Viewers")+'</button>'
+      +'<span class="svFootNote" id="svViewCount"></span>'
+    : '<button type="button" class="svReactBtn" id="svLike" aria-label="'+t("লাইক","Like")+'">'+LIKE_SVG+"</button>"
+      +'<button type="button" class="svReactBtn" id="svLove" aria-label="'+t("লাভ","Love")+'">'+LOVE_SVG+"</button>"
+      +'<span class="svFootNote">'+(me?t("রিঅ্যাক্ট দিন","Send a reaction"):t("রিঅ্যাক্ট দিতে লগইন করুন","Log in to react"))+"</span>";
+  var v=$("tamtaStoryViewer");
+  v.innerHTML='<img class="svImg" src="'+esc(s.photo_url)+'" alt="">'
+    +'<div class="svShade svShadeTop"></div><div class="svShade svShadeBot"></div>'
+    +'<div class="svBars">'+bars+"</div>"
+    +'<div class="svHead">'+T.avatarHtml(s.owner_id,nm,"avatar48")
+    +"<span><b>"+esc(nm)+"</b>"+T.verifiedTickHtml(s.owner_id)
+    +"<br><small>"+esc(T.bnRelative(s.created_at))
+    +(s.status!=="approved"?" · "+t("যাচাই বাকি","Pending"):"")+"</small></span>"
+    +'<button type="button" class="svClose" id="svClose" aria-label="'+t("বন্ধ করুন","Close")+'">&times;</button></div>'
+    +'<button type="button" class="svTap svTapL" id="svPrev" aria-label="'+t("আগের স্টোরি","Previous story")+'"></button>'
+    +'<button type="button" class="svTap svTapR" id="svNext" aria-label="'+t("পরের স্টোরি","Next story")+'"></button>'
+    +(s.caption?'<div class="svCaption">'+esc(s.caption)+"</div>":"")
+    +'<div class="svFoot">'+foot+"</div>";
+  v.classList.add("on");
+  document.body.style.overflow="hidden";
+  $("svClose").onclick=closeStory;
+  [["svPrev",-1],["svNext",1]].forEach(function(pair){
+    var id=pair[0], dir=pair[1];
+    var b=$(id), downAt=0;
+    b.addEventListener("pointerdown",function(){
+      downAt=Date.now();
+      storyPaused=true;
+      storyElapsed+=storyStart?performance.now()-storyStart:0; storyStart=0;
+    });
+    b.addEventListener("pointerup",function(){ storyPaused=false; storyStart=0; });
+    b.addEventListener("pointercancel",function(){ storyPaused=false; storyStart=0; });
+    b.addEventListener("click",function(){
+      if(Date.now()-downAt>350) return;
+      if(dir<0){ if(storyIdx>0) openStory(storyIdx-1); }
+      else openStory(storyIdx+1);
+    });
+  });
+  if(own){
+    $("svViewers").onclick=function(){ openStoryViewers(s); };
+    sb.from("story_views").select("viewer_id",{count:"exact",head:true})
+      .eq("story_id",s.id).then(function(res){
+        var el=$("svViewCount");
+        if(el&&!res.error) el.textContent=T.bnNum(res.count||0)+" "+t("জন দেখেছেন","viewers");
+      }).catch(function(){});
+  } else {
+    paintReactBtns(s);
+    $("svLike").onclick=function(){ reactStory(s,"like"); };
+    $("svLove").onclick=function(){ reactStory(s,"love"); };
+    if(me){
+      sb.from("story_views").upsert({story_id:s.id,viewer_id:me.id},{onConflict:"story_id,viewer_id",ignoreDuplicates:true})
+        .then(function(){}).catch(function(){});
+      if(!(s.id in myStoryReact)){
+        sb.from("story_reactions").select("reaction").eq("story_id",s.id).eq("user_id",me.id)
+          .maybeSingle().then(function(res){
+            myStoryReact[s.id]=(res.data&&res.data.reaction)||"";
+            if(stories[storyIdx]&&stories[storyIdx].id===s.id) paintReactBtns(s);
+          }).catch(function(){});
+      }
+    }
+  }
+  cancelAnimationFrame(storyRaf);
+  storyElapsed=0; storyStart=0; storyPaused=false;
+  storyRaf=requestAnimationFrame(storyTick);
 }
+document.addEventListener("keydown",function(e){
+  if(!$("tamtaStoryViewer")||!$("tamtaStoryViewer").classList.contains("on")) return;
+  if(e.key==="Escape") closeStory();
+  else if(e.key==="ArrowRight") openStory(storyIdx+1);
+  else if(e.key==="ArrowLeft"&&storyIdx>0) openStory(storyIdx-1);
+});
 
 /* ---------- সেভ করা পোস্ট ---------- */
 function loadSaved(){
@@ -8292,7 +8488,8 @@ function notifText(n,nm){
     reply:[nm+" আপনার কমেন্টে রিপ্লাই দিয়েছেন",nm+" replied to your comment"],
     mention:[nm+" কমেন্টে আপনাকে উল্লেখ করেছেন",nm+" mentioned you in a comment"],
     follow:[nm+" আপনাকে ফলো করেছেন",nm+" started following you"],
-    message:[nm+" আপনাকে মেসেজ পাঠিয়েছেন",nm+" sent you a message"]
+    message:[nm+" আপনাকে মেসেজ পাঠিয়েছেন",nm+" sent you a message"],
+    story_reaction:[nm+" আপনার স্টোরিতে রিঅ্যাক্ট দিয়েছেন",nm+" reacted to your story"]
   };
   var v=map[n.type]||[nm,nm]; return lang()==="en"?v[1]:v[0];
 }
@@ -8335,7 +8532,8 @@ function openNotifications(){
                 post=b.getAttribute("data-post"),actor=b.getAttribute("data-actor");
             sb.from("user_notifications").update({is_read:true}).eq("id",id).then(loadUnread);
             if(window.closeModal) window.closeModal();
-            if(type==="follow") location.hash="#/profile?id="+actor;
+            if(type==="story_reaction"){ location.hash="#/home"; setTimeout(function(){ var ix=stories.findIndex(function(x){return me&&x.owner_id===me.id;}); if(ix>=0) openStory(ix); },600); }
+            else if(type==="follow") location.hash="#/profile?id="+actor;
             else if(type==="message") openThread(actor);
             else if(post) location.hash="#/chobighor?post="+post;
           };
