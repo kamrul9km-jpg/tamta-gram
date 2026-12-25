@@ -6492,7 +6492,7 @@ route();
     var box = $("verifyReqBox");
     if (!box || !sb || !currentUser) return;
     if (isVerifiedUser(currentUser.id)) {
-      box.innerHTML = '<p style="margin:6px 0 0"><span class="dbTag">টামটা যাচাইকৃত অ্যাকাউন্ট</span></p>';
+      box.innerHTML = '';
       return;
     }
     box.innerHTML = '<button class="btn btnGold verifyReqBtn" type="button" id="verifyReqBtn">টামটা যাচাইকৃত ব্যাজের আবেদন করুন</button>'
@@ -6502,7 +6502,7 @@ route();
       if (!btn || res.error || !res.data || !res.data[0]) return;
       var st = res.data[0];
       if (st.is_verified) {
-        box.innerHTML = '<p style="margin:6px 0 0"><span class="dbTag">টামটা যাচাইকৃত অ্যাকাউন্ট</span></p>';
+        box.innerHTML = '';
       } else if (st.request_status === "pending") {
         btn.disabled = true;
         btn.textContent = "আবেদন পাঠানো হয়েছে";
