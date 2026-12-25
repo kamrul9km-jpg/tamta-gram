@@ -5706,9 +5706,11 @@ route();
   var chobiMyLikes = {};
   var chobiCommentCounts = {};
   var chobiOpenComments = {};
+  var chobiCommentLikes = {};
+  var chobiMyCommentLikes = {};
   function isMissingChobiTable(err){
     var m = String((err && (err.message || err.code)) || "");
-    return /photo_posts|photo_likes|photo_comments|photo_reports/i.test(m)
+    return /photo_posts|photo_likes|photo_comments|photo_reports|photo_comment_likes|parent_id/i.test(m)
       && /does not exist|schema cache|PGRST205|42P01/i.test(m);
   }
   function chobiErrText(err, fallback){
@@ -6129,11 +6131,19 @@ route();
     if (!box || !sb) return;
     box.style.display = "";
     box.innerHTML = '<p style="color:var(--muted);margin:0">কমেন্ট লোড হচ্ছে…</p>';
-    sb.from("photo_comments")
-      .select("id,post_id,owner_id,author_name,body,is_hidden,created_at")
-      .eq("post_id", postId)
-      .order("created_at", { ascending: true }).limit(200)
-      .then(function(res){
+    function fetchComments(withParent){
+      var cols = "id,post_id,owner_id,author_name,body,is_hidden,created_at"
+        + (withParent ? ",parent_id" : "");
+      return sb.from("photo_comments").select(cols)
+        .eq("post_id", postId)
+        .order("created_at", { ascending: true }).limit(300);
+    }
+    fetchComments(true).then(function(res){
+      if (res.error && /parent_id|schema cache/i.test(String(res.error.message || ""))) {
+        return fetchComments(false);
+      }
+      return res;
+    }).then(function(res){
         if (res.error) {
           box.innerHTML = '<p style="color:var(--muted);margin:0">'
             + esc(chobiErrText(res.error, "কমেন্ট লোড করা যায়নি।")) + "</p>";
@@ -6143,38 +6153,84 @@ route();
           return !c.is_hidden || isReviewer()
             || (currentUser && c.owner_id === currentUser.id);
         });
-        fetchPublicProfiles(rows.map(function(c){ return c.owner_id; })).then(function(){
-        renderChobiComments(box, postId, rows);
+        var ids = rows.map(function(c){ return c.id; });
+        var likesReq = ids.length
+          ? sb.from("photo_comment_likes").select("comment_id,user_id").in("comment_id", ids).limit(5000)
+          : Promise.resolve({ data: [] });
+        Promise.all([
+          fetchPublicProfiles(rows.map(function(c){ return c.owner_id; })),
+          Promise.resolve(likesReq).catch(function(){ return { data: [] }; })
+        ]).then(function(results){
+          chobiCommentLikes = {}; chobiMyCommentLikes = {};
+          (((results[1] && results[1].data) || [])).forEach(function(l){
+            chobiCommentLikes[l.comment_id] = (chobiCommentLikes[l.comment_id] || 0) + 1;
+            if (currentUser && l.user_id === currentUser.id) chobiMyCommentLikes[l.comment_id] = true;
+          });
+          renderChobiComments(box, postId, rows);
         });
       }).catch(function(){
         box.innerHTML = '<p style="color:var(--muted);margin:0">কমেন্ট লোড করা যায়নি।</p>';
       });
   }
-  function renderChobiComments(box, postId, rows){
-        var html = rows.length ? rows.map(function(c){
-          var btns = "";
+  function chobiCommentHtml(c, postId, isReply){
+          var likeCount = chobiCommentLikes[c.id] || 0;
+          var liked = !!chobiMyCommentLikes[c.id];
+          var btns = '<button class="chobiTextBtn' + (liked ? " liked" : "")
+            + '" type="button" data-chobi-comment-like="' + esc(c.id)
+            + '" aria-pressed="' + (liked ? "true" : "false") + '">'
+            + heartSvg(liked) + "লাইক" + (likeCount ? " · " + bnNum(likeCount) : "") + "</button>"
+            + '<button class="chobiTextBtn" type="button" data-chobi-reply="'
+            + esc(c.id) + '">রিপ্লাই</button>';
           if (currentUser && c.owner_id === currentUser.id) {
-            btns = ' <button class="chobiBtn" type="button" data-chobi-comment-delete="'
+            btns += '<button class="chobiTextBtn" type="button" data-chobi-comment-delete="'
               + esc(c.id) + '" data-post="' + esc(postId) + '">মুছুন</button>';
           } else if (currentUser) {
-            btns = ' <button class="chobiBtn" type="button" data-chobi-comment-report="'
+            btns += '<button class="chobiTextBtn" type="button" data-chobi-comment-report="'
               + esc(c.id) + '">রিপোর্ট</button>';
           }
           if (isReviewer()) {
-            btns += ' <button class="chobiBtn" type="button" data-chobi-comment-hide="'
+            btns += '<button class="chobiTextBtn" type="button" data-chobi-comment-hide="'
               + esc(c.id) + '" data-post="' + esc(postId) + '" data-hidden="'
               + (c.is_hidden ? "1" : "0") + '">'
               + (c.is_hidden ? "আবার দেখান" : "লুকিয়ে রাখুন") + "</button>";
           }
           var cprof = profileOf(c.owner_id);
           var cname = (cprof && cprof.full_name) || c.author_name || "গ্রামের সদস্য";
-          return '<div class="chobiComment">' + avatarHtml(c.owner_id, cname, "avatar36")
+          var replyForm = currentUser
+            ? '<form class="chobiCommentForm chobiReplyForm" id="chobiReplyForm-' + esc(c.id)
+              + '" data-chobi-reply-form="' + esc(postId) + '" data-parent="' + esc(c.id) + '">'
+              + '<input type="text" maxlength="300" placeholder="রিপ্লাই লিখুন…" aria-label="রিপ্লাই লিখুন">'
+              + '<button class="btn btnGold" type="submit">পাঠান</button></form>'
+              + '<div class="formMsg" id="chobiReplyMsg-' + esc(c.id) + '" aria-live="polite"></div>'
+            : "";
+          return '<div class="chobiComment">' + avatarHtml(c.owner_id, cname, isReply ? "avatar28" : "avatar36")
             + '<div class="chobiCommentBody"><a class="chobiAuthorName" href="#/profile?id='
             + esc(c.owner_id) + '">' + esc(cname) + "</a>"
             + verifiedTickHtml(c.owner_id)
             + (c.is_hidden ? ' <span class="badge pending">লুকানো</span>' : "")
             + "<p>" + esc(c.body) + "</p>"
-            + '<div class="chobiMeta">' + esc(bnRelative(c.created_at)) + btns + "</div></div></div>";
+            + '<div class="chobiCommentActions"><span class="chobiMeta">'
+            + esc(bnRelative(c.created_at)) + "</span>" + btns + "</div>"
+            + replyForm + "</div></div>";
+  }
+  function renderChobiComments(box, postId, rows){
+        var byId = {};
+        rows.forEach(function(c){ byId[c.id] = c; });
+        var tops = rows.filter(function(c){ return !c.parent_id || !byId[c.parent_id]; });
+        var replies = {};
+        rows.forEach(function(c){
+          if (c.parent_id && byId[c.parent_id]) {
+            var topId = byId[c.parent_id].parent_id && byId[byId[c.parent_id].parent_id]
+              ? byId[c.parent_id].parent_id : c.parent_id;
+            (replies[topId] = replies[topId] || []).push(c);
+          }
+        });
+        var html = tops.length ? tops.map(function(c){
+          var reps = (replies[c.id] || []).map(function(r){
+            return chobiCommentHtml(r, postId, true);
+          }).join("");
+          return chobiCommentHtml(c, postId, false)
+            + (reps ? '<div class="chobiReplies">' + reps + "</div>" : "");
         }).join("")
           : '<p style="color:var(--muted);margin:0">এখনো কমেন্ট নেই। প্রথম কমেন্টটি আপনিই লিখুন।</p>';
         if (currentUser) {
@@ -6335,6 +6391,48 @@ route();
     }
     var reportBtn = t.closest("[data-chobi-report]");
     if (reportBtn) { chobiReportOpen(reportBtn.getAttribute("data-chobi-report"), null); return; }
+    var cLikeBtn = t.closest("[data-chobi-comment-like]");
+    if (cLikeBtn) {
+      if (!currentUser) { location.hash = "#/account"; return; }
+      var clId = cLikeBtn.getAttribute("data-chobi-comment-like");
+      cLikeBtn.disabled = true;
+      var clLiked = !!chobiMyCommentLikes[clId];
+      var clReq = clLiked
+        ? sb.from("photo_comment_likes").delete().eq("comment_id", clId).eq("user_id", currentUser.id)
+        : sb.from("photo_comment_likes").insert({ comment_id: clId, user_id: currentUser.id });
+      clReq.then(function(res){
+        cLikeBtn.disabled = false;
+        if (res.error) {
+          if (window.toast) toast(/photo_comment_likes|schema cache|does not exist/i.test(String(res.error.message || ""))
+            ? "কমেন্টে লাইক চালু করতে সুপার অ্যাডমিনকে comment-like-reply-setup.sql চালাতে হবে।"
+            : chobiErrText(res.error, "লাইক দেওয়া যায়নি।"));
+          return;
+        }
+        if (clLiked) {
+          delete chobiMyCommentLikes[clId];
+          chobiCommentLikes[clId] = Math.max(0, (chobiCommentLikes[clId] || 1) - 1);
+        } else {
+          chobiMyCommentLikes[clId] = true;
+          chobiCommentLikes[clId] = (chobiCommentLikes[clId] || 0) + 1;
+        }
+        cLikeBtn.classList.toggle("liked", !clLiked);
+        cLikeBtn.setAttribute("aria-pressed", clLiked ? "false" : "true");
+        cLikeBtn.innerHTML = heartSvg(!clLiked) + "লাইক"
+          + (chobiCommentLikes[clId] ? " · " + bnNum(chobiCommentLikes[clId]) : "");
+      }).catch(function(){ cLikeBtn.disabled = false; });
+      return;
+    }
+    var replyBtn = t.closest("[data-chobi-reply]");
+    if (replyBtn) {
+      if (!currentUser) { location.hash = "#/account"; return; }
+      var rForm = document.getElementById("chobiReplyForm-" + replyBtn.getAttribute("data-chobi-reply"));
+      if (rForm) {
+        rForm.classList.toggle("open");
+        var rInput = rForm.querySelector("input");
+        if (rInput && rForm.classList.contains("open")) rInput.focus();
+      }
+      return;
+    }
     var cReportBtn = t.closest("[data-chobi-comment-report]");
     if (cReportBtn) { chobiReportOpen(null, cReportBtn.getAttribute("data-chobi-comment-report")); return; }
     var hideBtn = t.closest("[data-chobi-hide]");
@@ -6412,12 +6510,16 @@ route();
     }
   });
   document.addEventListener("submit", function(ev){
-    var form = ev.target.closest ? ev.target.closest("[data-chobi-comment-form]") : null;
+    var form = ev.target.closest
+      ? ev.target.closest("[data-chobi-comment-form],[data-chobi-reply-form]") : null;
     if (!form) return;
     ev.preventDefault();
-    var postId = form.getAttribute("data-chobi-comment-form");
+    var isReplyForm = form.hasAttribute("data-chobi-reply-form");
+    var postId = form.getAttribute(isReplyForm ? "data-chobi-reply-form" : "data-chobi-comment-form");
+    var parentId = isReplyForm ? form.getAttribute("data-parent") : null;
     var input = form.querySelector("input");
-    var msg = document.getElementById("chobiCommentMsg-" + postId);
+    var msg = document.getElementById(isReplyForm
+      ? "chobiReplyMsg-" + parentId : "chobiCommentMsg-" + postId);
     var body = input ? input.value.trim() : "";
     if (!currentUser) { location.hash = "#/account"; return; }
     if (body.length < 2) {
@@ -6434,15 +6536,18 @@ route();
     }
     var btn = form.querySelector("button");
     if (btn) btn.disabled = true;
-    sb.from("photo_comments").insert({
-      post_id: postId, owner_id: currentUser.id, body: body
-    }).select("id").then(function(res){
+    var commentRow = { post_id: postId, owner_id: currentUser.id, body: body };
+    if (parentId) commentRow.parent_id = parentId;
+    sb.from("photo_comments").insert(commentRow).select("id").then(function(res){
       if (btn) btn.disabled = false;
       if (res.error) {
-        if (msg) msg.textContent = chobiErrText(res.error, "কমেন্ট পাঠানো যায়নি। আবার চেষ্টা করুন।");
+        if (msg) msg.textContent = /parent_id|schema cache/i.test(String(res.error.message || ""))
+          ? "রিপ্লাই চালু করতে সুপার অ্যাডমিনকে comment-like-reply-setup.sql চালাতে হবে।"
+          : chobiErrText(res.error, "কমেন্ট পাঠানো যায়নি। আবার চেষ্টা করুন।");
         return;
       }
       chobiCommentCounts[postId] = (chobiCommentCounts[postId] || 0) + 1;
+      chobiOpenComments[postId] = true;
       loadChobighor();
     }).catch(function(){
       if (btn) btn.disabled = false;
@@ -7205,6 +7310,18 @@ route();
  #tamtaChatBtn{right:12px;bottom:12px;padding:11px 15px 11px 12px;font-size:15px}
  #tamtaChatPanel{right:0;left:0;bottom:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:none}
 }
+
+/* সব বাংলা লেখায় নির্মাতার নামের ফন্ট */
+html body,html body *{font-family:"Tiro Bangla",serif!important}
+
+.chobiCommentActions{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:3px}
+.chobiTextBtn{border:0;background:none;color:var(--muted);font-weight:700;font-size:13px;padding:3px 0;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.chobiTextBtn svg{width:14px;height:14px}
+.chobiTextBtn.liked{color:#c0392b}
+.chobiReplies{margin:8px 0 0 34px;display:grid;gap:8px;border-left:2px solid var(--border);padding-left:10px}
+.chobiReplyForm{display:none;margin-top:6px}
+.chobiReplyForm.open{display:flex}
+@media(max-width:560px){.chobiReplies{margin-left:18px}}
 </style>
 <button id="tamtaChatBtn" type="button" aria-label="লাইভ চ্যাট খুলুন">
 <svg viewBox="0 0 24 24" fill="none" stroke="#D6A84F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
