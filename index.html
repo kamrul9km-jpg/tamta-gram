@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-notifications-page-v1">
+<meta name="tamta-version" content="2026-12-27-post-as-official-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -8217,7 +8217,7 @@ route();
     esc: esc, bnNum: bnNum, bnRelative: bnRelative,
     verifiedTickHtml: verifiedTickHtml, avatarHtml: avatarHtml,
     uploadPhoto: uploadPhoto, photoFileError: photoFileError,
-    isReviewer: isReviewer, profileOf: profileOf,
+    isReviewer: isReviewer, isSuperAdmin: isSuperAdmin, profileOf: profileOf,
     fetchPublicProfiles: fetchPublicProfiles, loadChobighor: loadChobighor };
   loadBatch2Lists();
 
@@ -9437,6 +9437,39 @@ function enhanceComposer(){
   hint.textContent=t("এক পোস্টে সর্বোচ্চ ৫টি ছবি। ভিডিও পোস্ট বন্ধ — শুধু ছবি দেওয়া যাবে। দিনে সর্বোচ্চ ৫টি পোস্ট।",
                      "Up to 5 photos in one post. Video posts are off — photos only. Max 5 posts a day.");
   inp.closest(".photoPick").after(hint);
+  /* সুপার অ্যাডমিন: CLB News / টামটা গ্রাম আইডির হয়ে পোস্ট */
+  var postAsWrap=document.createElement("div");
+  postAsWrap.id="postAsWrap"; postAsWrap.style.display="none";
+  postAsWrap.innerHTML='<label for="postAsSelect" style="display:block;font-weight:600;margin:8px 0 4px">'
+    +t("কার নামে পোস্ট হবে (শুধু সুপার অ্যাডমিন)","Post as (super admin only)")+'</label>'
+    +'<select id="postAsSelect" style="width:100%;padding:10px;border-radius:10px">'
+    +'<option value="">'+t("নিজের নামে","My own name")+'</option></select>'
+    +'<p style="color:var(--muted);margin:4px 0">'
+    +t("CLB News / টামটা গ্রাম বেছে দিলে পোস্ট ওই আইডির নামেই প্রকাশ হবে।",
+       "Choosing CLB News / Tamta Gram publishes under that account.")+'</p>';
+  hint.after(postAsWrap);
+  var postAsLoaded=false;
+  function setupPostAs(){
+    if(!T.isSuperAdmin||!T.isSuperAdmin()){postAsWrap.style.display="none";return;}
+    postAsWrap.style.display="";
+    if(postAsLoaded) return; postAsLoaded=true;
+    sb.from("profiles").select("id,full_name,username").then(function(res){
+      var sel=$("postAsSelect"); if(!sel) return;
+      (res.data||[]).filter(function(pr){
+        var un=String(pr.username||"").toLowerCase();
+        var nm=String(pr.full_name||"").trim().toLowerCase();
+        return ["tamta_gram","clb_news","clbnews"].indexOf(un)>=0
+          || ["clb news","tamta village","টামটা গ্রাম","আমাদের ডিজিটাল টামটা গ্রাম"].indexOf(nm)>=0;
+      }).forEach(function(pr){
+        var o=document.createElement("option");
+        o.value=pr.id;
+        o.textContent=pr.full_name+(pr.username?" (@"+pr.username+")":"");
+        sel.appendChild(o);
+      });
+    }).catch(function(){postAsLoaded=false;});
+  }
+  setupPostAs();
+  setInterval(setupPostAs,3000);
   btn.onclick=function(){
     var msg=$("chobiFormMsg"), err=$("chobiErr");
     msg.textContent=""; err.textContent="";
@@ -9454,21 +9487,24 @@ function enhanceComposer(){
     for(var i=0;i<images.length;i++){var e=T.photoFileError(images[i]);if(e){err.textContent=e;return;}}
     btn.disabled=true; msg.textContent=t("আপলোড হচ্ছে…","Uploading…");
     function finish(mediaUrls,videoUrl){
-      var row={owner_id:me.id,caption:caption,category:$("chobiCategory").value,
+      var postAsSel=$("postAsSelect");
+      var postAsId=(postAsSel&&postAsSel.value&&T.isSuperAdmin&&T.isSuperAdmin())
+        ?postAsSel.value:me.id;
+      var row={owner_id:postAsId,caption:caption,category:$("chobiCategory").value,
         place_name:($("chobiPlace").value||"").trim()||null,
         photo_url:mediaUrls[0]||videoUrl||null,consent_confirmed:true,
-        status:T.isReviewer()?"approved":"pending"};
+        status:(T.isReviewer()||postAsId!==me.id)?"approved":"pending"};
       var full=Object.assign({},row,{media_urls:mediaUrls,video_url:videoUrl,
         bg_color:extra.bg_color||null,feeling:extra.feeling||null,
         tagged_ids:extra.tagged_ids||[],tagged_names:extra.tagged_names||[],
         event_title:extra.event_title||null,event_at:extra.event_at||null});
-      sb.from("photo_posts").insert(full).select("id,status").then(function(res){
+      sb.from("photo_posts").insert(full).select("id,status,owner_id").then(function(res){
         if(res.error&&isMissing(res.error)&&(mediaUrls.length>1||videoUrl||extra.bg_color||extra.feeling||extra.event_title||(extra.tagged_ids||[]).length)){
           btn.disabled=false;
           msg.textContent=setupMsg(); return;
         }
         if(res.error&&isMissing(res.error)){
-          return sb.from("photo_posts").insert(row).select("id,status").then(done);
+          return sb.from("photo_posts").insert(row).select("id,status,owner_id").then(done);
         }
         done(res);
       });
@@ -9476,6 +9512,11 @@ function enhanceComposer(){
         btn.disabled=false;
         if(res.error||!(res.data||[]).length){
           msg.textContent=String((res.error&&res.error.message)||t("প্রকাশ হয়নি। আবার চেষ্টা করুন।","Could not publish. Try again."));return;
+        }
+        if(postAsId!==me.id&&res.data[0].owner_id!==postAsId){
+          msg.textContent=t("পোস্ট নিজের নামে গেছে — অন্য আইডির হয়ে পোস্ট চালু করতে সুপার অ্যাডমিনকে post-as-official-setup.sql ফাইলটি Supabase-এ একবার Run দিতে হবে।",
+            "Posted under your own name — run post-as-official-setup.sql once in Supabase to enable posting as another account.");
+          T.loadChobighor(); return;
         }
         msg.textContent=res.data[0].status==="approved"
           ?t("হয়ে গেছে — আপনার পোস্ট প্রকাশ হয়েছে।","Done — your post is published.")
