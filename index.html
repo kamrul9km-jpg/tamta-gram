@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-26-home-like-comment-v1">
+<meta name="tamta-version" content="2026-12-26-home-status-post-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1166,6 +1166,16 @@ body{padding-bottom:72px}
 .homeChobiStrip .homeChobiItem{flex:none;width:100%}
 .homeChobiStrip .homeChobiItem img{height:auto;max-height:70dvh;object-fit:contain}
 .homeChobiStrip .homeChobiItem video{width:100%;max-height:70dvh;background:#000;display:block}
+/* Facebook-style status composer bar on home */
+.homeStatusBar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin:0 0 4px}
+.homeStatusAvatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--surface2);border:2px solid var(--gold);color:var(--muted);text-decoration:none}
+.homeStatusAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+.homeStatusAvatar svg{width:25px;height:25px}
+.homeStatusPill{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--muted);padding:10px 18px;font:inherit;font-size:16px;line-height:1.35;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homeStatusPill:active,.homeStatusPhoto:active{transform:scale(.98)}
+.homeStatusPhoto{flex:none;width:54px;min-height:52px;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:2px}
+.homeStatusPhoto svg{width:32px;height:32px;display:block}
+@media(max-width:420px){.homeStatusBar{gap:8px;padding:10px}.homeStatusAvatar{width:42px;height:42px}.homeStatusPill{font-size:15px;padding:9px 14px}.homeStatusPhoto{width:48px}}
 </style>
 </head>
 <body>
@@ -1219,9 +1229,11 @@ body{padding-bottom:72px}
 </div>
 
 <div class="chobiHeroPanel" id="homeChobiWrap">
-<h2>গ্রামের <span class="goldWord">পোস্ট</span></h2>
-<p>ছবিঘরের সব পোস্ট এখন হোমেই — ছবি দিন, লাইক ও কমেন্ট করুন।</p>
-<div class="btns"><a class="btn btnGold btnBigChobi" href="#/chobighor?add=1">আপনার ছবি দিন</a><a class="btn btnGhost btnBigChobi" href="#/chobighor">সব ছবি দেখুন</a></div>
+<div class="homeStatusBar" aria-label="পোস্ট তৈরি করুন">
+<a class="homeStatusAvatar" id="homeStatusAvatarLink" href="#/account" aria-label="আমার প্রোফাইল"><img id="homeStatusAvatar" alt="আমার প্রোফাইল ছবি" style="display:none"><svg id="homeStatusAvatarIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></a>
+<button class="homeStatusPill" id="homeStatusPill" type="button">একটি স্ট্যাটাস আপডেট পোস্ট করুন</button>
+<button class="homeStatusPhoto" id="homeStatusPhoto" type="button" aria-label="ফটো দিয়ে পোস্ট করুন"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#45bd62"/><circle cx="8.5" cy="10" r="2" fill="#fff"/><path d="M4 19l5.5-6 3.5 3.5L17 12l3 3.5V19z" fill="#fff"/></svg><span>ফটো</span></button>
+</div>
 <div class="homeChobiStrip" id="homeChobi"></div>
 <div class="homeChobiEmpty" id="homeChobiEmpty">ছবিঘরে এখনো ছবি নেই। প্রথম ছবিটি আপনিই দিন — গ্রামের সবচেয়ে সুন্দর জায়গাটার ছবি তুলে পাঠান।</div>
 </div>
@@ -2541,7 +2553,7 @@ function route(){
   nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.view===id));
   closeMenu();
   window.scrollTo({top:0,left:0,behavior:'auto'});
-  if(id==='map'){loadMap();} if(id==='gallery'){copyHero();} if(id==='profile'&&window.loadProfilePage){window.loadProfilePage();} if(id==='people'&&window.loadPeoplePage){window.loadPeoplePage();} if(id==='messages'&&window.loadMessagesPage){window.loadMessagesPage();} if(id==='chobighor'&&location.hash.indexOf('add=1')>-1){setTimeout(function(){var c=document.getElementById('chobiComposerCard');if(c){c.style.display='';var b=document.getElementById('chobiToggleBtn');if(b)b.setAttribute('aria-expanded','true');var t=document.getElementById('chobiToggleTxt');if(t)t.textContent='ফর্ম বন্ধ করুন';c.scrollIntoView({block:'start',behavior:'smooth'});}},250);}
+  if(id==='map'){loadMap();} if(id==='gallery'){copyHero();} if(id==='profile'&&window.loadProfilePage){window.loadProfilePage();} if(id==='people'&&window.loadPeoplePage){window.loadPeoplePage();} if(id==='messages'&&window.loadMessagesPage){window.loadMessagesPage();} if(id==='chobighor'&&location.hash.indexOf('add=1')>-1){setTimeout(function(){var c=document.getElementById('chobiComposerCard');if(c){c.style.display='';var b=document.getElementById('chobiToggleBtn');if(b)b.setAttribute('aria-expanded','true');var t=document.getElementById('chobiToggleTxt');if(t)t.textContent='ফর্ম বন্ধ করুন';c.scrollIntoView({block:'start',behavior:'smooth'});if(location.hash.indexOf('photo=1')>-1){setTimeout(function(){var p=document.getElementById('fbPanel-photo');var b=document.querySelector('.fbOpt[data-panel="photo"]');if(p&&b&&!p.classList.contains('on'))b.click();},350);}}},250);}
 }
 window.addEventListener('hashchange',route);
 /* ওয়েবসাইট খুললেই হোম পেজ আসবে — মোবাইল ব্রাউজার আগের পাতার
@@ -4969,6 +4981,7 @@ route();
     var btn = $("authHeaderBtn"), lo = $("authHeaderLogout"),
         card = $("homeAuthCard");
     var hAv = $("authHeaderAvatar"), hIcon = $("authHeaderIcon");
+    var sAv = $("homeStatusAvatar"), sIcon = $("homeStatusAvatarIcon"), sLink = $("homeStatusAvatarLink");
     var mAv = $("mobileNavAvatar"), mIcon = $("mobileNavAccountIcon"),
         mLink = $("mobileNavAccount"), mLabel = $("mobileNavAccountLabel");
     if (currentUser) {
@@ -4982,12 +4995,17 @@ route();
         if (hIcon) hIcon.style.display = "none";
         if (mAv) { mAv.src = myProfile.avatar; mAv.style.display = ""; }
         if (mIcon) mIcon.style.display = "none";
+        if (sAv) { sAv.src = myProfile.avatar; sAv.style.display = ""; }
+        if (sIcon) sIcon.style.display = "none";
       } else {
         if (hAv) hAv.style.display = "none";
         if (hIcon) hIcon.style.display = "";
         if (mAv) mAv.style.display = "none";
         if (mIcon) mIcon.style.display = "";
+        if (sAv) sAv.style.display = "none";
+        if (sIcon) sIcon.style.display = "";
       }
+      if (sLink) sLink.setAttribute("href", "#/profile");
     } else {
       if (btn) { btn.setAttribute("aria-label", "লগইন বা নতুন অ্যাকাউন্ট খুলুন"); btn.setAttribute("href", "#/account"); }
       if (lo) lo.classList.remove("show");
@@ -4998,6 +5016,9 @@ route();
       if (hIcon) hIcon.style.display = "";
       if (mAv) mAv.style.display = "none";
       if (mIcon) mIcon.style.display = "";
+      if (sAv) sAv.style.display = "none";
+      if (sIcon) sIcon.style.display = "";
+      if (sLink) sLink.setAttribute("href", "#/account");
     }
     updateComposerWho();
   }
@@ -9674,6 +9695,9 @@ function build(){
   wrapFileInputs(document);
 }
 function init(){build();wrapFileInputs(document);
+  var pill=$("homeStatusPill"), photo=$("homeStatusPhoto");
+  if(pill) pill.onclick=function(){location.hash="#/chobighor?add=1";};
+  if(photo) photo.onclick=function(){location.hash="#/chobighor?add=1&photo=1";};
   new MutationObserver(function(){wrapFileInputs(document);}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
