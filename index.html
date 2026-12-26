@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-26-no-header-message-v1">
+<meta name="tamta-version" content="2026-12-26-home-like-comment-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1187,7 +1187,6 @@ body{padding-bottom:72px}
 <button class="iconBtn" id="searchBtn" aria-label="খুঁজুন" title="খুঁজুন"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg></button>
 <button class="iconBtn" id="themeBtn" aria-label="ডার্ক মোড" title="ডার্ক / লাইট মোড"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'/></svg></button>
 <button class="iconBtn" id="menuBtn" aria-label="মেনু" title="মেনু" aria-controls="mainNav" aria-expanded="false"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16M4 12h16M4 17h16'/></svg></button>
-<a class="iconBtn bellBtn" id="bellBtn" href="#/account" aria-label="নোটিফিকেশন" title="নোটিফিকেশন"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z'/><path d='M10 20a2.2 2.2 0 0 0 4 0'/></svg><span class="bellBadge" id="bellBadge" style="display:none" aria-hidden="true"></span></a>
 <a class="authHeaderBtn" id="authHeaderBtn" href="#/account" aria-label="লগইন বা নতুন অ্যাকাউন্ট খুলুন"><img class="headerAvatar" id="authHeaderAvatar" alt="আমার প্রোফাইল ছবি" style="display:none"><svg id="authHeaderIcon" viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg></a>
 </div>
 <nav id="mainNav" aria-label="প্রধান মেনু"></nav>
@@ -6687,7 +6686,8 @@ route();
     return '<img class="chobiImg" src="'+esc(p.photo_url)+'" alt="'+esc(p.caption)
       +'" loading="lazy" data-chobi-zoom="'+esc(p.id)+'" onerror="this.style.display=\'none\'">';
   }
-  function chobiCardHtml(p, mine){
+  function chobiCardHtml(p, mine, idPrefix){
+    idPrefix = idPrefix || "";
     var liked = !!chobiMyLikes[p.id];
     var likeCount = chobiLikes[p.id] || 0;
     var commentCount = chobiCommentCounts[p.id] || 0;
@@ -6726,7 +6726,7 @@ route();
         + (window.shareBarHtml
             ? shareBarHtml("গ্রামের ছবিঘর: " + (p.caption || ""), "chobighor?post=" + p.id)
             : "")
-        + '<div class="chobiComments" id="chobiComments-' + esc(p.id) + '"'
+        + '<div class="chobiComments" id="' + idPrefix + 'chobiComments-' + esc(p.id) + '"'
         + (chobiOpenComments[p.id] ? "" : ' style="display:none"') + "></div>";
     } else if (myBtns) {
       actions = '<div class="chobiActions">' + myBtns + "</div>";
@@ -6741,7 +6741,7 @@ route();
     if (Array.isArray(p.tagged_names) && p.tagged_names.length) metaParts.push("সঙ্গে " + p.tagged_names.join(", "));
     if (p.created_at) metaParts.push(bnRelative(p.created_at));
     if (p.category) metaParts.push(p.category);
-    return '<article class="chobiCard" id="chobi-' + esc(p.id) + '">'
+    return '<article class="chobiCard" id="' + idPrefix + 'chobi-' + esc(p.id) + '">'
       + '<div class="chobiAuthor">' + avatarHtml(p.owner_id, authorName, "avatar48")
       + '<div style="min-width:0"><a class="chobiAuthorName" href="#/profile?id='
       + esc(p.owner_id) + '">' + esc(authorName) + "</a>"
@@ -6800,29 +6800,22 @@ route();
       fetchPublicProfiles(rows.map(function(p){ return p.owner_id; })).then(function(){
         renderHomeChobi(rows);
       });
-      function renderHomeChobi(rows){
+      function renderHomeChobi(rows, restoreComments){
       if (!chobiCat && homeGrid) {
         var emptyBox = $("homeChobiEmpty");
         if (rows.length) {
           if (emptyBox) emptyBox.style.display = "none";
+          // হোমেও ছবিঘরের আসল কার্ডই: লাইক-কমেন্ট-শেয়ার বাটন ও সংখ্যাসহ
           homeGrid.innerHTML = rows.slice(0, 10).map(function(p){
-            var prof = profileOf(p.owner_id);
-            var nm = (prof && prof.full_name) || p.author_name || "গ্রামের সদস্য";
-            var meta = [];
-            if (prof && prof.para) meta.push(prof.para);
-            if (p.place_name && (!prof || p.place_name !== prof.para)) meta.push(p.place_name);
-            if (p.created_at) meta.push(bnRelative(p.created_at));
-            return '<article class="homeChobiItem">'
-              + '<div class="homeChobiAuthor">' + avatarHtml(p.owner_id, nm, "avatar48")
-              + '<div style="min-width:0"><a class="chobiAuthorName" href="#/profile?id='
-              + esc(p.owner_id) + '">' + esc(nm) + "</a>"
-              + verifiedTickHtml(p.owner_id)
-              + '<div class="homeChobiMeta">' + esc(meta.join(" · ")) + "</div></div></div>"
-              + '<div class="homeChobiCaption">' + esc(p.caption) + "</div>"
-              + chobiMediaHtml(p)
-              + '<div class="homeChobiFoot"><a href="#/chobighor?post=' + esc(p.id)
-              + '">লাইক ও কমেন্ট করুন</a></div></article>';
+            return chobiCardHtml(p, false, "home-");
           }).join("");
+          if (restoreComments) {
+            Object.keys(chobiOpenComments).forEach(function(id){
+              if (chobiOpenComments[id]) {
+                loadChobiComments(id, document.getElementById("home-chobiComments-" + id));
+              }
+            });
+          }
         } else {
           homeGrid.innerHTML = "";
           if (emptyBox) emptyBox.style.display = "";
@@ -6853,6 +6846,7 @@ route();
             return String(b.created_at || "").localeCompare(String(a.created_at || ""));
           }).slice(0, chobiLimit);
         }
+        renderHomeChobi(rows, true);
         renderChobiFeed(feedRows);
         loadMyChobi();
         // শেয়ার করা লিংকে নির্দিষ্ট ছবি থাকলে সেখানে যাওয়া
@@ -6865,7 +6859,7 @@ route();
             }, 150);
           }
         }
-      }).catch(function(){ renderChobiFeed(rows); loadMyChobi(); });
+      }).catch(function(){ renderHomeChobi(rows, true); renderChobiFeed(rows); loadMyChobi(); });
     }).catch(function(){
       if (msg) msg.textContent = DB_OFF_MSG;
     });
@@ -6889,8 +6883,8 @@ route();
         });
       }).catch(function(){ myWrap.style.display = "none"; });
   }
-  function loadChobiComments(postId){
-    var box = document.getElementById("chobiComments-" + postId);
+  function loadChobiComments(postId, boxEl){
+    var box = boxEl || document.getElementById("chobiComments-" + postId);
     if (!box || !sb) return;
     box.style.display = "";
     box.innerHTML = '<p style="color:var(--muted);margin:0">কমেন্ট লোড হচ্ছে…</p>';
@@ -7128,22 +7122,26 @@ route();
           chobiLikes[likeId] = (chobiLikes[likeId] || 0) + 1;
         }
         like.disabled = false;
-        like.classList.toggle("liked", !likedNow);
-        like.setAttribute("aria-pressed", likedNow ? "false" : "true");
-        like.innerHTML = heartSvg(!likedNow) + "লাইক · " + bnNum(chobiLikes[likeId]);
+        document.querySelectorAll('[data-chobi-like="' + likeId + '"]').forEach(function(b){
+          b.classList.toggle("liked", !likedNow);
+          b.setAttribute("aria-pressed", likedNow ? "false" : "true");
+          b.innerHTML = heartSvg(!likedNow) + "লাইক · " + bnNum(chobiLikes[likeId]);
+        });
       }).catch(function(){ like.disabled = false; });
       return;
     }
     var commentsBtn = t.closest("[data-chobi-comments]");
     if (commentsBtn) {
       var cid = commentsBtn.getAttribute("data-chobi-comments");
-      var cbox = document.getElementById("chobiComments-" + cid);
-      if (chobiOpenComments[cid]) {
+      var cCard = commentsBtn.closest("article");
+      var cbox = (cCard && cCard.querySelector(".chobiComments"))
+        || document.getElementById("chobiComments-" + cid);
+      if (cbox && cbox.style.display !== "none" && cbox.innerHTML) {
         chobiOpenComments[cid] = false;
-        if (cbox) cbox.style.display = "none";
+        cbox.style.display = "none";
       } else {
         chobiOpenComments[cid] = true;
-        loadChobiComments(cid);
+        loadChobiComments(cid, cbox);
       }
       return;
     }
@@ -7281,7 +7279,8 @@ route();
     var postId = form.getAttribute(isReplyForm ? "data-chobi-reply-form" : "data-chobi-comment-form");
     var parentId = isReplyForm ? form.getAttribute("data-parent") : null;
     var input = form.querySelector("input");
-    var msg = document.getElementById(isReplyForm
+    var msg = (form.parentNode && form.parentNode.querySelector(".formMsg"))
+      || document.getElementById(isReplyForm
       ? "chobiReplyMsg-" + parentId : "chobiCommentMsg-" + postId);
     var body = input ? input.value.trim() : "";
     if (!currentUser) { location.hash = "#/account"; return; }
@@ -7997,12 +7996,12 @@ route();
     bellCounts.pending = pending;
     bellCounts.requests = (isReviewer() && approvalCounts) ? approvalCounts.pending : 0;
     var total = bellCounts.blood + bellCounts.news + bellCounts.pending + bellCounts.requests;
-    var badge = $("bellBadge");
+    var badge = $("mnNotifBadge");
     if (badge) {
       badge.textContent = total > 99 ? "৯৯+" : bnNum(total);
       badge.style.display = total ? "" : "none";
     }
-    var bell = $("bellBtn");
+    var bell = $("mnNotifBtn");
     if (bell) bell.setAttribute("aria-label",
       total ? "নোটিফিকেশন, " + bnNum(total) + "টি নতুন" : "নোটিফিকেশন");
   }
@@ -8022,8 +8021,7 @@ route();
       updateBellBadge();
     }).catch(function(){});
   }
-  if ($("bellBtn")) $("bellBtn").addEventListener("click", function(ev){
-    ev.preventDefault();
+  window.openBellModal = function(){
     var rows = "";
     if (bellCounts.blood) rows += '<a class="notifRow" href="#/blood" onclick="closeModal()"><span>জরুরি রক্তের অনুরোধ</span><b>' + bnNum(bellCounts.blood) + "</b></a>";
     if (bellCounts.news) rows += '<a class="notifRow" href="#/news" onclick="closeModal()"><span>নতুন গ্রামের খবর</span><b>' + bnNum(bellCounts.news) + "</b></a>";
@@ -8036,7 +8034,7 @@ route();
     try { localStorage.setItem("tamta-news-seen", new Date().toISOString()); } catch (e) {}
     bellCounts.news = 0;
     updateBellBadge();
-  });
+  };
 
   function loadBatch2Lists(){
     loadList("businesses");
@@ -8256,10 +8254,7 @@ html body,html body *{font-family:"Tiro Bangla",serif!important}
   function watchFeed(){}
   /* নোটিফিকেশন ব্যাজ: উপরের বেলের আসল সংখ্যারই প্রতিচ্ছবি */
   function syncNotifBadge(){
-    var src=document.getElementById("bellBadge"),dst=document.getElementById("mnNotifBadge");
-    if(!src||!dst)return;
-    dst.textContent=src.textContent;
-    dst.style.display=(src.style.display!=="none"&&src.textContent)?"":"none";
+    /* ব্যাজ এখন সরাসরি নিচের ট্যাবেই বসে (mnNotifBadge) */
   }
   /* ফ্রেন্ড রিকোয়েস্ট ও অপঠিত মেসেজের আসল সংখ্যা */
   function loadCounts(){
@@ -8297,9 +8292,12 @@ html body,html body *{font-family:"Tiro Bangla",serif!important}
     });
   });
   var notifBtn=document.getElementById("mnNotifBtn");
-  if(notifBtn)notifBtn.addEventListener("click",function(){openHeader("bellBtn","notifications",0);});
-  var bellBadge=document.getElementById("bellBadge");
-  if(bellBadge)new MutationObserver(syncNotifBadge).observe(bellBadge,{attributes:true,childList:true,characterData:true,subtree:true});
+  if(notifBtn)notifBtn.addEventListener("click",function(){
+    activate("notifications");
+    if(window.openTamtaNotifications)window.openTamtaNotifications();
+    else if(window.openBellModal)window.openBellModal();
+    else location.hash="#/account";
+  });
   function refresh(){mark();watchFeed();syncNotifBadge();loadCounts();}
   window.addEventListener("hashchange",refresh);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh();});
@@ -8913,7 +8911,7 @@ function loadUnread(){
     .eq("user_id",me.id).eq("is_read",false).then(function(res){
       if(res.error) return;
       unreadCount=res.count||0;
-      var badge=$("bellBadge");
+      var badge=$("mnNotifBadge");
       if(badge&&unreadCount){ badge.textContent=unreadCount>99?"৯৯+":T.bnNum(unreadCount); badge.style.display=""; }
     }).catch(function(){});
 }
@@ -9334,7 +9332,7 @@ function authorIdOf(el){
 }
 function reorderFeed(){
   if(!Object.keys(followedSet).length) return;
-  [["chobiFeed",".chobiCard"],["homeChobi",".homeChobiItem"]].forEach(function(pair){
+  [["chobiFeed",".chobiCard"],["homeChobi",".chobiCard"]].forEach(function(pair){
     var box=$(pair[0]); if(!box) return;
     var items=Array.prototype.slice.call(box.querySelectorAll(pair[1]));
     if(items.length<2) return;
@@ -9356,10 +9354,12 @@ function init(){
   sb=T.sb; me=T.getUser();
   skeleton($("chobiFeed"),3); skeleton($("homeChobi"),2);
   enhanceComposer(); lightboxHook(); refreshSocial();
-  var bell=$("bellBtn");
-  if(bell) bell.addEventListener("click",function(ev){
-    if(me){ ev.preventDefault(); ev.stopImmediatePropagation(); openNotifications(); }
-  },true);
+  window.openTamtaNotifications=function(){
+    me=T.getUser();
+    if(me) openNotifications();
+    else if(window.openBellModal) window.openBellModal();
+    else needLogin();
+  };
   var gs=$("globalSearch");
   if(gs) gs.addEventListener("input",socialSearch);
   document.addEventListener("input",mentionHook);
