@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-26-fb-card-remove-v1">
+<meta name="tamta-version" content="2026-12-26-tab-fix-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1126,6 +1126,16 @@ details.card summary{font-size:16px}
  .iconBtn{width:32px!important;height:32px!important}
  .langBtn{min-width:30px;height:30px}
 }
+</style>
+<style id="mobile-tab-fix">
+/* Bottom tabs must always receive taps: above toast/chat, nothing invisible over them */
+.mobileNav{z-index:4500!important;pointer-events:auto!important}
+.mobileNav a{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:56px}
+.mobileNav a svg,.mobileNav a span,.mobileNav a img{pointer-events:none!important}
+.mobileNav a.active{background:var(--gold)!important;color:var(--navy)!important}
+.toast{pointer-events:none!important}
+@media(max-width:900px){#tamtaChatBtn{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:4400!important}}
+#loader.done{display:none!important;pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -7617,7 +7627,7 @@ route();
         else view.insertBefore(div, view.firstChild);
       }
       var hidden = r.is_visible === false
-        && ["home","account","profile"].indexOf(r.section_key) < 0;
+        && ["home","account","profile","chobighor","seba","gram"].indexOf(r.section_key) < 0;
       document.querySelectorAll('#mainNav a[data-view="' + r.section_key + '"], .mobileNav a[href="#/' + r.section_key + '"]')
         .forEach(function(a){ a.style.display = hidden && !isReviewer() ? "none" : ""; });
     });
@@ -7626,7 +7636,7 @@ route();
     if (!siteSectionRows || isReviewer()) return;
     var id = (location.hash.replace("#/","").replace("#","") || "home").split("?")[0];
     var row = siteSectionRows.filter(function(r){ return r.section_key === id; })[0];
-    if (row && row.is_visible === false && ["home","account","profile"].indexOf(id) < 0) {
+    if (row && row.is_visible === false && ["home","account","profile","chobighor","seba","gram"].indexOf(id) < 0) {
       if (window.toast) toast("এই অংশটি সাময়িক বন্ধ আছে।");
       location.hash = "#/";
     }
@@ -9136,5 +9146,27 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 </script>
 
 
+<script>
+/* Bottom tab fix: direct tap handling so home/chobighor/seba/gram/profile always open */
+(function(){
+  var TABS={home:'#/',chobighor:'#/chobighor',seba:'#/seba',gram:'#/gram',profile:'#/profile'};
+  function show(id){
+    var view=document.getElementById('view-'+id); if(!view) id='home';
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='view-'+id);});
+    document.querySelectorAll('.mobileNav a').forEach(function(a){a.classList.toggle('active',a.dataset.tab===id);});
+    document.querySelectorAll('#mainNav a').forEach(function(a){a.classList.toggle('active',a.dataset.view===id);});
+    window.scrollTo({top:0,left:0,behavior:'auto'});
+    if(id==='profile'&&window.loadProfilePage)window.loadProfilePage();
+  }
+  document.addEventListener('click',function(ev){
+    var a=ev.target&&ev.target.closest?ev.target.closest('.mobileNav a[data-tab]'):null;
+    if(!a)return;
+    var id=a.dataset.tab; if(!TABS[id])return;
+    ev.preventDefault(); ev.stopPropagation();
+    if(location.hash!==TABS[id]){ try{history.pushState(null,'',TABS[id]);}catch(e){location.hash=TABS[id];} }
+    show(id);
+  },true);
+})();
+</script>
 </body>
 </html>
