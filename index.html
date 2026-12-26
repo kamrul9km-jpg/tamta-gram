@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-admin-panel-v1">
+<meta name="tamta-version" content="2026-12-27-admin-tabs-scroll-v2">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1180,6 +1180,12 @@ body{padding-bottom:72px}
 <style id="admin-panel-one-place-style">
 /* অ্যাডমিন প্যানেল: এক অপশন, মোবাইল-ডেস্কটপ দুটোতেই সহজ */
 #view-admin #adminPanel{margin-top:0}
+/* ট্যাব সিরিয়ালে এক সারিতে: মোবাইলের সাধারণ nav কলাম নিয়ম এখানে চলবে না */
+#view-admin .adminTabs{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;position:sticky;top:var(--headerH,120px);z-index:900;max-height:76px;padding:10px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#view-admin .adminTabs::-webkit-scrollbar{display:none}
+#view-admin .adminTabBtn{flex:0 0 auto!important;width:auto!important;justify-content:center}
+#view-admin .adminSummaryCard{cursor:pointer}
+body.adminView .adminFab{display:none!important}
 #adminGateMsg{margin:0 0 14px}
 .adminFab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2100;display:none;align-items:center;gap:9px;background:var(--navy);color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:12px 18px;font-weight:800;font-size:15.5px;text-decoration:none;box-shadow:0 10px 28px rgba(23,37,61,.35);min-height:52px}
 .adminFab.on{display:inline-flex}
@@ -1189,8 +1195,6 @@ body{padding-bottom:72px}
 @keyframes adminFabPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 @media(min-width:901px){
  .adminFab{bottom:24px;right:24px}
- #view-admin .adminTabs{flex-wrap:wrap;overflow:visible}
- #view-admin .adminTabBtn{flex:1 1 180px;justify-content:center}
  #view-admin .adminSummaryGrid{grid-template-columns:repeat(4,1fr)}
 }
 @media(max-width:640px){
@@ -10715,7 +10719,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   window.__tamtaAdminBadgeRefresh=function(){refresh(true);};
   document.addEventListener("DOMContentLoaded",function(){refresh(true);});
-  window.addEventListener("hashchange",function(){refresh(false);});
+  function markView(){document.body.classList.toggle("adminView",(location.hash||"").indexOf("#/admin")===0);}
+  window.addEventListener("hashchange",function(){markView();refresh(false);});
+  markView();
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh(true);});
   setInterval(function(){refresh(false);},45000);
   setTimeout(function(){refresh(true);},1500);
