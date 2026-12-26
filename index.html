@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-admin-sidebar-v3">
+<meta name="tamta-version" content="2026-12-27-admin-dash-cards-v4">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1206,6 +1206,14 @@ body.adminView .adminFab{display:none!important}
  #view-admin .adminMain{min-width:0}
 }
 @media(max-width:900px){#view-admin .adminLayout{display:block}}
+.dashCards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 4px}
+.dashCard{background:var(--navy);border:1px solid var(--gold);border-radius:16px;padding:16px;color:#F2EEE3;text-align:left;font-family:inherit;width:100%}
+.dashCard svg{width:24px;height:24px;color:var(--gold)}
+.dashCard b{display:block;font-size:28px;line-height:1.25;color:#fff;font-family:"Tiro Bangla",serif;font-weight:400}
+.dashCard span{color:#D8DEE9;font-size:14px}
+button.dashCard{cursor:pointer}
+@media(max-width:640px){.dashCards{grid-template-columns:1fr 1fr;gap:8px}.dashCard{padding:12px}.dashCard b{font-size:23px}}
+
 
 #adminGateMsg{margin:0 0 14px}
 .adminFab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2100;display:none;align-items:center;gap:9px;background:var(--navy);color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:12px 18px;font-weight:800;font-size:15.5px;text-decoration:none;box-shadow:0 10px 28px rgba(23,37,61,.35);min-height:52px}
@@ -2192,6 +2200,7 @@ body.adminView .adminFab{display:none!important}
 </div>
 <div class="formMsg" id="adminMsg" aria-live="polite"></div>
 <div id="adminSectionSummary">
+<div class="dashCards" id="dashCards"></div>
 <div class="adminStats" id="adminStats"></div>
 <div class="visitorBox" id="approvalBox">
 <h4>অনুমোদনের অনুরোধ</h4>
@@ -3769,6 +3778,25 @@ route();
       }, function(){});
     } catch (e) {}
   }
+  var visitorDash = null, dashPendingPosts = null;
+  function renderDashCards(){
+    var box = $("dashCards"); if (!box) return;
+    var v = visitorDash, req = approvalCounts;
+    function card(icon, num, label, goto){
+      var inner = icon + "<b>" + (num === null ? "…" : bnNum(num)) + "</b><span>" + label + "</span>";
+      return goto ? '<button class="dashCard" type="button" data-goto-section="' + goto + '">' + inner + "</button>"
+                  : '<div class="dashCard">' + inner + "</div>";
+    }
+    var iEye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var iUsers = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.5M18.5 14.7c1.8.8 3 2.4 3 5.3"/></svg>';
+    var iReq = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4.5"/></svg>';
+    var iPost = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    box.innerHTML =
+      card(iEye, v ? (v.today_visitors || 0) : null, "আজকের ভিজিটর")
+      + card(iUsers, v ? (v.total_visitors || 0) : null, "মোট ভিজিটর")
+      + card(iReq, req ? req.pending : null, "অনুরোধ বাকি", "requests")
+      + card(iPost, dashPendingPosts, "যাচাই বাকি পোস্ট", "photo_posts");
+  }
   function loadVisitorStats(){
     var box = $("visitorStats");
     if (!box || !sb || !currentUser || !canManage()) return;
@@ -3780,6 +3808,7 @@ route();
         return;
       }
       var s = res.data;
+      visitorDash = s; renderDashCards();
       var days = Array.isArray(s.last_7_days) ? s.last_7_days : [];
       var maxViews = 0;
       days.forEach(function(d){ maxViews = Math.max(maxViews, Number(d.views) || 0); });
@@ -4309,6 +4338,7 @@ route();
       adminAllItems = items;
       adminItems = {};
       items.forEach(function(it){ adminItems[it.cfg.table + ":" + it.row.id] = it; });
+      dashPendingPosts = totalPending; renderDashCards();
       if (stats) {
         stats.innerHTML =
           '<div class="adminStat"><b>' + bnNum(totalPending) + '</b><span>যাচাই বাকি</span></div>'
@@ -4414,6 +4444,7 @@ route();
         pending: approvalCache.filter(function(r){ return r.status === "pending"; }).length,
         total: approvalCache.length
       };
+      renderDashCards();
       var st2 = $("approvalStats");
       if (st2) {
         st2.innerHTML = '<div class="adminStats">'
@@ -5082,6 +5113,10 @@ route();
     if (btn) setAdminSection(btn.getAttribute("data-goto-section"), true);
   });
   if ($("loginStatsBox")) $("loginStatsBox").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-goto-section]") : null;
+    if (btn) setAdminSection(btn.getAttribute("data-goto-section"), true);
+  });
+  if ($("dashCards")) $("dashCards").addEventListener("click", function(ev){
     var btn = ev.target.closest ? ev.target.closest("[data-goto-section]") : null;
     if (btn) setAdminSection(btn.getAttribute("data-goto-section"), true);
   });
