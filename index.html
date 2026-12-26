@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-26-tab-fix-v1">
+<meta name="tamta-version" content="2026-12-26-post-composer-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1126,16 +1126,6 @@ details.card summary{font-size:16px}
  .iconBtn{width:32px!important;height:32px!important}
  .langBtn{min-width:30px;height:30px}
 }
-</style>
-<style id="mobile-tab-fix">
-/* Bottom tabs must always receive taps: above toast/chat, nothing invisible over them */
-.mobileNav{z-index:4500!important;pointer-events:auto!important}
-.mobileNav a{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:56px}
-.mobileNav a svg,.mobileNav a span,.mobileNav a img{pointer-events:none!important}
-.mobileNav a.active{background:var(--gold)!important;color:var(--navy)!important}
-.toast{pointer-events:none!important}
-@media(max-width:900px){#tamtaChatBtn{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:4400!important}}
-#loader.done{display:none!important;pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -6429,6 +6419,12 @@ route();
         +'</div><span class="chobiCount">'+bnNum(1)+" / "+bnNum(urls.length)+'</span>'
         +'<span class="chobiDots">'+urls.map(function(u,i){return '<i class="'+(i===0?"on":"")+'"></i>';}).join("")+"</span></div>";
     }
+    if(!p.photo_url){
+      var bg=p.bg_color||"linear-gradient(135deg,#17253D,#D9A441)";
+      var extra="";
+      if(p.event_title) extra+='<div style="font-size:20px;font-weight:700;margin-top:10px">'+esc(p.event_title)+(p.event_at?'<div style="font-size:15px;font-weight:400">'+esc(bnDate(p.event_at))+"</div>":"")+"</div>";
+      return '<div class="chobiTextPost" style="background:'+esc(bg)+'"><div>'+esc(p.caption)+"</div>"+extra+"</div>";
+    }
     return '<img class="chobiImg" src="'+esc(p.photo_url)+'" alt="'+esc(p.caption)
       +'" loading="lazy" data-chobi-zoom="'+esc(p.id)+'" onerror="this.style.display=\'none\'">';
   }
@@ -6482,6 +6478,8 @@ route();
     var metaParts = [];
     if (para) metaParts.push(para);
     if (p.place_name && p.place_name !== para) metaParts.push(p.place_name);
+    if (p.feeling) metaParts.push("অনুভূতি: " + p.feeling);
+    if (Array.isArray(p.tagged_names) && p.tagged_names.length) metaParts.push("সঙ্গে " + p.tagged_names.join(", "));
     if (p.created_at) metaParts.push(bnRelative(p.created_at));
     if (p.category) metaParts.push(p.category);
     return '<article class="chobiCard" id="chobi-' + esc(p.id) + '">'
@@ -6491,7 +6489,7 @@ route();
       + verifiedTickHtml(p.owner_id)
       + '<div class="chobiAuthorMeta">' + esc(metaParts.join(" · ")) + "</div></div>"
       + statusNote + "</div>"
-      + '<div class="chobiCaptionWrap"><p class="chobiCaption">' + esc(p.caption) + "</p></div>"
+      + (p.photo_url || p.video_url ? '<div class="chobiCaptionWrap"><p class="chobiCaption">' + esc(p.caption) + "</p></div>" : "")
       + chobiMediaHtml(p)
       + '<div class="chobiBody">' + actions + "</div></article>";
   }
@@ -7627,7 +7625,7 @@ route();
         else view.insertBefore(div, view.firstChild);
       }
       var hidden = r.is_visible === false
-        && ["home","account","profile","chobighor","seba","gram"].indexOf(r.section_key) < 0;
+        && ["home","account","profile"].indexOf(r.section_key) < 0;
       document.querySelectorAll('#mainNav a[data-view="' + r.section_key + '"], .mobileNav a[href="#/' + r.section_key + '"]')
         .forEach(function(a){ a.style.display = hidden && !isReviewer() ? "none" : ""; });
     });
@@ -7636,7 +7634,7 @@ route();
     if (!siteSectionRows || isReviewer()) return;
     var id = (location.hash.replace("#/","").replace("#","") || "home").split("?")[0];
     var row = siteSectionRows.filter(function(r){ return r.section_key === id; })[0];
-    if (row && row.is_visible === false && ["home","account","profile","chobighor","seba","gram"].indexOf(id) < 0) {
+    if (row && row.is_visible === false && ["home","account","profile"].indexOf(id) < 0) {
       if (window.toast) toast("এই অংশটি সাময়িক বন্ধ আছে।");
       location.hash = "#/";
     }
@@ -8841,9 +8839,10 @@ function enhanceComposer(){
     if(!me){needLogin();return;}
     var caption=($("chobiCaption").value||"").trim();
     var files=Array.prototype.slice.call(inp.files||[]);
-    if(!files.length){err.textContent=t("ছবি বা ভিডিও বেছে নিন।","Choose photos or a video.");return;}
+    var extra=(window.__postExtra?window.__postExtra():{});
+    if(!files.length && !extra.bg_color && !extra.event_title){err.textContent=t("ছবি/ভিডিও বেছে নিন, অথবা রঙিন ব্যাকগ্রাউন্ড বেছে লেখা পোস্ট করুন।","Choose photos/video, or pick a colour background for a text post.");return;}
     if(caption.length<2){err.textContent=t("ছবির কথা লিখুন।","Write a caption.");return;}
-    if(!$("chobiConsent").checked){err.textContent=t("সম্মতিতে টিক দিন।","Please tick the consent box.");return;}
+    if(files.length && !$("chobiConsent").checked){err.textContent=t("সম্মতিতে টিক দিন।","Please tick the consent box.");return;}
     var videos=files.filter(function(f){return f.type.indexOf("video/")===0;});
     var images=files.filter(function(f){return f.type.indexOf("image/")===0;});
     if(videos.length&&images.length){err.textContent=t("এক পোস্টে ছবি ও ভিডিও একসাথে দেওয়া যাবে না।","Photos and video cannot go in the same post.");return;}
@@ -8854,11 +8853,14 @@ function enhanceComposer(){
     function finish(mediaUrls,videoUrl){
       var row={owner_id:me.id,caption:caption,category:$("chobiCategory").value,
         place_name:($("chobiPlace").value||"").trim()||null,
-        photo_url:mediaUrls[0]||videoUrl,consent_confirmed:true,
+        photo_url:mediaUrls[0]||videoUrl||null,consent_confirmed:true,
         status:T.isReviewer()?"approved":"pending"};
-      var full=Object.assign({},row,{media_urls:mediaUrls,video_url:videoUrl});
+      var full=Object.assign({},row,{media_urls:mediaUrls,video_url:videoUrl,
+        bg_color:extra.bg_color||null,feeling:extra.feeling||null,
+        tagged_ids:extra.tagged_ids||[],tagged_names:extra.tagged_names||[],
+        event_title:extra.event_title||null,event_at:extra.event_at||null});
       sb.from("photo_posts").insert(full).select("id,status").then(function(res){
-        if(res.error&&isMissing(res.error)&&(mediaUrls.length>1||videoUrl)){
+        if(res.error&&isMissing(res.error)&&(mediaUrls.length>1||videoUrl||extra.bg_color||extra.feeling||extra.event_title||(extra.tagged_ids||[]).length)){
           btn.disabled=false;
           msg.textContent=setupMsg(); return;
         }
@@ -8892,6 +8894,8 @@ function enhanceComposer(){
           finish([],url);
         });
       });
+    } else if(!images.length){
+      finish([],null);
     } else {
       Promise.all(images.map(function(f){return T.uploadPhoto(f,"photo_posts");}))
         .then(function(urls){
@@ -9146,27 +9150,189 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 </script>
 
 
+<style id="fb-composer-style">
+.chobiTextPost{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:26px;font-weight:700;line-height:1.5;padding:28px 20px;border-radius:14px;margin:10px 14px}
+.fbComp{background:var(--surface);border-radius:16px}
+.fbCompHead{display:flex;gap:12px;align-items:center}
+.fbPublic{display:inline-block;background:var(--surface2);border-radius:8px;padding:2px 10px;font-size:13px;color:var(--muted)}
+#chobiCaption.fbThink{border:none!important;font-size:22px;min-height:110px;resize:vertical;background:transparent}
+#chobiCaption.fbThink:focus{outline:none;box-shadow:none}
+.fbColors{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
+.fbColor{width:38px;height:38px;border-radius:9px;border:2px solid var(--border);flex:none;cursor:pointer}
+.fbColor.on{outline:3px solid var(--gold)}
+.fbOpt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--border);padding:14px 4px;font-size:17px;color:var(--text);cursor:pointer;font-family:inherit}
+.fbOpt svg{width:28px;height:28px;flex:none}
+.fbOpt small{margin-left:auto;color:var(--muted)}
+.fbPanel{display:none;padding:10px 4px;border-top:1px solid var(--border)}
+.fbPanel.on{display:block}
+.fbChips{display:flex;flex-wrap:wrap;gap:8px}
+.fbChip{border:1px solid var(--border);background:var(--surface2);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--text);font-family:inherit}
+.fbChip.on{background:var(--navy);color:var(--gold)}
+.galleryPickBtn{display:inline-flex;align-items:center;gap:10px;background:var(--surface2);border:2px dashed #45bd62;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:700;color:var(--text)}
+.galleryPickBtn svg{width:30px;height:30px}
+.galleryPickName{color:var(--muted);font-size:14px}
+input[type=file].galleryHidden{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+</style>
 <script>
-/* Bottom tab fix: direct tap handling so home/chobighor/seba/gram/profile always open */
 (function(){
-  var TABS={home:'#/',chobighor:'#/chobighor',seba:'#/seba',gram:'#/gram',profile:'#/profile'};
-  function show(id){
-    var view=document.getElementById('view-'+id); if(!view) id='home';
-    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='view-'+id);});
-    document.querySelectorAll('.mobileNav a').forEach(function(a){a.classList.toggle('active',a.dataset.tab===id);});
-    document.querySelectorAll('#mainNav a').forEach(function(a){a.classList.toggle('active',a.dataset.view===id);});
-    window.scrollTo({top:0,left:0,behavior:'auto'});
-    if(id==='profile'&&window.loadProfilePage)window.loadProfilePage();
+"use strict";
+function $(id){return document.getElementById(id);}
+function lang(){try{return localStorage.getItem("tamta-lang")==="en"?"en":"bn";}catch(e){return "bn";}}
+function t(bn,en){return lang()==="en"?en:bn;}
+var gallerySvg='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#45bd62"/><circle cx="8.5" cy="10" r="2" fill="#fff"/><path d="M4 19l5.5-6 3.5 3.5L17 12l3 3.5V19z" fill="#fff"/></svg>';
+function wrapFileInputs(root){
+  (root||document).querySelectorAll('input[type="file"]').forEach(function(inp){
+    if(inp.dataset.galleryWrapped) return;
+    inp.dataset.galleryWrapped="1";
+    var btn=document.createElement("label");
+    btn.className="galleryPickBtn";
+    if(inp.id) btn.htmlFor=inp.id;
+    btn.innerHTML=gallerySvg+"<span>"+t("ছবি বেছে নিন","Choose photo")+"</span>";
+    var name=document.createElement("span"); name.className="galleryPickName";
+    inp.classList.add("galleryHidden");
+    inp.parentNode.insertBefore(btn,inp);
+    inp.parentNode.insertBefore(name,inp.nextSibling);
+    inp.addEventListener("change",function(){
+      var n=(inp.files||[]).length;
+      name.textContent=n?(" "+n+" "+t("টি ফাইল বেছে নেওয়া হয়েছে","file(s) chosen")):"";
+    });
+  });
+}
+var state={bg:null,feeling:null,tagged:[],eventTitle:null,eventAt:null};
+window.__postExtra=function(){return{bg_color:state.bg,feeling:state.feeling,
+  tagged_ids:state.tagged.map(function(x){return x.id;}),
+  tagged_names:state.tagged.map(function(x){return x.name;}),
+  event_title:state.eventTitle,event_at:state.eventAt};};
+function build(){
+  var card=$("chobiComposerCard"); if(!card||card.dataset.fb) return;
+  card.dataset.fb="1"; card.classList.add("fbComp");
+  var cap=$("chobiCaption");
+  cap.classList.add("fbThink"); cap.placeholder=t("কী ভাবছেন?","What's on your mind?");
+  cap.rows=4;
+  var who=$("chobiComposerWho");
+  if(who){who.classList.add("fbCompHead");}
+  // move caption right after who/note
+  var note=$("chobiComposerNote");
+  if(note&&cap) note.after(cap);
+  var colors=[["", "#fff"],["linear-gradient(135deg,#c13584,#833ab4)",""],["#e41e3f",""],["#111",""],["linear-gradient(135deg,#405de6,#c13584)",""],["#8a3ffc",""],["linear-gradient(135deg,#f9a825,#e65100)",""],["linear-gradient(135deg,#17253D,#D9A441)",""],["#0a7d42",""]];
+  var bar=document.createElement("div"); bar.className="fbColors";
+  bar.innerHTML=colors.map(function(c,i){
+    return '<button type="button" class="fbColor'+(i===0?" on":"")+'" data-bg="'+c[0]+'" style="background:'+(c[0]||"#fff")+'" aria-label="রঙ"></button>';
+  }).join("");
+  cap.after(bar);
+  bar.querySelectorAll(".fbColor").forEach(function(b){
+    b.onclick=function(){
+      bar.querySelectorAll(".fbColor").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on"); state.bg=b.dataset.bg||null;
+      cap.style.background=state.bg||""; cap.style.color=state.bg?"#fff":"";
+      cap.style.borderRadius=state.bg?"14px":""; cap.style.textAlign=state.bg?"center":"";
+      cap.style.padding=state.bg?"28px 16px":"";
+    };
+  });
+  var list=document.createElement("div");
+  function opt(id,icon,label){
+    return '<button type="button" class="fbOpt" data-panel="'+id+'">'+icon+"<span>"+label+'</span><small id="fbSum-'+id+'"></small></button>'
+      +'<div class="fbPanel" id="fbPanel-'+id+'"></div>';
   }
-  document.addEventListener('click',function(ev){
-    var a=ev.target&&ev.target.closest?ev.target.closest('.mobileNav a[data-tab]'):null;
-    if(!a)return;
-    var id=a.dataset.tab; if(!TABS[id])return;
-    ev.preventDefault(); ev.stopPropagation();
-    if(location.hash!==TABS[id]){ try{history.pushState(null,'',TABS[id]);}catch(e){location.hash=TABS[id];} }
-    show(id);
-  },true);
+  var ic={
+    photo:gallerySvg,
+    tag:'<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4" fill="#1877f2"/><path d="M2 21c0-4 3.5-6 8-6s8 2 8 6z" fill="#1877f2"/><path d="M19 8v6M16 11h6" stroke="#1877f2" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    loc:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z" fill="#e41e3f"/><circle cx="12" cy="10" r="2.8" fill="#fff"/></svg>',
+    feel:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f7b928"/><circle cx="8.5" cy="10" r="1.4" fill="#5b4a00"/><circle cx="15.5" cy="10" r="1.4" fill="#5b4a00"/><path d="M7 14.5c1.5 2 3.2 3 5 3s3.5-1 5-3" stroke="#5b4a00" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+    event:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#e41e3f"/><rect x="3" y="5" width="18" height="5" fill="#b3122f"/><circle cx="8" cy="14" r="1.6" fill="#fff"/><circle cx="12" cy="14" r="1.6" fill="#fff"/><circle cx="16" cy="14" r="1.6" fill="#fff"/></svg>'
+  };
+  list.innerHTML=
+    opt("photo",ic.photo,t("ফটো/ভিডিও","Photo/video"))
+    +opt("tag",ic.tag,t("লোকেদের ট্যাগ করুন","Tag people"))
+    +opt("loc",ic.loc,t("লোকেশন যোগ করুন","Add location"))
+    +opt("feel",ic.feel,t("অনুভূতি/অ্যাক্টিভিটি","Feeling/activity"))
+    +opt("event",ic.event,t("ইভেন্ট তৈরি করুন","Create event"));
+  var submit=$("chobiSubmit");
+  submit.textContent=t("পোস্ট করুন","Post");
+  submit.before(list);
+  // photo panel: move existing photo pick + category + consent here
+  var pp=$("fbPanel-photo");
+  var pick=document.querySelector("#chobiComposerCard .photoPick");
+  if(pick) pp.appendChild(pick);
+  ["chobiCategory","chobiConsent"].forEach(function(id){
+    var el=$(id); if(!el) return;
+    var lab=card.querySelector('label[for="'+id+'"]');
+    if(lab) pp.appendChild(lab);
+    pp.appendChild(el.closest("label")||el);
+  });
+  // location panel: move place input
+  var lp=$("fbPanel-loc"), place=$("chobiPlace");
+  if(place){var pl=card.querySelector('label[for="chobiPlace"]'); if(pl)lp.appendChild(pl); lp.appendChild(place);
+    place.addEventListener("input",function(){$("fbSum-loc").textContent=place.value;});}
+  // feeling panel
+  var feelings=["খুশি","আলহামদুলিল্লাহ","কৃতজ্ঞ","গর্বিত","আশাবাদী","শান্ত","উৎসাহী","দোয়া চাই"];
+  $("fbPanel-feel").innerHTML='<div class="fbChips">'+feelings.map(function(f){
+    return '<button type="button" class="fbChip" data-feel="'+f+'">'+f+"</button>";}).join("")+"</div>";
+  $("fbPanel-feel").querySelectorAll("[data-feel]").forEach(function(b){
+    b.onclick=function(){
+      var on=b.classList.contains("on");
+      $("fbPanel-feel").querySelectorAll(".fbChip").forEach(function(x){x.classList.remove("on");});
+      state.feeling=on?null:b.dataset.feel;
+      if(!on)b.classList.add("on");
+      $("fbSum-feel").textContent=state.feeling||"";
+    };
+  });
+  // event panel
+  $("fbPanel-event").innerHTML='<label>'+t("ইভেন্টের নাম","Event name")+'</label><input id="fbEventTitle" maxlength="120" placeholder="'+t("যেমন: গ্রামের ফুটবল খেলা","e.g. Village football match")+'">'
+    +'<label>'+t("তারিখ ও সময়","Date and time")+'</label><input id="fbEventAt" type="datetime-local">';
+  function evSync(){
+    state.eventTitle=($("fbEventTitle").value||"").trim()||null;
+    state.eventAt=$("fbEventAt").value?new Date($("fbEventAt").value).toISOString():null;
+    $("fbSum-event").textContent=state.eventTitle||"";
+  }
+  $("fbEventTitle").addEventListener("input",evSync);
+  $("fbEventAt").addEventListener("change",evSync);
+  // tag panel
+  $("fbPanel-tag").innerHTML='<input id="fbTagSearch" placeholder="'+t("নাম লিখে খুঁজুন","Search by name")+'"><div id="fbTagResults" class="fbChips" style="margin-top:8px"></div><div id="fbTagChosen" class="fbChips" style="margin-top:8px"></div>';
+  var timer=null;
+  $("fbTagSearch").addEventListener("input",function(){
+    clearTimeout(timer); var q=this.value.trim(); if(q.length<2)return;
+    timer=setTimeout(function(){
+      var T=window.__tamta; if(!T||!T.sb)return;
+      T.sb.from("profiles").select("id,full_name,is_verified").ilike("full_name","%"+q+"%").limit(8)
+      .then(function(res){
+        $("fbTagResults").innerHTML=(res.data||[]).map(function(p){
+          return '<button type="button" class="fbChip" data-tag-id="'+p.id+'" data-tag-name="'+String(p.full_name||"").replace(/"/g,"")+'">'+String(p.full_name||"")+"</button>";
+        }).join("");
+        $("fbTagResults").querySelectorAll("[data-tag-id]").forEach(function(b){
+          b.onclick=function(){
+            if(state.tagged.length>=10)return;
+            if(!state.tagged.some(function(x){return x.id===b.dataset.tagId;}))
+              state.tagged.push({id:b.dataset.tagId,name:b.dataset.tagName});
+            renderTagged();
+          };
+        });
+      }).catch(function(){});
+    },350);
+  });
+  function renderTagged(){
+    $("fbTagChosen").innerHTML=state.tagged.map(function(x,i){
+      return '<button type="button" class="fbChip on" data-untag="'+i+'">'+x.name+" ✕</button>";}).join("");
+    $("fbSum-tag").textContent=state.tagged.map(function(x){return x.name;}).join(", ");
+    $("fbTagChosen").querySelectorAll("[data-untag]").forEach(function(b){
+      b.onclick=function(){state.tagged.splice(+b.dataset.untag,1);renderTagged();};
+    });
+  }
+  list.querySelectorAll(".fbOpt").forEach(function(b){
+    b.onclick=function(){
+      var p=$("fbPanel-"+b.dataset.panel);
+      var was=p.classList.contains("on");
+      list.querySelectorAll(".fbPanel").forEach(function(x){x.classList.remove("on");});
+      if(!was)p.classList.add("on");
+    };
+  });
+  wrapFileInputs(document);
+}
+function init(){build();wrapFileInputs(document);
+  new MutationObserver(function(){wrapFileInputs(document);}).observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
+
 </body>
 </html>
