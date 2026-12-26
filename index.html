@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-live-chat-icon-photo-v1">
+<meta name="tamta-version" content="2026-12-27-menu-settings-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -2070,6 +2070,11 @@ body{padding-bottom:72px}
 <div class="secHead"><h2 id="profilePhotosHead">দেওয়া ছবি</h2></div>
 <div class="formMsg" id="profilePhotosMsg" aria-live="polite"></div>
 <div class="profilePhotoGrid" id="profilePhotos"></div>
+</section>
+
+<section class="view" id="view-settings">
+<div class="secHead"><h2 id="settingsTitle">সেটিংস ও কার্যকলাপ</h2><p id="settingsSub">অ্যাকাউন্ট, নোটিফিকেশন, থিম, ভাষা — সব সেটিংস এক জায়গায়।</p></div>
+<div id="settingsBox" class="setWrap"></div>
 </section>
 
 <section class="view" id="view-account">
@@ -10105,6 +10110,197 @@ img{decoding:async}
       if(btn)btn.style.display="";
     }).observe(panel,{attributes:true,attributeFilter:["class"]});
   }
+})();
+</script>
+
+<style id="menu-settings-v1">
+/* থ্রি-লাইন মেনু স্ক্রল ঠিক: sticky header-এর ভিতরে লম্বা মেনুর নিজস্ব স্ক্রল */
+@media(max-width:900px){
+ #mainNav.open{max-height:calc(100dvh - 58px);overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:110px;scrollbar-width:thin}
+ body.menuOpen{overflow:hidden}
+}
+.setWrap{max-width:700px;margin:0 auto 40px}
+.setGroup{margin:22px 0 8px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.3px}
+.setList{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.setRow{display:flex;align-items:center;gap:13px;width:100%;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text);font:inherit;text-align:left;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.setRow:last-child{border-bottom:0}
+.setRow:hover{background:var(--surface2)}
+.setIcon{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--navy)}
+html[data-theme="dark"] .setIcon{background:var(--surface2);color:var(--gold)}
+.setIcon svg{width:19px;height:19px}
+.setTxt{flex:1;min-width:0}
+.setTxt b{display:block;font-size:15px;line-height:1.35}
+.setTxt small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+.setChev{flex:none;color:var(--muted);font-size:18px}
+.setSwitch{flex:none;width:48px;height:28px;border-radius:999px;background:var(--border);position:relative;transition:.2s}
+.setSwitch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:.2s}
+.setSwitch.on{background:#1877F2}
+.setSwitch.on::after{left:23px}
+.setSeg{flex:none;display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px}
+.setSeg button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer}
+.setSeg button.on{background:var(--gold);color:var(--mid)}
+.setDanger b{color:#C0392B}
+html[data-font="large"] body{font-size:17px}
+html[data-font="small"] body{font-size:14px}
+</style>
+<script>
+/* মেনু স্ক্রল + সেবায় বাদ থাকা অপশন + Instagram-ধাঁচের কার্যকরী সেটিংস */
+(function(){
+function lang(){try{return localStorage.getItem("tamta-lang")==="en"?"en":"bn";}catch(e){return "bn";}}
+function t(bn,en){return lang()==="en"?en:bn;}
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var ICON={
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+ key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5L20 3M16 7l3 3"/>',
+ swap:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>',
+ bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+ bell:'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
+ people:'<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.7-3.4 3.1-5.1 6.2-5.1s5.5 1.7 6.2 5.1"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 15.2c2.4.3 4.1 1.9 4.7 4.8"/>',
+ msg:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>',
+ chat:'<path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="7" rx="2"/><rect x="17.5" y="13" width="4" height="7" rx="2"/><path d="M19.5 20a3 3 0 0 1-3 2h-3"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+ font:'<path d="M5 20L12 4l7 16M7.5 14h9"/>',
+ data:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v2M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ pin:'<path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
+};
+function icon(k){return '<span class="setIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[k]||ICON.info)+'</svg></span>';}
+
+/* মেনু খোলা থাকলে পেছনের পাতা স্ক্রল বন্ধ, মেনু নিজে স্ক্রল হবে */
+var nav=document.getElementById("mainNav");
+if(nav&&window.MutationObserver){
+ new MutationObserver(function(){document.body.classList.toggle("menuOpen",nav.classList.contains("open"));})
+  .observe(nav,{attributes:true,attributeFilter:["class"]});
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&nav.classList.contains("open")){
+   nav.classList.remove("open");
+   var b=document.getElementById("menuBtn"); if(b)b.setAttribute("aria-expanded","false");
+  }
+ });
+}
+/* মেনুতে সেটিংস */
+function paintMenuSettings(){
+ if(!nav)return;
+ var a=document.getElementById("navSettingsLink");
+ if(!a){a=document.createElement("a");a.id="navSettingsLink";a.href="#/settings";a.dataset.view="settings";nav.appendChild(a);}
+ a.textContent=t("সেটিংস","Settings");
+ a.classList.toggle("active",location.hash.indexOf("#/settings")===0);
+}
+/* সেবায় বাদ থাকা অপশন: সবার আইডি, মেসেজ, লোকেশন, অ্যাকাউন্ট, প্রোফাইল, সেটিংস */
+function paintSebaExtra(){
+ var view=document.getElementById("view-seba"); if(!view)return;
+ var lists=view.querySelectorAll(".folderList"); if(!lists.length)return;
+ var list=lists[lists.length-1];
+ var old=list.querySelectorAll(".sebaExtraRow"); old.forEach(function(x){x.remove();});
+ var rows=[
+  ["people","people",t("সবার আইডি","All IDs"),t("ফ্রেন্ড ও ফলো করুন","Add friends and follow")],
+  ["messages","msg",t("মেসেজ","Messages"),t("ফ্রেন্ডদের সঙ্গে চ্যাট","Chat with friends")],
+  ["gram","pin",t("লোকেশন","Location"),t("মানচিত্র ও প্রতিষ্ঠান","Map and institutions")],
+  ["account","key",t("অ্যাকাউন্ট","Account"),t("লগইন ও অ্যাকাউন্ট বদলান","Log in and switch account")],
+  ["profile","user",t("আমার প্রোফাইল","My profile"),t("নাম, ছবি ও আমার পোস্ট","Name, photo and my posts")],
+  ["settings","gear",t("সেটিংস","Settings"),t("থিম, ভাষা ও সব সেটিংস","Theme, language and all settings")]
+ ];
+ rows.forEach(function(r){
+  var a=document.createElement("a");
+  a.className="folderRow sebaExtraRow"; a.href="#/"+r[0];
+  a.innerHTML='<span class="folderIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[r[1]]+'</svg></span><span class="folderTxt"><b>'+esc(r[2])+'</b><small>'+esc(r[3])+'</small></span><span class="emgChev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>';
+  list.appendChild(a);
+ });
+}
+/* লেখার মাপ ও ডাটা সেভার: সংরক্ষিত পছন্দ প্রয়োগ */
+function applyPrefs(){
+ var f="normal",d="0";
+ try{f=localStorage.getItem("tamta-font")||"normal";d=localStorage.getItem("tamta-datasaver")||"0";}catch(e){}
+ document.documentElement.dataset.font=f;
+ document.documentElement.dataset.datasaver=d;
+ if(d==="1"){
+  document.querySelectorAll("img").forEach(function(im){if(!im.complete){im.loading="lazy";im.decoding="async";}});
+ }
+}
+function rowLink(href,ic,title,sub){
+ return '<a class="setRow" href="'+href+'">'+icon(ic)+'<span class="setTxt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="setChev" aria-hidden="true">›</span></a>';
+}
+function rowBtn(act,ic,title,sub,extra){
+ return '<button type="button" class="setRow" data-set-act="'+act+'">'+icon(ic)+'<span class="setTxt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(extra||'<span class="setChev" aria-hidden="true">›</span>')+'</button>';
+}
+function renderSettings(){
+ var box=document.getElementById("settingsBox"); if(!box)return;
+ var dark=document.documentElement.dataset.theme==="dark";
+ var en=lang()==="en";
+ var font="normal",ds="0";
+ try{font=localStorage.getItem("tamta-font")||"normal";ds=localStorage.getItem("tamta-datasaver")||"0";}catch(e){}
+ var loggedIn=false;
+ var li=document.getElementById("authLoggedIn");
+ if(li&&li.style.display!=="none"&&li.offsetParent!==null)loggedIn=true;
+ var h="";
+ h+='<div class="setGroup">'+esc(t("আপনার অ্যাকাউন্ট","Your account"))+'</div><div class="setList">'
+  +rowLink("#/profile","user",t("প্রোফাইল সাজান","Edit profile"),t("নাম, ছবি, @username ও পাড়া","Name, photo, @username and area"))
+  +rowLink("#/account","key",t("অ্যাকাউন্ট ও লগইন","Account and login"),t("ইমেইল, পাসওয়ার্ড ও লগইন","Email, password and login"))
+  +rowLink("#/account","swap",t("অ্যাকাউন্ট বদলান / যোগ করুন","Switch / add account"),t("এক ফোনে সর্বোচ্চ ৫টি অ্যাকাউন্ট","Up to 5 accounts on one phone"))
+  +rowLink("#/account","help",t("পাসওয়ার্ড ভুলে গেছেন?","Forgot password?"),t("অ্যাকাউন্ট পাতা থেকে ইমেইলে লিংক নিন","Get a link by email from the account page"))
+  +'</div>';
+ h+='<div class="setGroup">'+esc(t("আপনি যেভাবে ব্যবহার করেন","How you use it"))+'</div><div class="setList">'
+  +rowLink("#/profile","bookmark",t("সেভ করা পোস্ট","Saved posts"),t("প্রোফাইলের নিচে সেভ করা ছবি","Saved photos below your profile"))
+  +rowLink("#/profile","grid",t("আমার পোস্ট ও ছবি","My posts and photos"),t("আপনার দেওয়া সব পোস্ট","All posts you made"))
+  +rowBtn("notif","bell",t("নোটিফিকেশন","Notifications"),t("লাইক, কমেন্ট, ফলো ও মেসেজের খবর","Likes, comments, follows and messages"))
+  +rowLink("#/people","people",t("ফ্রেন্ড ও ফলো","Friends and following"),t("ফ্রেন্ড রিকোয়েস্ট ও সবার আইডি","Friend requests and all IDs"))
+  +'</div>';
+ h+='<div class="setGroup">'+esc(t("যোগাযোগ","Contact"))+'</div><div class="setList">'
+  +rowLink("#/messages","msg",t("মেসেজ","Messages"),t("চ্যাট খুলে ব্লক ও রিপোর্টও করা যায়","Block and report from inside a chat"))
+  +rowBtn("livechat","chat",t("লাইভ চ্যাট সাহায্য","Live chat help"),t("সঙ্গে সঙ্গে উত্তর পান","Get an answer right away"))
+  +'</div>';
+ h+='<div class="setGroup">'+esc(t("আপনি যা দেখবেন","What you see"))+'</div><div class="setList">'
+  +rowBtn("theme","moon",t("ডার্ক মোড","Dark mode"),dark?t("চালু আছে","On"):t("বন্ধ আছে","Off"),'<span class="setSwitch'+(dark?" on":"")+'" aria-hidden="true"></span>')
+  +rowBtn("lang","globe",t("ভাষা: English","Language: বাংলা"),en?t("বাংলায় ফিরতে চাপ দিন","Tap for Bangla"):t("English-এ যেতে চাপ দিন","Tap for English"),'<span class="setSwitch'+(en?" on":"")+'" aria-hidden="true"></span>')
+  +'<div class="setRow">'+icon("font")+'<span class="setTxt"><b>'+esc(t("লেখার মাপ","Text size"))+'</b><small>'+esc(t("ছোট, সাধারণ বা বড়","Small, normal or large"))+'</small></span><span class="setSeg" role="group" aria-label="'+esc(t("লেখার মাপ","Text size"))+'">'
+  +'<button type="button" data-set-font="small" class="'+(font==="small"?"on":"")+'">'+esc(t("ছোট","Small"))+'</button>'
+  +'<button type="button" data-set-font="normal" class="'+(font==="normal"?"on":"")+'">'+esc(t("সাধারণ","Normal"))+'</button>'
+  +'<button type="button" data-set-font="large" class="'+(font==="large"?"on":"")+'">'+esc(t("বড়","Large"))+'</button></span></div>'
+  +rowBtn("datasaver","data",t("ডাটা সেভার","Data saver"),ds==="1"?t("চালু — ছবি ধীরে লোড হবে","On — images load lazily"):t("বন্ধ আছে","Off"),'<span class="setSwitch'+(ds==="1"?" on":"")+'" aria-hidden="true"></span>')
+  +'</div>';
+ h+='<div class="setGroup">'+esc(t("সাহায্য ও তথ্য","Help and information"))+'</div><div class="setList">'
+  +rowLink("#/contact","mail",t("সমস্যা জানান","Report a problem"),t("মতামত ও তথ্য সংশোধন পাঠান","Send feedback and corrections"))
+  +rowLink("#/about","info",t("আমাদের সম্পর্কে","About us"),t("ওয়েবসাইটের পরিচয় ও নীতি","About this website and its rules"))
+  +rowLink("#/seba","grid",t("সকল সেবা","All services"),t("সব সেবা এক জায়গায়","Every service in one place"))
+  +'</div>';
+ h+='<div class="setGroup">'+esc(t("লগইন","Login"))+'</div><div class="setList">'
+  +(loggedIn
+    ?'<button type="button" class="setRow setDanger" data-set-act="logout">'+icon("out")+'<span class="setTxt"><b>'+esc(t("লগআউট","Log out"))+'</b></span></button>'
+    :rowLink("#/account","user",t("লগইন / নতুন অ্যাকাউন্ট","Log in / new account"),""))
+  +'</div>';
+ box.innerHTML=h;
+ box.querySelectorAll("[data-set-act]").forEach(function(b){
+  b.onclick=function(){
+   var act=b.getAttribute("data-set-act");
+   if(act==="theme"){var tb=document.getElementById("themeBtn");if(tb)tb.click();setTimeout(renderSettings,60);}
+   else if(act==="lang"){var lb=document.getElementById("langBtn");if(lb)lb.click();setTimeout(function(){renderSettings();paintMenuSettings();paintSebaExtra();},80);}
+   else if(act==="datasaver"){
+    var cur="0";try{cur=localStorage.getItem("tamta-datasaver")||"0";localStorage.setItem("tamta-datasaver",cur==="1"?"0":"1");}catch(e){}
+    applyPrefs();renderSettings();
+   }
+   else if(act==="notif"){var nb=document.getElementById("mnNotifBtn");if(nb)nb.click();}
+   else if(act==="livechat"){var cb=document.getElementById("tamtaChatBtn");if(cb)cb.click();}
+   else if(act==="logout"){var lo=document.getElementById("logoutBtn");if(lo)lo.click();setTimeout(renderSettings,400);}
+  };
+ });
+ box.querySelectorAll("[data-set-font]").forEach(function(b){
+  b.onclick=function(){
+   try{localStorage.setItem("tamta-font",b.getAttribute("data-set-font"));}catch(e){}
+   applyPrefs();renderSettings();
+  };
+ });
+}
+function paintAll(){paintMenuSettings();paintSebaExtra();applyPrefs();if(location.hash.indexOf("#/settings")===0)renderSettings();}
+window.addEventListener("hashchange",function(){setTimeout(paintAll,60);});
+var lb=document.getElementById("langBtn");
+if(lb)lb.addEventListener("click",function(){setTimeout(paintAll,90);});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paintAll);else paintAll();
 })();
 </script>
 </body>
