@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-english-full-v1">
+<meta name="tamta-version" content="2026-12-27-ig-actions-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -6733,7 +6733,7 @@ route();
     }
     var modBtns = "";
     if (!mine && isReviewer() && p.status === "approved") {
-      modBtns = '<button class="chobiBtn" type="button" data-chobi-hide="' + esc(p.id) + '">লুকিয়ে রাখুন</button>';
+      modBtns = '<button type="button" data-chobi-hide="' + esc(p.id) + '">লুকিয়ে রাখুন</button>';
     }
     var editBtn = isMine
       ? '<button class="chobiBtn" type="button" data-chobi-edit-caption="' + esc(p.id) + '">ক্যাপশন এডিট</button>'
@@ -6747,18 +6747,28 @@ route();
     }
     var actions = "";
     if (!mine) {
-      actions = '<div class="chobiActions">'
-        + '<button class="chobiBtn' + (liked ? " liked" : "") + '" type="button" data-chobi-like="' + esc(p.id)
-        + '" aria-pressed="' + (liked ? "true" : "false") + '">' + heartSvg(liked)
-        + "লাইক · " + bnNum(likeCount) + "</button>"
-        + '<button class="chobiBtn" type="button" data-chobi-comments="' + esc(p.id) + '">'
-        + commentSvg() + "কমেন্ট · " + bnNum(commentCount) + "</button>"
+      var shareTitle = encodeURIComponent("গ্রামের ছবিঘর: " + (p.caption || ""));
+      var shareRoute = encodeURIComponent("chobighor?post=" + p.id);
+      var planeSvg = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M22 2 11 13'/><path d='M22 2 15 22l-4-9-9-4z'/></svg>";
+      var dotsSvg = "<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><circle cx='12' cy='5' r='1.9'/><circle cx='12' cy='12' r='1.9'/><circle cx='12' cy='19' r='1.9'/></svg>";
+      actions = '<div class="chobiActions igActions">'
+        + '<button class="igBtn' + (liked ? " liked" : "") + '" type="button" data-chobi-like="' + esc(p.id)
+        + '" aria-label="লাইক" aria-pressed="' + (liked ? "true" : "false") + '">' + heartSvg(liked)
+        + '<span class="igCount">' + bnNum(likeCount) + "</span></button>"
+        + '<button class="igBtn" type="button" data-chobi-comments="' + esc(p.id) + '" aria-label="কমেন্ট">'
+        + commentSvg() + '<span class="igCount">' + bnNum(commentCount) + "</span></button>"
+        + '<button class="igBtn" type="button" data-chobi-share="' + esc(p.id) + '" aria-label="শেয়ার করুন"'
+        + ' data-share-title="' + shareTitle + '" data-share-route="' + shareRoute + '">' + planeSvg + "</button>"
+        + '<span class="igMenuWrap"><button class="igBtn igDots" type="button" data-chobi-menu="' + esc(p.id)
+        + '" aria-label="আরও অপশন" aria-haspopup="true" aria-expanded="false">' + dotsSvg + "</button>"
+        + '<span class="igMenu" hidden>'
+        + '<button type="button" data-share="facebook" data-share-title="' + shareTitle + '" data-share-route="' + shareRoute + '">ফেসবুকে শেয়ার</button>'
+        + '<button type="button" data-share="whatsapp" data-share-title="' + shareTitle + '" data-share-route="' + shareRoute + '">হোয়াটসঅ্যাপে শেয়ার</button>'
+        + '<button type="button" data-share="copy" data-share-title="' + shareTitle + '" data-share-route="' + shareRoute + '">লিংক কপি</button>'
         + (isMine ? editBtn
-            : '<button class="chobiBtn" type="button" data-chobi-report="' + esc(p.id) + '">রিপোর্ট</button>')
-        + modBtns + "</div>"
-        + (window.shareBarHtml
-            ? shareBarHtml("গ্রামের ছবিঘর: " + (p.caption || ""), "chobighor?post=" + p.id)
-            : "")
+            : '<button type="button" data-chobi-report="' + esc(p.id) + '">রিপোর্ট</button>')
+        + modBtns
+        + "</span></span></div>"
         + '<div class="chobiComments" id="' + idPrefix + 'chobiComments-' + esc(p.id) + '"'
         + (chobiOpenComments[p.id] ? "" : ' style="display:none"') + "></div>";
     } else if (myBtns) {
@@ -7158,7 +7168,7 @@ route();
         document.querySelectorAll('[data-chobi-like="' + likeId + '"]').forEach(function(b){
           b.classList.toggle("liked", !likedNow);
           b.setAttribute("aria-pressed", likedNow ? "false" : "true");
-          b.innerHTML = heartSvg(!likedNow) + "লাইক · " + bnNum(chobiLikes[likeId]);
+          b.innerHTML = heartSvg(!likedNow) + '<span class="igCount">' + bnNum(chobiLikes[likeId]) + "</span>";
         });
       }).catch(function(){ like.disabled = false; });
       return;
@@ -9000,8 +9010,9 @@ function injectSaveBtns(){
     var id=like.getAttribute("data-chobi-like");
     if(card.querySelector("[data-save-post]")) return;
     var b=document.createElement("button");
-    b.type="button"; b.className="chobiBtn"; b.setAttribute("data-save-post",id);
-    like.parentNode.appendChild(b);
+    b.type="button"; b.setAttribute("data-save-post",id);
+    var menu=card.querySelector(".igMenu");
+    (menu||like.parentNode).appendChild(b);
     b.onclick=function(){
       if(!me){needLogin();return;}
       var on=!!savedSet[id]; b.disabled=true;
@@ -10241,6 +10252,59 @@ window.addEventListener("hashchange",function(){setTimeout(paintAll,60);});
 var lb=document.getElementById("langBtn");
 if(lb)lb.addEventListener("click",function(){setTimeout(paintAll,90);});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paintAll);else paintAll();
+})();
+</script>
+
+<style>
+/* Instagram-ধাঁচের পোস্ট অ্যাকশন: শুধু চিহ্ন ও সংখ্যা, বাকি থ্রি-ডটে */
+.chobiActions.igActions{display:flex;align-items:center;gap:16px;border-top:0;padding:10px 2px 2px;flex-wrap:nowrap}
+.igBtn{background:none;border:0;padding:4px 2px;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:15px;font-weight:600;cursor:pointer;line-height:1}
+.igBtn svg{width:26px;height:26px;flex:none}
+.igBtn.liked{color:#E41E3F}
+.igBtn:active{transform:scale(.92)}
+.igCount{font-size:15px}
+.igMenuWrap{margin-left:auto;position:relative;display:inline-flex}
+.igMenu{position:absolute;right:0;bottom:calc(100% + 8px);background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.20);min-width:220px;padding:6px;z-index:80;display:flex;flex-direction:column}
+.igMenu[hidden]{display:none}
+.igMenu button{display:flex;width:100%;text-align:left;background:none;border:0;padding:11px 12px;border-radius:10px;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;align-items:center;gap:8px;justify-content:flex-start;flex:none}
+.igMenu button:hover{background:var(--surface2,rgba(0,0,0,.05))}
+</style>
+<script>
+(function(){
+  function closeMenus(except){
+    document.querySelectorAll(".igMenu").forEach(function(m){
+      if(m!==except){ m.hidden=true; var b=m.parentNode.querySelector("[data-chobi-menu]"); if(b)b.setAttribute("aria-expanded","false"); }
+    });
+  }
+  document.addEventListener("click",function(ev){
+    var t=ev.target;
+    var menuBtn=t.closest?t.closest("[data-chobi-menu]"):null;
+    if(menuBtn){
+      var menu=menuBtn.parentNode.querySelector(".igMenu");
+      var willOpen=menu.hidden;
+      closeMenus(menu);
+      menu.hidden=!willOpen;
+      menuBtn.setAttribute("aria-expanded",willOpen?"true":"false");
+      return;
+    }
+    var shareBtn=t.closest?t.closest("[data-chobi-share]"):null;
+    if(shareBtn){
+      var title=decodeURIComponent(shareBtn.getAttribute("data-share-title")||"");
+      var route=decodeURIComponent(shareBtn.getAttribute("data-share-route")||"");
+      var url=location.origin+location.pathname+"#/"+route;
+      if(navigator.share){
+        navigator.share({title:title,text:title+"\nআমাদের ডিজিটাল টামটা গ্রাম",url:url}).catch(function(){});
+      }else{
+        var wrap=shareBtn.closest(".igActions");
+        var m=wrap?wrap.querySelector(".igMenu"):null;
+        if(m){ closeMenus(m); m.hidden=false; }
+      }
+      return;
+    }
+    if(!(t.closest&&t.closest(".igMenu"))) closeMenus(null);
+    else if(t.closest("button")) closeMenus(null);
+  });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeMenus(null); });
 })();
 </script>
 </body>
