@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-phone-login-v1">
+<meta name="tamta-version" content="2026-12-27-notifications-page-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -2293,6 +2293,12 @@ body.onMessages .msgNewFab{display:grid}
 </div>
 <a class="msgNewFab" href="#/people" aria-label="নতুন মেসেজ" title="নতুন মেসেজ">+</a>
 </section>
+<section class="view" id="view-notifications">
+<div class="notifPage">
+<div class="msgPageHead"><h2>নোটিফিকেশন</h2></div>
+<div id="notifPageBody"><p class="notifPageEmpty">লোড হচ্ছে…</p></div>
+</div>
+</section>
 <script>
 (function(){
 "use strict";
@@ -2569,7 +2575,7 @@ function route(){
   nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.view===id));
   closeMenu();
   window.scrollTo({top:0,left:0,behavior:'auto'});
-  if(id==='map'){loadMap();} if(id==='gallery'){copyHero();} if(id==='profile'&&window.loadProfilePage){window.loadProfilePage();} if(id==='people'&&window.loadPeoplePage){window.loadPeoplePage();} if(id==='messages'&&window.loadMessagesPage){window.loadMessagesPage();} if(id==='chobighor'&&location.hash.indexOf('add=1')>-1){setTimeout(function(){var c=document.getElementById('chobiComposerCard');if(c){c.style.display='';var b=document.getElementById('chobiToggleBtn');if(b)b.setAttribute('aria-expanded','true');var t=document.getElementById('chobiToggleTxt');if(t)t.textContent='ফর্ম বন্ধ করুন';c.scrollIntoView({block:'start',behavior:'smooth'});if(location.hash.indexOf('photo=1')>-1){setTimeout(function(){var p=document.getElementById('fbPanel-photo');var b=document.querySelector('.fbOpt[data-panel="photo"]');if(p&&b&&!p.classList.contains('on'))b.click();},350);}}},250);}
+  if(id==='map'){loadMap();} if(id==='gallery'){copyHero();} if(id==='profile'&&window.loadProfilePage){window.loadProfilePage();} if(id==='people'&&window.loadPeoplePage){window.loadPeoplePage();} if(id==='messages'&&window.loadMessagesPage){window.loadMessagesPage();} if(id==='notifications'&&window.loadNotificationsPage){window.loadNotificationsPage();} if(id==='chobighor'&&location.hash.indexOf('add=1')>-1){setTimeout(function(){var c=document.getElementById('chobiComposerCard');if(c){c.style.display='';var b=document.getElementById('chobiToggleBtn');if(b)b.setAttribute('aria-expanded','true');var t=document.getElementById('chobiToggleTxt');if(t)t.textContent='ফর্ম বন্ধ করুন';c.scrollIntoView({block:'start',behavior:'smooth'});if(location.hash.indexOf('photo=1')>-1){setTimeout(function(){var p=document.getElementById('fbPanel-photo');var b=document.querySelector('.fbOpt[data-panel="photo"]');if(p&&b&&!p.classList.contains('on'))b.click();},350);}}},250);}
 }
 window.addEventListener('hashchange',route);
 /* ওয়েবসাইট খুললেই হোম পেজ আসবে — মোবাইল ব্রাউজার আগের পাতার
@@ -8184,20 +8190,20 @@ route();
       updateBellBadge();
     }).catch(function(){});
   }
-  window.openBellModal = function(){
+  /* নোটিফিকেশন এখন আলাদা পাতায় (#/notifications), মডাল নয়।
+     জরুরি রক্ত/খবর/যাচাই-বাকির সারিগুলো ওই পাতাতেই বসে। */
+  window.bellSummaryHtml = function(){
     var rows = "";
-    if (bellCounts.blood) rows += '<a class="notifRow" href="#/blood" onclick="closeModal()"><span>জরুরি রক্তের অনুরোধ</span><b>' + bnNum(bellCounts.blood) + "</b></a>";
-    if (bellCounts.news) rows += '<a class="notifRow" href="#/news" onclick="closeModal()"><span>নতুন গ্রামের খবর</span><b>' + bnNum(bellCounts.news) + "</b></a>";
-    if (bellCounts.pending) rows += '<a class="notifRow" href="#/account" onclick="closeModal()"><span>যাচাই বাকি তথ্য (অ্যাডমিন প্যানেল)</span><b>' + bnNum(bellCounts.pending) + "</b></a>";
-    if (bellCounts.requests) rows += '<a class="notifRow" href="#/account" onclick="closeModal()"><span>অনুমোদনের অনুরোধ বাকি</span><b>' + bnNum(bellCounts.requests) + "</b></a>";
-    openModal("<h3>নোটিফিকেশন</h3>"
-      + (rows ? '<div class="notifList">' + rows + "</div>"
-              : '<p style="color:var(--muted)">এখন নতুন কিছু নেই। জরুরি রক্তের অনুরোধ বা নতুন খবর এলে এখানে সংখ্যাসহ দেখা যাবে।</p>')
-      + '<div class="btns" style="margin-top:14px"><a class="btn btnGold" href="#/account" onclick="closeModal()">আমার অ্যাকাউন্ট</a></div>');
+    if (bellCounts.blood) rows += '<a class="notifRow" href="#/blood"><span>জরুরি রক্তের অনুরোধ</span><b>' + bnNum(bellCounts.blood) + "</b></a>";
+    if (bellCounts.news) rows += '<a class="notifRow" href="#/news"><span>নতুন গ্রামের খবর</span><b>' + bnNum(bellCounts.news) + "</b></a>";
+    if (bellCounts.pending) rows += '<a class="notifRow" href="#/account"><span>যাচাই বাকি তথ্য (অ্যাডমিন প্যানেল)</span><b>' + bnNum(bellCounts.pending) + "</b></a>";
+    if (bellCounts.requests) rows += '<a class="notifRow" href="#/account"><span>অনুমোদনের অনুরোধ বাকি</span><b>' + bnNum(bellCounts.requests) + "</b></a>";
     try { localStorage.setItem("tamta-news-seen", new Date().toISOString()); } catch (e) {}
     bellCounts.news = 0;
     updateBellBadge();
+    return rows ? '<div class="notifList">' + rows + "</div>" : "";
   };
+  window.openBellModal = function(){ location.hash = "#/notifications"; };
 
   function loadBatch2Lists(){
     loadList("businesses");
@@ -8383,7 +8389,7 @@ html body,html body *{font-family:"Tiro Bangla",serif!important}
 <a href="#/people" data-tab="people" aria-label="ফ্রেন্ড — সবার আইডি"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='9' cy='8' r='3.4'/><path d='M2.8 20c.7-3.4 3.1-5.1 6.2-5.1s5.5 1.7 6.2 5.1'/><circle cx='17.2' cy='9' r='2.7'/><path d='M16.4 14.9c2.5.2 4.2 1.8 4.8 4.6'/></svg><span>ফ্রেন্ড</span><span class="mnBadge" id="mnFriendBadge" style="display:none" aria-hidden="true"></span></a>
 <a href="#/messages" data-tab="messages" id="mnMessageBtn" aria-label="মেসেজ"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 11.5a8.5 8.5 0 0 1-12.6 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z'/><path d='M13.2 7.2 9.6 12h2.5l-1.3 4.8 3.6-4.8h-2.5z' fill='currentColor' stroke='none'/></svg><span>মেসেজ</span><span class="mnBadge" id="mnMsgBadge" style="display:none" aria-hidden="true"></span></a>
 <a href="#/seba" data-tab="seba" aria-label="সেবা — সকল সেবা"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><rect x='4' y='4' width='7' height='7' rx='1.6'/><rect x='13' y='4' width='7' height='7' rx='1.6'/><rect x='4' y='13' width='7' height='7' rx='1.6'/><rect x='13' y='13' width='7' height='7' rx='1.6'/></svg><span>সেবা</span></a>
-<button type="button" data-tab="notifications" id="mnNotifBtn" aria-label="নোটিফিকেশন"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z'/><path d='M10 20a2.2 2.2 0 0 0 4 0'/></svg><span>নোটিফিকেশন</span><span class="mnBadge" id="mnNotifBadge" style="display:none" aria-hidden="true"></span></button>
+<a href="#/notifications" data-tab="notifications" id="mnNotifBtn" aria-label="নোটিফিকেশন"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z'/><path d='M10 20a2.2 2.2 0 0 0 4 0'/></svg><span>নোটিফিকেশন</span><span class="mnBadge" id="mnNotifBadge" style="display:none" aria-hidden="true"></span></a>
 </nav>
 <script>
 /* Facebook-ধাঁচের নিচের ট্যাব: হোম, ফ্রেন্ড, মেসেজ, সেবা, নোটিফিকেশন।
@@ -8404,6 +8410,7 @@ html body,html body *{font-family:"Tiro Bangla",serif!important}
     else if(id==="people")tab="people";
     else if(id==="messages")tab="messages";
     else if(id==="seba")tab="seba";
+    else if(id==="notifications")tab="notifications";
     document.querySelectorAll(".mobileNav [data-tab]").forEach(function(a){
       a.classList.toggle("active",a.dataset.tab===tab);
     });
@@ -8454,13 +8461,6 @@ html body,html body *{font-family:"Tiro Bangla",serif!important}
       else if(window.route){window.route();}
       mark();
     });
-  });
-  var notifBtn=document.getElementById("mnNotifBtn");
-  if(notifBtn)notifBtn.addEventListener("click",function(){
-    activate("notifications");
-    if(window.openTamtaNotifications)window.openTamtaNotifications();
-    else if(window.openBellModal)window.openBellModal();
-    else location.hash="#/account";
   });
   function refresh(){mark();watchFeed();syncNotifBadge();loadCounts();}
   window.addEventListener("hashchange",refresh);
@@ -8674,6 +8674,10 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 .notifItem{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:11px 14px;cursor:pointer}
 .notifItem.unread{background:var(--surface2);border-color:#D9A441}
 .notifItem small{color:var(--muted);display:block}
+.notifPage{max-width:760px;margin:0 auto;padding:6px 2px 30px}
+.notifPage .notifList{margin-top:14px}
+.notifPageEmpty{color:var(--muted);text-align:center;padding:34px 14px;line-height:1.7}
+.notifLoginBox{text-align:center;padding:30px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);margin-top:14px;line-height:1.7}
 .msgRow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:11px 14px;cursor:pointer}
 .msgThread{display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto;padding:6px 2px}
 .msgBubble{max-width:82%;padding:9px 13px;border-radius:16px;background:var(--surface2);color:var(--text);align-self:flex-start;word-break:break-word}
@@ -9139,19 +9143,29 @@ function loadUnread(){
       if(badge&&unreadCount){ badge.textContent=unreadCount>99?"৯৯+":T.bnNum(unreadCount); badge.style.display=""; }
     }).catch(function(){});
 }
-function openNotifications(){
-  if(!me){needLogin();return;}
-  window.openModal("<h3>"+t("নোটিফিকেশন","Notifications")+'</h3><div class="skel"></div>');
+/* নোটিফিকেশন আলাদা পাতায় (#/notifications) খুলবে, মডাল নয় */
+function bellHtml(){ return window.bellSummaryHtml?window.bellSummaryHtml():""; }
+function renderNotificationsPage(){
+  var body=$("notifPageBody"); if(!body) return;
+  if(!T||!sb){ body.innerHTML='<div class="skel"></div>'; setTimeout(renderNotificationsPage,500); return; }
+  me=T.getUser();
+  if(!me){
+    body.innerHTML='<div class="notifLoginBox"><p>'
+      +t("লাইক, কমেন্ট, ফলো ও মেসেজের নোটিফিকেশন দেখতে লগইন করুন।","Log in to see notifications for likes, comments, follows and messages.")
+      +'</p><p><a class="btn btnGold" href="#/account">'+t("লগইন করুন","Log in")+"</a></p></div>"+bellHtml();
+    return;
+  }
+  body.innerHTML='<div class="skel"></div>';
   sb.from("user_notifications").select("*").eq("user_id",me.id)
     .order("created_at",{ascending:false}).limit(50).then(function(res){
       if(res.error){
-        $("modalBody").innerHTML="<h3>"+t("নোটিফিকেশন","Notifications")+"</h3><p>"+esc(isMissing(res.error)?setupMsg():t("লোড করা যায়নি।","Could not load."))+"</p>";
+        body.innerHTML='<p class="notifPageEmpty">'+esc(isMissing(res.error)?setupMsg():t("লোড করা যায়নি।","Could not load."))+"</p>"+bellHtml();
         return;
       }
       var rows=res.data||[];
       T.fetchPublicProfiles(rows.map(function(n){return n.actor_id;})).then(function(){
-        var h="<h3>"+t("নোটিফিকেশন","Notifications")+"</h3>";
-        if(!rows.length) h+='<p style="color:var(--muted)">'+t("এখন নতুন কিছু নেই।","Nothing new yet.")+"</p>";
+        var h="";
+        if(!rows.length) h+='<p class="notifPageEmpty">'+t("এখন নতুন কিছু নেই।","Nothing new yet.")+"</p>";
         h+='<div class="notifList">'+rows.map(function(n){
           var prof=T.profileOf(n.actor_id)||{};
           var nm=prof.full_name||t("গ্রামের সদস্য","Village member");
@@ -9160,14 +9174,13 @@ function openNotifications(){
             +T.avatarHtml(n.actor_id,nm,"avatar48")
             +"<span><span>"+esc(notifText(n,nm))+"</span>"+T.verifiedTickHtml(n.actor_id)
             +"<small>"+esc(T.bnRelative(n.created_at))+"</small></span></button>";
-        }).join("")+"</div>";
-        $("modalBody").innerHTML=h;
-        document.querySelectorAll("[data-notif]").forEach(function(b){
+        }).join("")+"</div>"+bellHtml();
+        body.innerHTML=h;
+        body.querySelectorAll("[data-notif]").forEach(function(b){
           b.onclick=function(){
             var id=b.getAttribute("data-notif"),type=b.getAttribute("data-type"),
                 post=b.getAttribute("data-post"),actor=b.getAttribute("data-actor");
             sb.from("user_notifications").update({is_read:true}).eq("id",id).then(loadUnread);
-            if(window.closeModal) window.closeModal();
             if(type==="story_reaction"){ location.hash="#/home"; setTimeout(function(){ var ix=stories.findIndex(function(x){return me&&x.owner_id===me.id;}); if(ix>=0) openStory(ix); },600); }
             else if(type==="follow") location.hash="#/profile?id="+actor;
             else if(type==="message") openThread(actor);
@@ -9179,6 +9192,11 @@ function openNotifications(){
       });
     });
 }
+function openNotifications(){
+  if(location.hash!=="#/notifications"){ location.hash="#/notifications"; return; }
+  renderNotificationsPage();
+}
+window.loadNotificationsPage=renderNotificationsPage;
 
 /* ---------- মেসেজ ---------- */
 function badText(body){
@@ -9585,12 +9603,7 @@ function init(){
   sb=T.sb; me=T.getUser();
   skeleton($("chobiFeed"),3); skeleton($("homeChobi"),2);
   enhanceComposer(); lightboxHook(); refreshSocial();
-  window.openTamtaNotifications=function(){
-    me=T.getUser();
-    if(me) openNotifications();
-    else if(window.openBellModal) window.openBellModal();
-    else needLogin();
-  };
+  window.openTamtaNotifications=function(){ openNotifications(); };
   var gs=$("globalSearch");
   if(gs) gs.addEventListener("input",socialSearch);
   document.addEventListener("input",mentionHook);
