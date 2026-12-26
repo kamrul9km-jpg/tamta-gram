@@ -9117,5 +9117,13 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 })();
 </script>
 
+
+<style>
+/* Verified badge: always small, sized to the name text. !important so post/photo
+   image rules (.homeChobiItem img{width:100%} etc.) can never stretch it. */
+.verifiedTick{display:inline-flex!important;align-items:center;flex:none!important;width:1.12em!important;height:1.12em!important;min-width:14px;min-height:14px;max-width:26px;max-height:26px;margin-left:5px;vertical-align:-.14em;line-height:0!important;overflow:visible}
+.verifiedTick img,.homeChobiItem .verifiedTick img,.galleryItem .verifiedTick img,.storyRing .verifiedTick img{width:100%!important;height:100%!important;min-width:0!important;max-width:100%!important;max-height:100%!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center center!important;display:block!important;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;position:static!important;transform:none!important}
+.profileHead .verifiedTick,.igName .verifiedTick{width:1.05em!important;height:1.05em!important;max-width:28px;max-height:28px}
+</style>
 </body>
 </html>
