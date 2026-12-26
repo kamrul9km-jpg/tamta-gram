@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-26-badge-home-v2">
+<meta name="tamta-version" content="2026-12-26-photo-rules-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -709,6 +709,17 @@ html[data-theme="dark"] .chobiComment b{color:var(--gold)}
 .chobiComment .chobiMeta{font-size:13px}
 .chobiCommentForm{display:flex;gap:8px;margin-top:4px}
 .chobiCommentForm input{flex:1;min-width:0}
+.chobiRulesBox{margin:6px 0 10px;border:1px solid var(--gold);border-radius:16px;background:var(--surface2);overflow:hidden}
+.chobiRulesBox summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px 16px;font-weight:800;font-size:15.5px;color:var(--navy)}
+html[data-theme="dark"] .chobiRulesBox summary{color:#F2EEE3}
+.chobiRulesBox summary::-webkit-details-marker{display:none}
+.chobiRulesBox summary svg{width:19px;height:19px;flex:none;color:var(--gold2)}
+.chobiRulesBox summary .chobiRulesChev{margin-left:auto;transition:transform .2s}
+.chobiRulesBox[open] summary .chobiRulesChev{transform:rotate(180deg)}
+.chobiRulesBody{padding:2px 18px 14px 20px}
+.chobiRulesBody ol{margin:4px 0;padding-left:22px}
+.chobiRulesBody li{margin:7px 0;line-height:1.65;font-size:14.5px}
+.chobiRulesBody li::marker{font-weight:800;color:var(--gold2)}
 .chobiRules{margin:16px 0}
 .chobiRules li{margin:4px 0;line-height:1.65}
 .homeChobiGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
@@ -1562,6 +1573,14 @@ details.card summary{font-size:16px}
 <section class="view" id="view-chobighor">
 
 <div class="secHead chobiTopBar"><h2>গ্রামের ছবিঘর</h2><button class="btn btnGold chobiToggleBtn" id="chobiToggleBtn" type="button" aria-expanded="false" aria-controls="chobiComposerCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="chobiToggleTxt">আপনার ছবি দিন</span></button></div>
+<details class="chobiRulesBox" id="chobiRulesBox"><summary aria-label="ছবি দেওয়ার নিয়ম"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>ছবি দেওয়ার নিয়ম</span><svg class="chobiRulesChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="chobiRulesBody"><ol>
+<li>শুধু এলাকার ছবি দিন — প্রকৃতি, কৃষি, মসজিদ-স্কুল-অনুষ্ঠান, পুরোনো স্মৃতি, প্রবাস থেকে বা গ্রামের উন্নয়নের ছবি।</li>
+<li>ব্যক্তিগত সেলফি, বিজ্ঞাপন, রাজনৈতিক প্রচার ও অন্যের তোলা ছবি দেওয়া যাবে না।</li>
+<li>এক পোস্টে সর্বোচ্চ ৫টি ছবি অথবা একটি ছোট ভিডিও (২০ MB, ৬০ সেকেন্ড) দেওয়া যাবে।</li>
+<li>শিশুদের কাছের ছবি অভিভাবকের স্পষ্ট সম্মতি ছাড়া দেওয়া যাবে না। কারও মুখ স্পষ্ট থাকলে তাঁর অনুমতি নিন।</li>
+<li>দিনে সর্বোচ্চ ৫টি ছবি দেওয়া যাবে।</li>
+<li>সাধারণ সদস্যের ছবি অনুমোদনের পর প্রকাশ হবে; অ্যাডমিন ও মডারেটরের ছবি সাথে সাথে প্রকাশ হবে। আপত্তিকর ছবি বা কমেন্ট মডারেটর লুকিয়ে রাখতে পারবেন।</li>
+</ol></div></details>
 <div class="card" id="chobiComposerCard" style="display:none">
 <h3>আপনার ছবি দিন</h3>
 <div class="chobiComposerWho" id="chobiComposerWho"></div>
@@ -1593,13 +1612,7 @@ details.card summary{font-size:16px}
 <div class="formMsg" id="chobiMsg" aria-live="polite"></div>
 <div class="chobiGrid" id="chobiFeed"></div>
 <div class="btns"><button class="btn btnNavy" id="chobiMore" type="button" style="display:none">আরও ছবি দেখুন</button></div>
-<div class="notice chobiRules"><b>ছবি দেওয়ার নিয়ম</b>
-<ul>
-<li>শুধু এলাকার ছবি দিন — প্রকৃতি, কৃষি, মসজিদ-স্কুল-অনুষ্ঠান, পুরোনো স্মৃতি, প্রবাস থেকে বা গ্রামের উন্নয়নের ছবি।</li>
-<li>ব্যক্তিগত সেলফি, বিজ্ঞাপন, রাজনৈতিক প্রচার ও অন্যের তোলা ছবি দেওয়া যাবে না। এক পোস্টে সর্বোচ্চ ৫টি ছবি অথবা একটি ছোট ভিডিও (২০ MB, ৬০ সেকেন্ড) দেওয়া যাবে।</li>
-<li>শিশুদের কাছের ছবি অভিভাবকের স্পষ্ট সম্মতি ছাড়া দেওয়া যাবে না। কারও মুখ স্পষ্ট থাকলে তাঁর অনুমতি নিন।</li>
-<li>দিনে সর্বোচ্চ ৫টি ছবি দেওয়া যাবে। সাধারণ সদস্যের ছবি অনুমোদনের পর প্রকাশ হবে; অ্যাডমিন ও মডারেটরের ছবি সাথে সাথে প্রকাশ হবে। আপত্তিকর ছবি বা কমেন্ট মডারেটর লুকিয়ে রাখতে পারবেন।</li>
-</ul></div>
+
 
 
 <div id="myChobiWrap" style="display:none">
