@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-26-live-chat-icon-v1">
+<meta name="tamta-version" content="2026-12-26-message-friends-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -2289,6 +2289,14 @@ body{padding-bottom:72px}
 .msgSearchRow.on{display:block}
 .msgSearchRow input{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:999px;font:inherit;background:var(--surface2);color:var(--text)}
 .msgStatusStrip{display:flex;gap:16px;overflow-x:auto;padding:16px 2px 10px;scrollbar-width:none}
+.msgFriendStrip{display:flex;gap:16px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
+.msgFriendStrip::-webkit-scrollbar{display:none}
+.msgFriendStrip:empty{display:none}
+.msgFriendItem{flex:0 0 auto;width:74px;text-align:center;background:none;border:0;color:var(--text);cursor:pointer;padding:0;font:inherit;touch-action:manipulation}
+.msgFriendRing{position:relative;display:block;width:64px;height:64px;margin:0 auto;border-radius:50%;padding:2.5px;background:linear-gradient(145deg,var(--gold),#1877F2)}
+.msgFriendRing img,.msgFriendInit{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--text);font-size:24px;font-weight:800;border:2px solid var(--surface);box-sizing:border-box}
+.msgFriendBadge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#E41E3F;color:#fff;font-size:11.5px;font-weight:800;line-height:20px;text-align:center;border:2px solid var(--surface)}
+.msgFriendItem small{display:block;margin-top:6px;font-size:12.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msgStatusStrip::-webkit-scrollbar{display:none}
 .msgStatusItem{flex:0 0 auto;width:74px;text-align:center;background:none;border:0;color:var(--text);cursor:pointer;padding:0;font:inherit}
 .msgStatusRing{display:block;width:66px;height:66px;margin:0 auto;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#1877F2,#8A3FFC,#E41E3F,#F5C33B,#1877F2)}
@@ -2317,6 +2325,7 @@ body.onMessages .msgNewFab{display:grid}
 <a class="msgHeadBtn" href="#/people" aria-label="নতুন মেসেজ" title="নতুন মেসেজ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></a>
 </div>
 <div class="msgSearchRow" id="msgSearchRow"><input type="search" id="msgChatSearch" placeholder="নাম লিখে চ্যাট খুঁজুন…" aria-label="চ্যাট খুঁজুন"></div>
+<div class="msgFriendStrip" id="msgFriendStrip" aria-label="ফ্রেন্ড"></div>
 <div class="msgStatusStrip" id="msgStatusStrip" aria-label="স্ট্যাটাস"></div>
 <div class="msgChatList" id="msgChatList"><p class="msgPageEmpty">মেসেজ লোড হচ্ছে…</p></div>
 </div>
@@ -2352,6 +2361,34 @@ function statusHtml(T,me,stories){
       +'</span><small>'+esc(nm)+'</small></button>';
   });
   return h;
+}
+function paintFriends(T,me,friendIds){
+  var strip=$("msgFriendStrip");if(!strip)return;
+  var unread={};chats.forEach(function(c){unread[c.other]=c.unread;});
+  var order={};chats.forEach(function(c,i){order[c.other]=i;});
+  var ids=(friendIds||[]).filter(function(id){return id&&id!==me.id;});
+  ids.sort(function(a,b){
+    var oa=order[a]==null?9999:order[a],ob=order[b]==null?9999:order[b];
+    if(oa!==ob)return oa-ob;
+    var na=(T.profileOf(a)||{}).full_name||"",nb=(T.profileOf(b)||{}).full_name||"";
+    return na.localeCompare(nb);
+  });
+  strip.innerHTML=ids.map(function(id){
+    var prof=T.profileOf(id)||{};
+    var nm=prof.full_name||t("গ্রামের সদস্য","Village member");
+    var av=prof.avatar_url||"";
+    return '<button type="button" class="msgFriendItem" data-friend-chat="'+esc(id)+'" aria-label="'+esc(nm)+'">'
+      +'<span class="msgFriendRing">'
+      +(av?'<img src="'+esc(av)+'" alt="" loading="lazy">':'<span class="msgFriendInit">'+esc(String(nm).charAt(0)||"ট")+'</span>')
+      +(unread[id]?'<span class="msgFriendBadge">'+esc(bnNum(T,unread[id]))+'</span>':'')
+      +'</span><small>'+esc(nm)+'</small></button>';
+  }).join("");
+  strip.querySelectorAll("[data-friend-chat]").forEach(function(b){
+    b.onclick=function(){
+      if(window.__tamtaOpenThread)window.__tamtaOpenThread(b.getAttribute("data-friend-chat"));
+      setTimeout(function(){window.loadMessagesPage();},2500);
+    };
+  });
 }
 function paint(T,me){
   var list=$("msgChatList");if(!list)return;
@@ -2393,7 +2430,7 @@ window.loadMessagesPage=function(){
   if(!T||!T.sb){list.innerHTML='<p class="msgPageEmpty">'+t("মেসেজ লোড হচ্ছে…","Loading messages…")+'</p>';setTimeout(window.loadMessagesPage,500);return;}
   var me=T.getUser();
   if(!me){
-    if(strip)strip.innerHTML="";
+    if(strip)strip.innerHTML="";var fs=$("msgFriendStrip");if(fs)fs.innerHTML="";
     list.innerHTML='<p class="msgPageEmpty">'+t("মেসেজ দেখতে আগে লগইন করুন।","Please log in to see messages.")
       +'<br><a class="btn btnGold" href="#/account" style="margin-top:12px">'+t("লগইন করুন","Log in")+'</a></p>';
     return;
@@ -2405,6 +2442,9 @@ window.loadMessagesPage=function(){
       .order("created_at",{ascending:false}).limit(500),
     T.sb.from("stories").select("*").gt("expires_at",new Date().toISOString())
       .order("created_at",{ascending:false}).limit(60)
+      .then(function(r){return r;},function(){return {data:[]};}),
+    T.sb.from("friend_requests").select("requester_id,addressee_id").eq("status","accepted")
+      .or("requester_id.eq."+me.id+",addressee_id.eq."+me.id).limit(500)
       .then(function(r){return r;},function(){return {data:[]};})
   ]).then(function(res){
     loading=false;
@@ -2423,7 +2463,9 @@ window.loadMessagesPage=function(){
       if(m.recipient_id===me.id&&!m.is_read)byOther[other].unread++;
     });
     var stories=sr.error?[]:(sr.data||[]);
-    var ids=chats.map(function(c){return c.other;}).concat(stories.map(function(s){return s.owner_id;})).concat([me.id]);
+    var fr=res[2]||{data:[]};
+    var friendIds=(fr.error?[]:(fr.data||[])).map(function(r){return r.requester_id===me.id?r.addressee_id:r.requester_id;});
+    var ids=chats.map(function(c){return c.other;}).concat(stories.map(function(s){return s.owner_id;})).concat(friendIds).concat([me.id]);
     return T.fetchPublicProfiles(ids).then(function(){
       if(strip){
         strip.innerHTML=statusHtml(T,me,stories);
@@ -2440,6 +2482,7 @@ window.loadMessagesPage=function(){
           };
         });
       }
+      paintFriends(T,me,friendIds);
       paint(T,me);
     });
   }).catch(function(){
