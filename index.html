@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-26-profile-friends-v1">
+<meta name="tamta-version" content="2026-12-26-messenger-chatbox-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -8587,6 +8587,41 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 .msgBubble{max-width:82%;padding:9px 13px;border-radius:16px;background:var(--surface2);color:var(--text);align-self:flex-start;word-break:break-word}
 .msgBubble.me{align-self:flex-end;background:#17253D;color:#fff}
 html[data-theme="dark"] .msgBubble.me{background:#D9A441;color:#17253D}
+/* Messenger-ধাঁচের চ্যাট বক্স: পুরো পর্দা, উপরে ছবি-নাম, মাঝে বড় ছবি-নাম-প্রোফাইল, নিচে লেখার বক্স। কল আইকন নেই। */
+#tamtaChatBox{position:fixed;inset:0;z-index:6400;background:rgba(5,8,16,.55);display:flex;justify-content:center}
+.chatBoxInner{width:min(680px,100%);height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);box-shadow:0 0 44px rgba(0,0,0,.35)}
+.chatBoxHead{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px);background:var(--surface);border-bottom:1px solid var(--border);flex:none}
+.chatBoxIconBtn{width:42px;height:42px;border-radius:50%;border:0;background:none;color:var(--text);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.chatBoxIconBtn:hover{background:var(--surface2)}
+.chatBoxIconBtn svg{width:24px;height:24px}
+.chatBoxWho{flex:1;min-width:0;line-height:1.3}
+.chatBoxWho b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatBoxWho small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatBoxWho a{color:inherit;text-decoration:none}
+.chatBoxActions{display:none;gap:10px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);flex:none}
+.chatBoxActions.on{display:flex}
+.chatBoxActions button{flex:1}
+.chatBoxBody{flex:1;overflow-y:auto;padding:18px 14px 14px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.chatBoxIntro{text-align:center;padding:26px 10px 20px}
+.chatBoxAvatarBig{width:104px!important;height:104px!important;min-width:104px;min-height:104px;max-width:104px;max-height:104px;margin:0 auto;font-size:42px;border:3px solid var(--gold)}
+.chatBoxIntro h3{margin:14px 0 2px;font-size:23px;line-height:1.35}
+.chatBoxIntro p{color:var(--muted);margin:0 0 14px;font-size:15px}
+.chatBoxProfileBtn{display:inline-block;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 22px;font-weight:700;text-decoration:none}
+#msgBubbles{display:flex;flex-direction:column;gap:8px}
+.chatBoxEmpty{color:var(--muted);text-align:center;padding:8px 10px 18px}
+#tamtaChatBox .msgBubble{max-width:78%;padding:9px 14px;border-radius:19px;background:var(--surface2);border:1px solid var(--border);font-size:16px;line-height:1.5}
+#tamtaChatBox .msgBubble.me{background:linear-gradient(135deg,#1877F2,#8A3FFC);color:#fff;border:0;border-bottom-right-radius:5px}
+#tamtaChatBox .msgBubble:not(.me){border-bottom-left-radius:5px}
+html[data-theme="dark"] #tamtaChatBox .msgBubble.me{background:linear-gradient(135deg,#1877F2,#8A3FFC);color:#fff}
+.chatBoxErr{flex:none;padding:0 16px;color:#C0392B;font-size:14px}
+.chatBoxErr:not(:empty){padding-top:6px}
+.chatBoxComposer{flex:none;display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}
+.chatBoxComposer input{flex:1;min-width:0;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:12px 18px;font:inherit;font-size:16px;outline:none}
+.chatBoxComposer input:focus{border-color:#1877F2}
+.chatBoxSend{width:48px;height:48px;border-radius:50%;border:0;background:#1877F2;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.chatBoxSend svg{width:22px;height:22px;margin-left:-2px}
+.chatBoxSend:active{transform:scale(.94)}
+
 .mentionBox{position:absolute;z-index:6000;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);min-width:220px;overflow:hidden}
 .mentionBox button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;color:var(--text);padding:9px 12px;cursor:pointer;text-align:left}
 .profilePhotoGrid{grid-template-columns:repeat(3,1fr)!important;gap:4px!important}
@@ -9090,30 +9125,66 @@ function openInbox(){
     });
 }
 window.__tamtaOpenThread=openThread;
+function closeChatBox(){
+  var box=$("tamtaChatBox");
+  if(box) box.remove();
+  document.body.style.overflow="";
+  document.removeEventListener("keydown",chatBoxEsc);
+}
+function chatBoxEsc(ev){ if(ev.key==="Escape") closeChatBox(); }
 function openThread(otherId){
   if(!me){needLogin();return;}
   if(otherId===me.id) return;
   T.fetchPublicProfiles([otherId]).then(function(){
     var prof=T.profileOf(otherId)||{}; var nm=prof.full_name||t("গ্রামের সদস্য","Village member");
-    window.openModal('<h3><a href="#/profile?id='+esc(otherId)+'" onclick="closeModal()">'+esc(nm)+"</a>"
-      +T.verifiedTickHtml(otherId)+'</h3><div class="msgThread" id="msgThread"><div class="skel"></div></div>'
-      +'<form id="msgForm" style="display:flex;gap:8px;margin-top:10px">'
-      +'<input id="msgInput" maxlength="500" style="flex:1" placeholder="'+t("মেসেজ লিখুন…","Write a message…")+'" aria-label="'+t("মেসেজ লিখুন","Write a message")+'">'
-      +'<button class="btn btnGold" type="submit">'+t("পাঠান","Send")+"</button></form>"
-      +'<div class="formMsg" id="msgErr"></div>'
-      +'<div class="btns" style="margin-top:8px"><button class="btn btnNavy" type="button" id="msgBlock">'+t("ব্লক করুন","Block")+'</button>'
-      +'<button class="btn btnNavy" type="button" id="msgReport">'+t("রিপোর্ট করুন","Report")+"</button></div>");
+    var sub=prof.username?("@"+prof.username):(prof.para||t("টামটা গ্রামের সদস্য","Tamta village member"));
+    closeChatBox();
+    var wrap=document.createElement("div");
+    wrap.id="tamtaChatBox";
+    wrap.setAttribute("role","dialog");
+    wrap.setAttribute("aria-modal","true");
+    wrap.setAttribute("aria-label",nm);
+    wrap.innerHTML='<div class="chatBoxInner">'
+      +'<div class="chatBoxHead">'
+      +'<button type="button" class="chatBoxIconBtn" id="chatBoxBack" aria-label="'+t("ফিরে যান","Back")+'" title="'+t("ফিরে যান","Back")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>'
+      +T.avatarHtml(otherId,nm,"avatar48 chatProfileLink")
+      +'<div class="chatBoxWho"><a class="chatProfileLink" href="#/profile?id='+esc(otherId)+'"><b>'+esc(nm)+T.verifiedTickHtml(otherId)+'</b><small>'+esc(sub)+'</small></a></div>'
+      +'<button type="button" class="chatBoxIconBtn" id="chatBoxMenu" aria-label="'+t("আরও অপশন","More options")+'" title="'+t("আরও অপশন","More options")+'" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>'
+      +'</div>'
+      +'<div class="chatBoxActions" id="chatBoxActions"><button class="btn btnNavy" type="button" id="msgBlock">'+t("ব্লক করুন","Block")+'</button>'
+      +'<button class="btn btnNavy" type="button" id="msgReport">'+t("রিপোর্ট করুন","Report")+'</button></div>'
+      +'<div class="chatBoxBody" id="msgThread">'
+      +'<div class="chatBoxIntro">'+T.avatarHtml(otherId,nm,"chatBoxAvatarBig chatProfileLink")
+      +'<h3>'+esc(nm)+T.verifiedTickHtml(otherId)+'</h3><p>'+esc(sub)+'</p>'
+      +'<a class="chatBoxProfileBtn chatProfileLink" href="#/profile?id='+esc(otherId)+'">'+t("প্রোফাইল দেখুন","View profile")+'</a></div>'
+      +'<div id="msgBubbles"><div class="skel"></div></div></div>'
+      +'<div class="chatBoxErr" id="msgErr"></div>'
+      +'<form id="msgForm" class="chatBoxComposer">'
+      +'<input id="msgInput" maxlength="500" autocomplete="off" placeholder="'+t("মেসেজ লিখুন…","Message…")+'" aria-label="'+t("মেসেজ লিখুন","Write a message")+'">'
+      +'<button class="chatBoxSend" type="submit" aria-label="'+t("পাঠান","Send")+'" title="'+t("পাঠান","Send")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.8 12 3.4 3.6l2.9 6.9L14 12l-7.7 1.5z"/></svg></button></form>'
+      +'</div>';
+    document.body.appendChild(wrap);
+    document.body.style.overflow="hidden";
+    document.addEventListener("keydown",chatBoxEsc);
+    $("chatBoxBack").onclick=closeChatBox;
+    $("chatBoxMenu").onclick=function(){
+      var a=$("chatBoxActions"),open=a.classList.toggle("on");
+      this.setAttribute("aria-expanded",open?"true":"false");
+    };
+    wrap.querySelectorAll(".chatProfileLink").forEach(function(a){
+      a.addEventListener("click",function(){ closeChatBox(); if(window.closeModal) window.closeModal(); });
+    });
     function load(){
       sb.from("direct_messages").select("*")
         .or("and(sender_id.eq."+me.id+",recipient_id.eq."+otherId+"),and(sender_id.eq."+otherId+",recipient_id.eq."+me.id+")")
         .order("created_at",{ascending:true}).limit(200).then(function(res){
-          var box=$("msgThread"); if(!box) return;
-          if(res.error){box.innerHTML="<p>"+esc(isMissing(res.error)?setupMsg():t("লোড করা যায়নি।","Could not load."))+"</p>";return;}
+          var box=$("msgBubbles"),scroller=$("msgThread"); if(!box) return;
+          if(res.error){box.innerHTML='<p class="chatBoxEmpty">'+esc(isMissing(res.error)?setupMsg():t("লোড করা যায়নি।","Could not load."))+"</p>";return;}
           box.innerHTML=(res.data||[]).map(function(m){
             return '<div class="msgBubble'+(m.sender_id===me.id?" me":"")+'">'+esc(m.body)
               +'<br><small style="opacity:.7">'+esc(T.bnRelative(m.created_at))+"</small></div>";
-          }).join("")||'<p style="color:var(--muted)">'+t("প্রথম মেসেজটি আপনিই পাঠান।","Send the first message.")+"</p>";
-          box.scrollTop=box.scrollHeight;
+          }).join("")||'<p class="chatBoxEmpty">'+t("প্রথম মেসেজটি আপনিই পাঠান। সালাম দিয়ে শুরু করুন।","Send the first message. Say hi!")+"</p>";
+          if(scroller) scroller.scrollTop=scroller.scrollHeight;
           sb.from("direct_messages").update({is_read:true})
             .eq("recipient_id",me.id).eq("sender_id",otherId).eq("is_read",false).then(loadUnread);
         });
@@ -9124,6 +9195,7 @@ function openThread(otherId){
       var body=$("msgInput").value.trim(), err=badText(body);
       if(body.length<1) return;
       if(err){$("msgErr").textContent=err;return;}
+      $("msgErr").textContent="";
       $("msgInput").value="";
       sb.from("direct_messages").insert({sender_id:me.id,recipient_id:otherId,body:body})
         .then(function(res){
@@ -9135,7 +9207,7 @@ function openThread(otherId){
       if(!window.confirm(t("এই ব্যবহারকারীকে ব্লক করবেন? তিনি আর মেসেজ পাঠাতে পারবেন না।","Block this user? They will no longer be able to message you."))) return;
       sb.from("user_blocks").insert({blocker_id:me.id,blocked_id:otherId}).then(function(res){
         toast(res.error?t("ব্লক হয়নি।","Could not block."):t("ব্লক করা হয়েছে।","Blocked."));
-        if(!res.error&&window.closeModal) window.closeModal();
+        if(!res.error) closeChatBox();
       });
     };
     $("msgReport").onclick=function(){
