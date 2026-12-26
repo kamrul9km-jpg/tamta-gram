@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-onboarding-v1">
+<meta name="tamta-version" content="2026-12-27-super-acct-unlimited-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -3165,6 +3165,14 @@ route();
   // টোকেন ঘুরলে (refresh) প্রতিবার নতুনটা এখানে হালনাগাদ হয়।
   var ACCT_VAULT_KEY = "tamta-accounts-v1";
   var ACCT_MAX = 5;
+  // সুপার অ্যাডমিনের ফোনে সীমা নেই: সক্রিয় অ্যাকাউন্ট সুপার অ্যাডমিন হলে,
+  // অথবা এই ফোনে রাখা অ্যাকাউন্টগুলোর একটা সুপার অ্যাডমিনের হলে যত খুশি
+  // আইডি যোগ/সুইচ করা যাবে। বাকি সবার জন্য সর্বোচ্চ ৫টি।
+  function acctUnlimited(){
+    if (typeof isSuperAdmin === "function" && isSuperAdmin()) return true;
+    return vaultRead().some(function(a){ return a.is_super === true; });
+  }
+  function acctLimit(){ return acctUnlimited() ? Infinity : ACCT_MAX; }
   var addingAccount = false;
   var switchingAccount = false;
   var lastAuthUserId = undefined;
@@ -3217,6 +3225,12 @@ route();
       }
       if (meta.is_verified === false && a.is_verified !== false) {
         a.is_verified = false; changed = true;
+      }
+      if (meta.is_super === true && a.is_super !== true) {
+        a.is_super = true; changed = true;
+      }
+      if (meta.is_super === false && a.is_super) {
+        a.is_super = false; changed = true;
       }
     });
     if (changed) vaultWrite(arr);
@@ -3285,9 +3299,12 @@ route();
         + (active ? "লগআউট" : "সরান") + "</button></div>";
     });
     html += "</div>";
-    if (arr.length < ACCT_MAX) {
+    if (arr.length < acctLimit()) {
       html += '<button type="button" class="btn btnGold acctAddBtn" '
         + 'data-acct-add="1">+ অন্য অ্যাকাউন্ট যোগ করুন</button>';
+      if (acctUnlimited()) {
+        html += '<p class="acctSwitchSub">সুপার অ্যাডমিন হিসেবে এই ফোনে যত খুশি অ্যাকাউন্ট রাখতে পারবেন, কোনো সীমা নেই।</p>';
+      }
     } else {
       html += '<p class="acctSwitchSub">এই ফোনে সর্বোচ্চ '
         + bnNum(ACCT_MAX)
@@ -3332,7 +3349,7 @@ route();
     }
   }
   function startAddAccount(email){
-    if (!email && vaultRead().length >= ACCT_MAX) {
+    if (!email && vaultRead().length >= acctLimit()) {
       if (window.toast) toast("এই ফোনে সর্বোচ্চ " + bnNum(ACCT_MAX)
         + "টি অ্যাকাউন্ট রাখা যায়। নতুন যোগ করতে আগে একটি সরান।");
       return;
@@ -3760,6 +3777,10 @@ route();
         .map(function(r){ return r.role; });
       isSuperAdminFlag = !!(levelRes && !levelRes.error
         && levelRes.data === "super_admin");
+      // এই ফোনের তালিকায় চিহ্ন রাখা হয়, যাতে অন্য আইডিতে থাকলেও
+      // সুপার অ্যাডমিনের ফোনে অ্যাকাউন্ট যোগের সীমা না থাকে
+      vaultUpdateMeta(uid, { is_super: isSuperAdminFlag });
+      renderAccountSwitchers();
       var avatar = profRes && profRes.data && profRes.data.avatar_url;
       myProfile.avatar = avatar || "";
       myProfile.para = (profRes && profRes.data && profRes.data.para) || "";
