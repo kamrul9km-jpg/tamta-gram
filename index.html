@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-26-messenger-chobighor-seba-v1">
+<meta name="tamta-version" content="2026-12-26-home-feed-seba-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1148,10 +1148,10 @@ details.card summary{font-size:16px}
 .peopleSearch{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font:inherit;background:var(--surface);color:var(--text)}
 </style>
 <style id="bottom-tabs-fb-style">
-/* Facebook-ধাঁচের নিচের ট্যাব: হোম, ফ্রেন্ড, মেসেজ, ছবিঘর, নোটিফিকেশন।
+/* Facebook-ধাঁচের নিচের ট্যাব: হোম, ফ্রেন্ড, মেসেজ, সেবা, নোটিফিকেশন।
    প্রোফাইল নিচে নয় — উপরের কোণার আইকনেই থাকবে। */
 body{padding-bottom:72px}
- .mobileNav{background:var(--surface);border-top:1px solid var(--border);padding:0 2px calc(env(safe-area-inset-bottom));align-items:stretch;justify-content:space-between}
+ .mobileNav{z-index:2000;pointer-events:auto;background:var(--surface);border-top:1px solid var(--border);padding:0 2px calc(env(safe-area-inset-bottom));align-items:stretch;justify-content:space-between}
  .mobileNav a,.mobileNav button{flex:1 1 0;min-width:0;position:relative;justify-content:center;gap:1px;padding:7px 1px 5px;font-size:10.5px;line-height:1.15;border-top:3px solid transparent;border-radius:0;background:none;color:#65676B;font-family:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:flex;flex-direction:column;align-items:center}
  html[data-theme="dark"] .mobileNav a,html[data-theme="dark"] .mobileNav button{color:#B0B3B8}
  .mobileNav a span,.mobileNav button span{white-space:nowrap}
@@ -1159,6 +1159,13 @@ body{padding-bottom:72px}
  .mobileNav a.active,.mobileNav button.active{background:transparent;color:#1877F2;border-top-color:#1877F2}
  .mobileNav .mnBadge{position:absolute;top:3px;right:calc(50% - 24px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#E41E3F;color:#fff;font-size:10px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
 
+</style>
+<style id="home-feed-style">
+/* হোম ফিড: ছবিঘরের পোস্ট হোমের ভিতরে, একটার পর একটা */
+.homeChobiStrip{display:grid;grid-template-columns:1fr;gap:16px;overflow:visible;padding:6px 0 12px;max-width:680px;margin:0 auto}
+.homeChobiStrip .homeChobiItem{flex:none;width:100%}
+.homeChobiStrip .homeChobiItem img{height:auto;max-height:70dvh;object-fit:contain}
+.homeChobiStrip .homeChobiItem video{width:100%;max-height:70dvh;background:#000;display:block}
 </style>
 </head>
 <body>
@@ -1209,12 +1216,12 @@ body{padding-bottom:72px}
 
 <div class="emgRow">
 <a class="emgCard" href="#/blood"><span class="emgIcon red"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z'/></svg></span><span class="emgTxt"><b>জরুরি রক্তের অনুরোধ</b><small class="redTxt">রক্ত দিন, জীবন বাঁচান</small></span><span class="emgChev"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 5l7 7-7 7'/></svg></span></a>
-<a class="emgCard" href="#/seba" aria-label="সকল সেবা"><span class="emgIcon"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.25a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z'/></svg></span><span class="emgTxt"><b>সকল সেবা</b><small>সব সেবা এক জায়গায়</small></span><span class="emgChev"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 5l7 7-7 7'/></svg></span></a>
+<a class="emgCard" href="#/seba" aria-label="সকল সেবা"><span class="emgIcon"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><rect x='4' y='4' width='7' height='7' rx='1.6'/><rect x='13' y='4' width='7' height='7' rx='1.6'/><rect x='4' y='13' width='7' height='7' rx='1.6'/><rect x='13' y='13' width='7' height='7' rx='1.6'/></svg></span><span class="emgTxt"><b>সকল সেবা</b><small>সব সেবা এক জায়গায়</small></span><span class="emgChev"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 5l7 7-7 7'/></svg></span></a>
 </div>
 
 <div class="chobiHeroPanel" id="homeChobiWrap">
-<h2>গ্রামের <span class="goldWord">ছবিঘর</span></h2>
-<p>গ্রামের সৌন্দর্যের ছবি দিন, লাইক ও কমেন্ট করুন।</p>
+<h2>গ্রামের <span class="goldWord">পোস্ট</span></h2>
+<p>ছবিঘরের সব পোস্ট এখন হোমেই — ছবি দিন, লাইক ও কমেন্ট করুন।</p>
 <div class="btns"><a class="btn btnGold btnBigChobi" href="#/chobighor?add=1">আপনার ছবি দিন</a><a class="btn btnGhost btnBigChobi" href="#/chobighor">সব ছবি দেখুন</a></div>
 <div class="homeChobiStrip" id="homeChobi"></div>
 <div class="homeChobiEmpty" id="homeChobiEmpty">ছবিঘরে এখনো ছবি নেই। প্রথম ছবিটি আপনিই দিন — গ্রামের সবচেয়ে সুন্দর জায়গাটার ছবি তুলে পাঠান।</div>
@@ -2445,7 +2452,7 @@ document.addEventListener("DOMContentLoaded",function(){
   /* উপরের মেসেজ আইকনেও এই পাতাই খুলবে */
   document.addEventListener("click",function(ev){
     var b=ev.target.closest?ev.target.closest("#msgHeaderBtn"):null;
-    if(b){ev.preventDefault();ev.stopPropagation();location.hash="#/messages";}
+    if(b){ev.preventDefault();ev.stopPropagation();if(location.hash!=="#/messages")location.hash="#/messages";setTimeout(function(){if(window.route)window.route();if(window.loadMessagesPage)window.loadMessagesPage();},30);}
   },true);
   syncBody();
 });
@@ -6803,7 +6810,7 @@ route();
         var emptyBox = $("homeChobiEmpty");
         if (rows.length) {
           if (emptyBox) emptyBox.style.display = "none";
-          homeGrid.innerHTML = rows.slice(0, 2).map(function(p){
+          homeGrid.innerHTML = rows.slice(0, 10).map(function(p){
             var prof = profileOf(p.owner_id);
             var nm = (prof && prof.full_name) || p.author_name || "গ্রামের সদস্য";
             var meta = [];
@@ -6817,8 +6824,7 @@ route();
               + verifiedTickHtml(p.owner_id)
               + '<div class="homeChobiMeta">' + esc(meta.join(" · ")) + "</div></div></div>"
               + '<div class="homeChobiCaption">' + esc(p.caption) + "</div>"
-              + '<a href="#/chobighor?post=' + esc(p.id) + '"><img src="' + esc(p.photo_url)
-              + '" alt="' + esc(p.caption) + '" loading="lazy" onerror="this.style.display=\'none\'"></a>'
+              + chobiMediaHtml(p)
               + '<div class="homeChobiFoot"><a href="#/chobighor?post=' + esc(p.id)
               + '">লাইক ও কমেন্ট করুন</a></div></article>';
           }).join("");
@@ -8220,11 +8226,11 @@ html body,html body *{font-family:"Tiro Bangla",serif!important}
 <a href="#/" data-tab="home" aria-label="হোম"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6h-2v6H7a1 1 0 0 1-1-1v-9H3z'/></svg><span>হোম</span></a>
 <a href="#/people" data-tab="people" aria-label="ফ্রেন্ড — সবার আইডি"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='9' cy='8' r='3.4'/><path d='M2.8 20c.7-3.4 3.1-5.1 6.2-5.1s5.5 1.7 6.2 5.1'/><circle cx='17.2' cy='9' r='2.7'/><path d='M16.4 14.9c2.5.2 4.2 1.8 4.8 4.6'/></svg><span>ফ্রেন্ড</span><span class="mnBadge" id="mnFriendBadge" style="display:none" aria-hidden="true"></span></a>
 <a href="#/messages" data-tab="messages" id="mnMessageBtn" aria-label="মেসেজ"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 11.5a8.5 8.5 0 0 1-12.6 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z'/><path d='M13.2 7.2 9.6 12h2.5l-1.3 4.8 3.6-4.8h-2.5z' fill='currentColor' stroke='none'/></svg><span>মেসেজ</span><span class="mnBadge" id="mnMsgBadge" style="display:none" aria-hidden="true"></span></a>
-<a href="#/chobighor" data-tab="chobighor" aria-label="ছবিঘর — গ্রামের ছবি ও পোস্ট"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='8.5' cy='10' r='1.6'/><path d='M21 15l-5-5-9 9'/></svg><span>ছবিঘর</span></a>
+<a href="#/seba" data-tab="seba" aria-label="সেবা — সকল সেবা"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><rect x='4' y='4' width='7' height='7' rx='1.6'/><rect x='13' y='4' width='7' height='7' rx='1.6'/><rect x='4' y='13' width='7' height='7' rx='1.6'/><rect x='13' y='13' width='7' height='7' rx='1.6'/></svg><span>সেবা</span></a>
 <button type="button" data-tab="notifications" id="mnNotifBtn" aria-label="নোটিফিকেশন"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z'/><path d='M10 20a2.2 2.2 0 0 0 4 0'/></svg><span>নোটিফিকেশন</span><span class="mnBadge" id="mnNotifBadge" style="display:none" aria-hidden="true"></span></button>
 </nav>
 <script>
-/* Facebook-ধাঁচের নিচের ট্যাব: হোম, ফ্রেন্ড, মেসেজ, ছবিঘর, নোটিফিকেশন।
+/* Facebook-ধাঁচের নিচের ট্যাব: হোম, ফ্রেন্ড, মেসেজ, সেবা, নোটিফিকেশন।
    প্রোফাইল উপরের কোণার আইকনে। ব্যাজে শুধু আসল সংখ্যা। */
 (function(){
   function bn(n){var T=window.__tamta;if(T&&T.bnNum)return T.bnNum(n);return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[+d];});}
@@ -8241,7 +8247,7 @@ html body,html body *{font-family:"Tiro Bangla",serif!important}
     if(id===""||id==="home")tab="home";
     else if(id==="people")tab="people";
     else if(id==="messages")tab="messages";
-    else if(id==="chobighor")tab="chobighor";
+    else if(id==="seba")tab="seba";
     document.querySelectorAll(".mobileNav [data-tab]").forEach(function(a){
       a.classList.toggle("active",a.dataset.tab===tab);
     });
@@ -8282,6 +8288,19 @@ html body,html body *{font-family:"Tiro Bangla",serif!important}
     if((tries||0)<8){setTimeout(function(){openHeader(id,tab,(tries||0)+1);},350);return;}
     location.hash="#/account";
   }
+  /* মেসেজসহ সব ট্যাব: hash একই থাকলেও ক্লিকে পাতা খুলবে */
+  document.querySelectorAll(".mobileNav a[href^='#/']").forEach(function(a){
+    a.addEventListener("click",function(ev){
+      ev.preventDefault();
+      var href=a.getAttribute("href");
+      if(location.hash!==href)location.hash=href;
+      setTimeout(function(){
+        if(window.route)window.route();
+        if(href==="#/messages"&&window.loadMessagesPage)window.loadMessagesPage();
+        mark();
+      },30);
+    });
+  });
   var notifBtn=document.getElementById("mnNotifBtn");
   if(notifBtn)notifBtn.addEventListener("click",function(){openHeader("bellBtn","notifications",0);});
   var bellBadge=document.getElementById("bellBadge");
