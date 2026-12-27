@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-three-themes-v1">
+<meta name="tamta-version" content="2026-12-27-two-colour-themes-v2">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1235,22 +1235,138 @@ button.dashCard{cursor:pointer}
 </style>
 <script>try{var _st=localStorage.getItem("tamta-site-theme");if(_st==="blue"||_st==="sky")document.documentElement.setAttribute("data-sitetheme",_st);}catch(e){}</script>
 <style id="site-themes">
-html[data-sitetheme="blue"]{--navy:#0D47A1;--mid:#082F6B;--gold:#1565C0;--gold2:#0D47A1;--cream:#FFFFFF;--bg:#FFFFFF;--surface:#FFFFFF;--surface2:#EEF5FD;--border:#CFE0F2;--muted:#5B6B7F;--lgreen:#E3F0FC}
-html[data-sitetheme="sky"]{--navy:#0277BD;--mid:#01579B;--gold:#039BE5;--gold2:#0277BD;--cream:#FFFFFF;--bg:#FFFFFF;--surface:#FFFFFF;--surface2:#EAF7FE;--border:#C4E7F7;--muted:#5B6B7F;--lgreen:#E1F5FE}
-html[data-sitetheme="blue"] .btnGold,html[data-sitetheme="sky"] .btnGold{color:#fff}
-html[data-theme="dark"][data-sitetheme="blue"],html[data-theme="dark"][data-sitetheme="sky"]{--bg:#000000;--surface:#0B1220;--surface2:#12203A;--cream:#0B1220;--text:#FFFFFF;--muted:#A9BED6;--border:#1E3A5F}
-html[data-theme="dark"][data-sitetheme="blue"]{--gold:#42A5F5;--gold2:#64B5F6;--navy:#0D47A1}
-html[data-theme="dark"][data-sitetheme="sky"]{--gold:#4FC3F7;--gold2:#81D4FA;--navy:#0277BD}
-html[data-theme="dark"][data-sitetheme] .btnNavy{color:#fff}
+/* Fixed two-colour themes (2026-12-27): day = white background, black text,
+   blue/sky only for buttons and active states. Night = black background,
+   white text, same blue/sky accent. No navy, gold or cream anywhere. */
+html[data-sitetheme="blue"]{--accent:#1565C0;--accentD:#0D47A1;--accentB:#64B5F6;--accentL:#EAF3FE;--surface2:#F4F9FE;--border:#CFE2F3}
+html[data-sitetheme="sky"]{--accent:#0277BD;--accentD:#01579B;--accentB:#4FC3F7;--accentL:#E6F6FE;--surface2:#F2FAFE;--border:#C4E7F7}
+html[data-sitetheme]{--navy:#000000;--mid:#000000;--gold:var(--accent);--gold2:var(--accentD);--cream:#FFFFFF;--char:#000000;--text:#000000;--muted:#000000;--green:var(--accent);--lgreen:var(--accentL);--bg:#FFFFFF;--surface:#FFFFFF;--shadow:0 2px 10px rgba(0,0,0,.08);--shadow2:0 6px 18px rgba(0,0,0,.14)}
+html[data-theme="dark"][data-sitetheme]{--navy:#FFFFFF;--mid:#000000;--gold:var(--accentB);--gold2:var(--accentB);--cream:#000000;--char:#FFFFFF;--text:#FFFFFF;--muted:#FFFFFF;--bg:#000000;--surface:#0D0D0D;--surface2:#171717;--border:#2E4A66;--lgreen:#12283F;--shadow:0 12px 34px rgba(0,0,0,.6);--shadow2:0 22px 50px rgba(0,0,0,.75)}
+html[data-sitetheme] body{background:var(--bg);color:var(--text)}
+html[data-sitetheme] a{color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] a{color:var(--accentB)}
+html[data-sitetheme] :focus-visible{outline-color:var(--accent)}
+html[data-sitetheme] h1,html[data-sitetheme] h2,html[data-sitetheme] h3,html[data-sitetheme] h4{color:var(--text)}
+/* Header and utility bar: white by day, black by night */
+html[data-sitetheme] header{background:#FFFFFF;color:#000000;border-bottom:2px solid var(--accent)}
+html[data-theme="dark"][data-sitetheme] header{background:#000000;color:#FFFFFF}
+html[data-sitetheme] .brand b{color:var(--text)}
+html[data-sitetheme] .brand span{color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] .brand span{color:var(--accentB)}
+html[data-sitetheme] .brandTag{color:var(--muted)}
+html[data-sitetheme] .logo{border-color:var(--accent);color:var(--accent);background:var(--surface)}
+html[data-sitetheme] .iconBtn,html[data-sitetheme] .langBtn,html[data-sitetheme] .adminHeadBtn{border-color:var(--border);background:var(--surface2);color:var(--text)}
+html[data-sitetheme] .iconBtn:hover,html[data-sitetheme] .langBtn:hover{background:var(--accentL);color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] .iconBtn:hover,html[data-theme="dark"][data-sitetheme] .langBtn:hover{background:#12283F;color:var(--accentB)}
+html[data-sitetheme] .authHeaderBtn,html[data-sitetheme] .authLogoutBtn{color:var(--text)}
+html[data-sitetheme] nav a,html[data-sitetheme] #mainNav .navAcctBtn{color:var(--text);background:transparent;border-color:transparent}
+html[data-sitetheme] nav a:hover,html[data-sitetheme] #mainNav .navAcctBtn:hover{background:var(--accentL);border-color:var(--border)}
+html[data-theme="dark"][data-sitetheme] nav a:hover,html[data-theme="dark"][data-sitetheme] #mainNav .navAcctBtn:hover{background:#12283F}
+html[data-sitetheme] nav a.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+html[data-theme="dark"][data-sitetheme] nav a,html[data-theme="dark"][data-sitetheme] #mainNav .navAcctBtn{color:#FFFFFF}
+html[data-theme="dark"][data-sitetheme] nav a.active{color:#FFFFFF}
+html[data-sitetheme] .utilbar{background:#FFFFFF;color:#000000;border-bottom:1px solid var(--border)}
+html[data-theme="dark"][data-sitetheme] .utilbar{background:#000000;color:#FFFFFF}
+html[data-sitetheme] .utilbar a{color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] .utilbar a{color:var(--accentB)}
+/* Footer: white by day, black by night */
+html[data-sitetheme] footer{background:#FFFFFF;color:#000000;border-top:2px solid var(--accent)}
+html[data-theme="dark"][data-sitetheme] footer{background:#000000;color:#FFFFFF}
+html[data-sitetheme] footer h4{color:var(--accentD);border-bottom-color:var(--border)}
+html[data-theme="dark"][data-sitetheme] footer h4{color:var(--accentB)}
+html[data-sitetheme] footer a{color:var(--text)}
+html[data-sitetheme] .copy{border-top-color:var(--border);color:var(--muted)}
+html[data-sitetheme] .footLogo{border-color:var(--accent)}
+html[data-sitetheme] .footFbBtn{background:var(--accent);color:#FFFFFF}
+html[data-sitetheme] .footFbBtn:hover{color:#FFFFFF}
+/* Buttons: blue/sky with white text; secondary white/black with blue border */
+html[data-sitetheme] .btnGold,html[data-sitetheme] .btnNavy,html[data-sitetheme] .smallBtn,html[data-sitetheme] .btnApprove,html[data-sitetheme] .btnEdit,html[data-sitetheme] .peopleBtn.primary,html[data-sitetheme] .peopleBtn.gold,html[data-sitetheme] .igFollowBtn{background:var(--accent);color:#FFFFFF;border:1px solid var(--accent)}
+html[data-sitetheme] .smallBtn.alt{background:transparent;color:var(--accentD)!important;border:1px solid var(--accent)}
+html[data-theme="dark"][data-sitetheme] .smallBtn.alt{color:var(--accentB)!important}
+html[data-sitetheme] .adminTodoBtn{background:var(--surface);color:var(--accentD);border-color:var(--accent)}
+html[data-theme="dark"][data-sitetheme] .adminTodoBtn{color:var(--accentB)}
+html[data-sitetheme] .shareBtn{background:var(--surface2);color:var(--text);border-color:var(--border)}
+html[data-sitetheme] .shareBtn:hover{border-color:var(--accent);background:var(--accentL)}
+html[data-theme="dark"][data-sitetheme] .shareBtn{background:var(--surface2);color:#FFFFFF}
+html[data-theme="dark"][data-sitetheme] .shareBtn:hover{background:#12283F}
+html[data-sitetheme] .shareBtn.fb,html[data-sitetheme] .shareBtn.wa{color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] .shareBtn.fb,html[data-theme="dark"][data-sitetheme] .shareBtn.wa{color:var(--accentB)}
+html[data-sitetheme] input,html[data-sitetheme] select,html[data-sitetheme] textarea{background:var(--surface);color:var(--text);border-color:var(--border)}
+/* Accent panels stay blue with white text in both modes */
+html[data-sitetheme] .clbCard,html[data-sitetheme] .prayerCard,html[data-sitetheme] .callCard,html[data-sitetheme] .homeAuthCard,html[data-sitetheme] .chobiHeroPanel,html[data-sitetheme] .profileHead,html[data-sitetheme] .fbPageBanner{background:linear-gradient(135deg,var(--accent),var(--accentD));color:#FFFFFF;border-color:var(--accent)}
+html[data-sitetheme] .clbCard h1,html[data-sitetheme] .clbCard h2,html[data-sitetheme] .clbCard h3,html[data-sitetheme] .prayerCard h1,html[data-sitetheme] .prayerCard h2,html[data-sitetheme] .prayerCard h3,html[data-sitetheme] .callCard h2,html[data-sitetheme] .callCard h3,html[data-sitetheme] .homeAuthCard h2,html[data-sitetheme] .homeAuthCard h3,html[data-sitetheme] .chobiHeroPanel h2,html[data-sitetheme] .profileHead h2,html[data-sitetheme] .profileHead h3,html[data-sitetheme] .fbBannerTxt h3{color:#FFFFFF}
+html[data-sitetheme] .chobiHeroPanel p,html[data-sitetheme] .profileHead p,html[data-sitetheme] .homeAuthCard p,html[data-sitetheme] .igStat span,html[data-sitetheme] .igPara{color:#FFFFFF}
+html[data-sitetheme] .prayerCell,html[data-sitetheme] .wxDay,html[data-sitetheme] .profileStat{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#FFFFFF}
+html[data-sitetheme] .groupIcon{background:var(--accent);border-color:#FFFFFF;color:#FFFFFF}
+html[data-sitetheme] .fbBannerIcon{border-color:#FFFFFF;color:#FFFFFF;background:rgba(255,255,255,.14)}
+html[data-sitetheme] .fbPageCard .groupIcon{color:#FFFFFF}
+html[data-sitetheme] .hero .shade{background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.45) 45%,rgba(0,0,0,.92))}
+html[data-sitetheme] .hero .tag{color:#FFFFFF}
+html[data-sitetheme] .heroTitle{color:#FFFFFF}
+html[data-sitetheme] .heroTitle span{color:#FFFFFF;border-bottom-color:var(--accentB)}
+/* Cream cards become white by day, near-black by night */
+html[data-sitetheme] .groupCard,html[data-sitetheme] .emgCard,html[data-sitetheme] .svcCard,html[data-sitetheme] .adminTodo,html[data-sitetheme] .sectionNotice{background:var(--surface);color:var(--text);border-color:var(--border)}
+html[data-sitetheme] .svcCard.alt{background:var(--surface2)}
+html[data-sitetheme] .folderIcon{background:var(--accentL);color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] .folderIcon{background:#12283F;color:var(--accentB)}
+html[data-sitetheme] .badge.pending,html[data-sitetheme] .urgencyTag.urgent{background:var(--accentL);color:var(--accentD);border-color:var(--border)}
+html[data-theme="dark"][data-sitetheme] .badge.pending,html[data-theme="dark"][data-sitetheme] .urgencyTag.urgent{background:#12283F;color:#FFFFFF}
+html[data-sitetheme] .homeChobiEmpty{border-color:var(--accent);color:var(--text)}
+html[data-sitetheme] .homeChobiStrip .homeChobiItem{border-color:var(--border)}
+html[data-sitetheme] .newsNoPhoto{background:var(--accentL);color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] .newsNoPhoto{background:#12283F;color:var(--accentB)}
+/* People */
+html[data-sitetheme] .peopleTab.on{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+html[data-sitetheme] .peoplePhoto{background:linear-gradient(135deg,var(--accent),var(--accentD))}
+html[data-sitetheme] .peopleInitial{color:#FFFFFF}
+/* Bottom navigation */
+html[data-sitetheme] .mobileNav{background:var(--surface);border-top:1px solid var(--border)}
+html[data-sitetheme] .mobileNav a,html[data-sitetheme] .mobileNav button{color:var(--muted)}
+html[data-sitetheme] .mobileNav a.active,html[data-sitetheme] .mobileNav button.active{color:var(--accentD);border-top-color:var(--accent);background:transparent}
+html[data-theme="dark"][data-sitetheme] .mobileNav a.active,html[data-theme="dark"][data-sitetheme] .mobileNav button.active{color:var(--accentB)}
+html[data-sitetheme] .mobileNav a.mnChobi{color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] .mobileNav a.mnChobi{color:var(--accentB)}
+html[data-sitetheme] .mobileNav .mnHome{background:var(--accent);border-color:var(--surface);color:#FFFFFF!important}
+html[data-sitetheme] .mobileNav .mnAvatar{border-color:var(--accent)}
+/* Admin panel: white sidebar by day, black by night, blue only when active */
+html[data-sitetheme] #view-admin .adminSide{background:#FFFFFF;border:1px solid var(--border)}
+html[data-theme="dark"][data-sitetheme] #view-admin .adminSide{background:#000000}
+html[data-sitetheme] #view-admin .adminSideTitle{color:#000000}
+html[data-theme="dark"][data-sitetheme] #view-admin .adminSideTitle{color:#FFFFFF}
+html[data-sitetheme] #view-admin .adminSide .adminTabBtn{background:transparent;color:#000000;border-color:transparent}
+html[data-theme="dark"][data-sitetheme] #view-admin .adminSide .adminTabBtn{color:#FFFFFF}
+html[data-sitetheme] #view-admin .adminSide .adminTabBtn:hover{background:var(--accentL)}
+html[data-theme="dark"][data-sitetheme] #view-admin .adminSide .adminTabBtn:hover{background:#12283F}
+html[data-sitetheme] #view-admin .adminSide .adminTabBtn.active{background:var(--accent);color:#FFFFFF}
+html[data-sitetheme] .adminTabBtn,html[data-sitetheme] .adminFilterBtn{background:var(--surface2);color:var(--text);border-color:var(--border)}
+html[data-sitetheme] .adminTabBtn.active,html[data-sitetheme] .adminFilterBtn.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+html[data-sitetheme] .adminTabBtn.active .adminTabBadge{background:#FFFFFF;color:var(--accentD)}
+html[data-sitetheme] .dashCard{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+html[data-sitetheme] .dashCard b{color:var(--accentD)}
+html[data-theme="dark"][data-sitetheme] .dashCard b{color:var(--accentB)}
+html[data-sitetheme] .chobiBtn.liked{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+html[data-sitetheme] body{-webkit-font-smoothing:auto;text-rendering:optimizeLegibility}
+html[data-sitetheme] .hero p,html[data-sitetheme] .footDesc,html[data-sitetheme] footer a,html[data-sitetheme] .copy,html[data-sitetheme] .clbCard p,html[data-sitetheme] .groupCard p,html[data-sitetheme] .prayerNext .remain,html[data-sitetheme] .prayerNote,html[data-sitetheme] .callCard p,html[data-sitetheme] .fbBannerTxt p{opacity:1}
+html[data-sitetheme] p,html[data-sitetheme] small,html[data-sitetheme] span,html[data-sitetheme] li,html[data-sitetheme] td,html[data-sitetheme] label{text-shadow:none}
+html[data-sitetheme] .chip.active,html[data-sitetheme] .leaflet-tooltip.pinLabel,html[data-sitetheme] .newsDate,html[data-sitetheme] .toast,html[data-sitetheme] .dbTag,html[data-sitetheme] .roleBadge,html[data-sitetheme] .acctCount,html[data-sitetheme] .acctAvatar,html[data-sitetheme] .svcHead,html[data-sitetheme] .authTab.active,html[data-sitetheme] .adminFab,html[data-sitetheme] .userRoleBtns button.on{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+html[data-sitetheme] #tamtaChatBtn{background:var(--accentL)!important;color:#000000!important;border:1.5px solid var(--accent)!important;opacity:1}
+html[data-theme="dark"][data-sitetheme] #tamtaChatBtn{background:#12283F!important;color:#FFFFFF!important}
+html[data-sitetheme] .btnGhost{color:#FFFFFF;border-color:#FFFFFF;background:rgba(0,0,0,.25)}
+html[data-sitetheme] .chobiHeroPanel .btnGhost{color:#FFFFFF;border-color:#FFFFFF}
+html[data-theme="dark"][data-sitetheme] .emgCard,html[data-theme="dark"][data-sitetheme] .svcCard{color:#FFFFFF}
+html[data-sitetheme] .goldline{background:var(--accent)}
+html[data-theme="dark"][data-sitetheme] .emgIcon{background:#171717;color:#FFFFFF}
+html[data-theme="dark"][data-sitetheme] .emgIcon.red{color:#FF6B6B}
+/* Theme picker cards */
 .themeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0}
 .themeCard{border:2px solid var(--border);border-radius:16px;padding:16px;background:var(--surface);text-align:left;cursor:pointer;font:inherit;color:var(--text);width:100%}
-.themeCard.active{border-color:var(--gold);box-shadow:var(--shadow2)}
+.themeCard.active{border-color:var(--accent,var(--gold));box-shadow:var(--shadow2)}
 .themeCard:disabled{opacity:.55;cursor:not-allowed}
 .themeSw{display:flex;gap:6px;margin-bottom:10px}
 .themeSw span{width:34px;height:34px;border-radius:9px;border:1px solid rgba(0,0,0,.15)}
 .themeCard b{display:block;font-size:17px;margin-bottom:4px}
 .themeCard small{color:var(--muted)}
-.themeNow{display:inline-block;margin-top:10px;font-weight:700;color:var(--gold2)}
+.themeNow{display:inline-block;margin-top:10px;font-weight:700;color:var(--accentD,var(--gold2))}
 </style>
 </head>
 <body>
