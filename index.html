@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-friend-step-top-skip-v1">
+<meta name="tamta-version" content="2026-12-27-prayer-live-clock-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -6298,7 +6298,7 @@ route();
     var html = ''
       + '<div class="prayerNext"><div><div class="nextName">পরের নামাজ: ' + esc(nextName)
       + (nextDay ? " (আগামীকাল)" : "") + '</div>'
-      + '<div class="remain">আর ' + remainTxt + " বাকি · " + esc(dateTxt) + "</div></div>"
+      + '<div class="remain">এখন বাংলাদেশে ' + esc(fmtPrayerTime(nowH)) + ":" + bnDigits(String(now.second).padStart(2, "0")) + " · আর " + remainTxt + " বাকি · " + esc(dateTxt) + "</div></div>"
       + '<div class="nextTime">' + esc(fmtPrayerTime(nextH)) + "</div></div>"
       + '<div class="prayerGrid">' + cells + "</div>"
       + '<div class="prayerNote">বাংলাদেশ সময়। জামাতের সময় নিজের মসজিদে জেনে নিন।</div>';
@@ -6308,7 +6308,7 @@ route();
     });
   }
   renderPrayer();
-  setInterval(renderPrayer, 30000);
+  setInterval(renderPrayer, 1000);
 
   // ----- সাধারণ তালিকা (ব্যবসা / চাকরি / হারানো-পাওয়া / সহায়তা) -----
   function listCardHtml(cfg, r){
