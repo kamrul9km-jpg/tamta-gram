@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-footer-no-visitor-v1">
+<meta name="tamta-version" content="2026-12-27-prayer-card-contrast-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -11022,6 +11022,16 @@ html[data-theme="dark"] .err,html[data-theme="dark"] .chatBoxErr{color:#FF9D94}
 button:disabled,.themeCard:disabled,.userRoleBtns button:disabled{opacity:.75}
 :root{--muted:#4A5568}
 html:not([data-theme="dark"]):not([data-sitetheme]) a:not([class]){color:#8A6414}
+/* Prayer card on blue/sky theme: card bg is accent blue, so every text
+   inside must be white (gold token = accent there, blue-on-blue bug).
+   Next prayer cell: white bg with dark accent text so it stands out. */
+html[data-sitetheme] .prayerCard,html[data-sitetheme] .prayerCard .kicker,html[data-sitetheme] .prayerNext .nextName,html[data-sitetheme] .prayerNext .nextTime,html[data-sitetheme] .prayerNext .remain,html[data-sitetheme] .prayerNote,html[data-sitetheme] .prayerCell b,html[data-sitetheme] .prayerCell span{color:#FFFFFF;opacity:1}
+html[data-sitetheme] .prayerCell{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55)}
+html[data-sitetheme] .prayerCell.next{background:#FFFFFF;border-color:#FFFFFF}
+html[data-sitetheme] .prayerCell.next b,html[data-sitetheme] .prayerCell.next span{color:var(--accentD)}
+/* Same blue-on-blue fix for the other accent-gradient cards. */
+html[data-sitetheme] .callCard .callNum{color:#FFFFFF}
+html[data-sitetheme] .homeAuthCard .hacIcon{background:#FFFFFF;color:var(--accentD)}
 </style>
 
 <style id="slim-footer">
