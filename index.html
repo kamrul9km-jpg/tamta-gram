@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-caption-badge-fix-v3">
+<meta name="tamta-version" content="2026-12-27-theme-contrast-audit-v4">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1233,7 +1233,7 @@ button.dashCard{cursor:pointer}
  #view-admin .adminThumb{width:100%;height:auto;max-height:260px}
 }
 </style>
-<script>try{var _st=localStorage.getItem("tamta-site-theme");if(_st==="blue"||_st==="sky")document.documentElement.setAttribute("data-sitetheme",_st);}catch(e){}</script>
+<script>try{var _st=localStorage.getItem("tamta-site-theme");if(_st==="blue"||_st==="sky")document.documentElement.setAttribute("data-sitetheme",_st);if(localStorage.getItem("tamta-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <style id="site-themes">
 /* Fixed two-colour themes (2026-12-27): day = white background, black text,
    blue/sky only for buttons and active states. Night = black background,
@@ -2826,7 +2826,7 @@ function toggleTheme(){
   try{localStorage.setItem('tamta-theme',h.dataset.theme)}catch(e){}
 }
 document.getElementById('themeBtn').onclick=toggleTheme;
-try{if(localStorage.getItem('tamta-theme')==='dark')toggleTheme();}catch(e){}
+try{if(localStorage.getItem('tamta-theme')==='dark'){if(document.documentElement.dataset.theme!=='dark')toggleTheme();else document.getElementById('themeBtn').innerHTML="<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5L18 6M6 18l-1.5 1.5'/></svg>";}}catch(e){}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600);}
 function copyText(t){
   const done=()=>toast('লেখা কপি হয়েছে');
@@ -10165,7 +10165,7 @@ function build(){
   // move caption right after who/note
   var note=$("chobiComposerNote");
   if(note&&cap) note.after(cap);
-  var colors=[["", "#fff"],["linear-gradient(135deg,#c13584,#833ab4)",""],["#e41e3f",""],["#111",""],["linear-gradient(135deg,#405de6,#c13584)",""],["#8a3ffc",""],["linear-gradient(135deg,#f9a825,#e65100)",""],["linear-gradient(135deg,#17253D,#D9A441)",""],["#0a7d42",""]];
+  var colors=[["", "#fff"],["linear-gradient(135deg,#c13584,#833ab4)",""],["#e41e3f",""],["#111",""],["linear-gradient(135deg,#405de6,#c13584)",""],["#8a3ffc",""],["linear-gradient(135deg,#e65100,#bf360c)",""],["linear-gradient(135deg,#17253D,#D9A441)",""],["#0a7d42",""]];
   var bar=document.createElement("div"); bar.className="fbColors";
   bar.innerHTML=colors.map(function(c,i){
     return '<button type="button" class="fbColor'+(i===0?" on":"")+'" data-bg="'+c[0]+'" style="background:'+(c[0]||"#fff")+'" aria-label="রঙ"></button>';
@@ -11018,5 +11018,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   paint(0);
 })();
 </script>
+
+<style id="theme-contrast-audit">
+/* ===== Theme contrast audit (2026-12-27, user prompt) =====
+   Day: bg #FFFFFF, text #000000, secondary #333333, button #0067B8/#FFFFFF,
+   border #D9E2EA, placeholder #555555.
+   Night: bg #000000, text #FFFFFF, secondary #E0E0E0, button #0067B8/#FFFFFF,
+   border #404040, card #000000, input #111111, placeholder #CCCCCC.
+   This block is last so old component CSS cannot override it. */
+html[data-sitetheme="blue"]{--accent:#0067B8;--accentD:#005A9E;--accentB:#64B5F6;--accentL:#EAF3FE}
+html[data-sitetheme]{--bg:#FFFFFF;--surface:#FFFFFF;--surface2:#EEF4F9;--text:#000000;--muted:#333333;--border:#D9E2EA;--cream:#FFFFFF;--char:#000000}
+html[data-theme="dark"][data-sitetheme]{--bg:#000000;--surface:#000000;--surface2:#111111;--text:#FFFFFF;--muted:#E0E0E0;--border:#404040;--cream:#000000;--char:#FFFFFF}
+html[data-sitetheme] body{background:var(--bg);color:var(--text)}
+input::placeholder,textarea::placeholder{color:#555555;opacity:1}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#CCCCCC;opacity:1}
+html[data-sitetheme] input,html[data-sitetheme] select,html[data-sitetheme] textarea{background:#FFFFFF;color:#000000;border-color:#D9E2EA}
+html[data-theme="dark"][data-sitetheme] input,html[data-theme="dark"][data-sitetheme] select,html[data-theme="dark"][data-sitetheme] textarea{background:#111111;color:#FFFFFF;border-color:#404040}
+.peopleMeta,.homeChobiMeta,.chobiAuthorMeta,.followRow .frMeta,.chobiComment .chobiMeta{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.peopleName,.chobiAuthorName,.homeChobiAuthor b{color:var(--text)}
+.chobiCard .chobiCaption,.homeChobiItem .homeChobiCaption,.chobiCommentBody p{color:var(--text)}
+.chobiTextPost{text-shadow:0 1px 4px rgba(0,0,0,.45)}
+html[data-sitetheme] .msgBubble{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+html[data-sitetheme] .msgBubble.me,html[data-theme="dark"][data-sitetheme] .msgBubble.me{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+html[data-sitetheme] #tamtaChatBox .msgBubble.me,html[data-theme="dark"][data-sitetheme] #tamtaChatBox .msgBubble.me{background:var(--accent);color:#FFFFFF}
+html[data-sitetheme] .adminTabBadge{background:var(--accent);color:#FFFFFF}
+html[data-sitetheme] .adminTabBtn.active .adminTabBadge{background:#FFFFFF;color:var(--accentD)}
+html[data-sitetheme] .dbTag,html[data-sitetheme] .roleBadge,html[data-sitetheme] .acctCount,html[data-sitetheme] .toast{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+html[data-sitetheme] .roleBadge.member{background:var(--surface2);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .err,html[data-theme="dark"] .chatBoxErr{color:#FF9D94}
+button:disabled,.themeCard:disabled,.userRoleBtns button:disabled{opacity:.75}
+:root{--muted:#4A5568}
+html:not([data-theme="dark"]):not([data-sitetheme]) a:not([class]){color:#8A6414}
+</style>
 </body>
 </html>
