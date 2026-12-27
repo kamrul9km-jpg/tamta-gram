@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-theme-contrast-audit-v4">
+<meta name="tamta-version" content="2026-12-27-all-posts-scroll-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1427,6 +1427,7 @@ html[data-sitetheme] .adminTabBtn.active .adminTabBadge{background:#FFFFFF;color
 <button class="homeStatusPhoto" id="homeStatusPhoto" type="button" aria-label="ফটো দিয়ে পোস্ট করুন"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#45bd62"/><circle cx="8.5" cy="10" r="2" fill="#fff"/><path d="M4 19l5.5-6 3.5 3.5L17 12l3 3.5V19z" fill="#fff"/></svg><span>ফটো</span></button>
 </div>
 <div class="homeChobiStrip" id="homeChobi"></div>
+<div class="btns" style="justify-content:center"><button class="btn btnNavy" id="homeChobiMore" type="button" style="display:none">আরও পোস্ট দেখুন</button></div>
 <div class="homeChobiEmpty" id="homeChobiEmpty">ছবিঘরে এখনো ছবি নেই। প্রথম ছবিটি আপনিই দিন — গ্রামের সবচেয়ে সুন্দর জায়গাটার ছবি তুলে পাঠান।</div>
 </div>
 
@@ -6793,6 +6794,8 @@ route();
   var chobiCat = "";
   var chobiSort = "new";
   var chobiLimit = 30;
+  var homeChobiLimit = 10;
+  var chobiLoading = false;
   var chobiRows = {};
   var chobiLikes = {};
   var chobiMyLikes = {};
@@ -7136,6 +7139,7 @@ route();
     });
   }
   function loadChobighor(){
+    if (chobiLoading) return;
     var feed = $("chobiFeed"), msg = $("chobiMsg");
     var homeWrap = $("homeChobiWrap"), homeGrid = $("homeChobi");
     var myWrap = $("myChobiWrap"), myGrid = $("myChobi");
@@ -7145,13 +7149,15 @@ route();
       if (homeWrap) homeWrap.style.display = "none";
       return;
     }
+    chobiLoading = true;
     var q = sb.from("photo_posts")
       .select("*")
       .eq("status", "approved")
       .order("created_at", { ascending: false })
-      .limit(chobiSort === "popular" ? Math.max(chobiLimit, 200) : chobiLimit);
+      .limit(chobiSort === "popular" ? Math.max(chobiLimit, homeChobiLimit, 200) : Math.max(chobiLimit, homeChobiLimit));
     if (chobiCat) q = q.eq("category", chobiCat);
     q.then(function(res){
+      chobiLoading = false;
       if (res.error) {
         if (msg) msg.textContent = isMissingChobiTable(res.error)
           ? CHOBI_SETUP_MSG : "ছবিঘরের ছবি লোড করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।";
@@ -7171,7 +7177,7 @@ route();
         if (rows.length) {
           if (emptyBox) emptyBox.style.display = "none";
           // হোমেও ছবিঘরের আসল কার্ডই: লাইক-কমেন্ট-শেয়ার বাটন ও সংখ্যাসহ
-          homeGrid.innerHTML = rows.slice(0, 10).map(function(p){
+          homeGrid.innerHTML = rows.slice(0, homeChobiLimit).map(function(p){
             return chobiCardHtml(p, false, "home-");
           }).join("");
           if (restoreComments) {
@@ -7185,6 +7191,8 @@ route();
           homeGrid.innerHTML = "";
           if (emptyBox) emptyBox.style.display = "";
         }
+        var homeMore = $("homeChobiMore");
+        if (homeMore) homeMore.style.display = rows.length >= homeChobiLimit ? "" : "none";
       }
       }
       var ids = rows.map(function(p){ return p.id; });
@@ -7226,6 +7234,7 @@ route();
         }
       }).catch(function(){ renderHomeChobi(rows, true); renderChobiFeed(rows); loadMyChobi(); });
     }).catch(function(){
+      chobiLoading = false;
       if (msg) msg.textContent = DB_OFF_MSG;
     });
   }
@@ -7236,7 +7245,7 @@ route();
     sb.from("photo_posts")
       .select("*")
       .eq("owner_id", currentUser.id)
-      .order("created_at", { ascending: false }).limit(60)
+      .order("created_at", { ascending: false }).limit(500)
       .then(function(res){
         if (res.error || !(res.data || []).length) {
           myWrap.style.display = "none"; myGrid.innerHTML = ""; return;
@@ -7709,6 +7718,28 @@ route();
     chobiLimit += 30;
     loadChobighor();
   };
+  if ($("homeChobiMore")) $("homeChobiMore").onclick = function(){
+    homeChobiLimit += 10;
+    loadChobighor();
+  };
+  // স্ক্রল করে নিচে গেলে পুরনো পোস্ট নিজে নিজে আসবে — শেষ হবে না
+  if (window.IntersectionObserver) {
+    var postScrollObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting || chobiLoading) return;
+        if ((window.scrollY || 0) < 200) return;
+        if (en.target.id === "homeChobiMore" && en.target.style.display !== "none") {
+          homeChobiLimit += 10; loadChobighor();
+        } else if (en.target.id === "chobiMore" && en.target.style.display !== "none"
+                   && /^#\/chobighor/.test(location.hash || "")) {
+          chobiLimit += 30; loadChobighor();
+        }
+      });
+    }, { rootMargin: "600px 0px" });
+    ["homeChobiMore", "chobiMore"].forEach(function(id){
+      var el = $(id); if (el) postScrollObs.observe(el);
+    });
+  }
   if ($("chobiSubmit")) $("chobiSubmit").onclick = function(){
     var msg = $("chobiFormMsg"), err = $("chobiErr"), btn = $("chobiSubmit");
     msg.textContent = ""; err.textContent = "";
@@ -8066,7 +8097,7 @@ route();
     var photoQ = sb.from("photo_posts")
       .select("*")
       .eq("owner_id", targetId)
-      .order("created_at", { ascending: false }).limit(60);
+      .order("created_at", { ascending: false }).limit(500);
     if (!isOwn) photoQ = photoQ.eq("status", "approved");
     function ownQ(table, cols){
       var q = sb.from(table).select(cols).eq("owner_id", targetId)
