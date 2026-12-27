@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-two-colour-themes-v2">
+<meta name="tamta-version" content="2026-12-27-caption-badge-fix-v3">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -1293,9 +1293,9 @@ html[data-sitetheme] .shareBtn.fb,html[data-sitetheme] .shareBtn.wa{color:var(--
 html[data-theme="dark"][data-sitetheme] .shareBtn.fb,html[data-theme="dark"][data-sitetheme] .shareBtn.wa{color:var(--accentB)}
 html[data-sitetheme] input,html[data-sitetheme] select,html[data-sitetheme] textarea{background:var(--surface);color:var(--text);border-color:var(--border)}
 /* Accent panels stay blue with white text in both modes */
-html[data-sitetheme] .clbCard,html[data-sitetheme] .prayerCard,html[data-sitetheme] .callCard,html[data-sitetheme] .homeAuthCard,html[data-sitetheme] .chobiHeroPanel,html[data-sitetheme] .profileHead,html[data-sitetheme] .fbPageBanner{background:linear-gradient(135deg,var(--accent),var(--accentD));color:#FFFFFF;border-color:var(--accent)}
-html[data-sitetheme] .clbCard h1,html[data-sitetheme] .clbCard h2,html[data-sitetheme] .clbCard h3,html[data-sitetheme] .prayerCard h1,html[data-sitetheme] .prayerCard h2,html[data-sitetheme] .prayerCard h3,html[data-sitetheme] .callCard h2,html[data-sitetheme] .callCard h3,html[data-sitetheme] .homeAuthCard h2,html[data-sitetheme] .homeAuthCard h3,html[data-sitetheme] .chobiHeroPanel h2,html[data-sitetheme] .profileHead h2,html[data-sitetheme] .profileHead h3,html[data-sitetheme] .fbBannerTxt h3{color:#FFFFFF}
-html[data-sitetheme] .chobiHeroPanel p,html[data-sitetheme] .profileHead p,html[data-sitetheme] .homeAuthCard p,html[data-sitetheme] .igStat span,html[data-sitetheme] .igPara{color:#FFFFFF}
+html[data-sitetheme] .clbCard,html[data-sitetheme] .prayerCard,html[data-sitetheme] .callCard,html[data-sitetheme] .homeAuthCard,html[data-sitetheme] .profileHead,html[data-sitetheme] .fbPageBanner{background:linear-gradient(135deg,var(--accent),var(--accentD));color:#FFFFFF;border-color:var(--accent)}
+html[data-sitetheme] .clbCard h1,html[data-sitetheme] .clbCard h2,html[data-sitetheme] .clbCard h3,html[data-sitetheme] .prayerCard h1,html[data-sitetheme] .prayerCard h2,html[data-sitetheme] .prayerCard h3,html[data-sitetheme] .callCard h2,html[data-sitetheme] .callCard h3,html[data-sitetheme] .homeAuthCard h2,html[data-sitetheme] .homeAuthCard h3,html[data-sitetheme] .profileHead h2,html[data-sitetheme] .profileHead h3,html[data-sitetheme] .fbBannerTxt h3{color:#FFFFFF}
+html[data-sitetheme] .profileHead p,html[data-sitetheme] .homeAuthCard p,html[data-sitetheme] .igStat span,html[data-sitetheme] .igPara{color:#FFFFFF}
 html[data-sitetheme] .prayerCell,html[data-sitetheme] .wxDay,html[data-sitetheme] .profileStat{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#FFFFFF}
 html[data-sitetheme] .groupIcon{background:var(--accent);border-color:#FFFFFF;color:#FFFFFF}
 html[data-sitetheme] .fbBannerIcon{border-color:#FFFFFF;color:#FFFFFF;background:rgba(255,255,255,.14)}
@@ -1352,11 +1352,20 @@ html[data-sitetheme] .chip.active,html[data-sitetheme] .leaflet-tooltip.pinLabel
 html[data-sitetheme] #tamtaChatBtn{background:var(--accentL)!important;color:#000000!important;border:1.5px solid var(--accent)!important;opacity:1}
 html[data-theme="dark"][data-sitetheme] #tamtaChatBtn{background:#12283F!important;color:#FFFFFF!important}
 html[data-sitetheme] .btnGhost{color:#FFFFFF;border-color:#FFFFFF;background:rgba(0,0,0,.25)}
-html[data-sitetheme] .chobiHeroPanel .btnGhost{color:#FFFFFF;border-color:#FFFFFF}
+html[data-sitetheme] .chobiHeroPanel .btnGhost{color:var(--accentD);border-color:var(--accent);background:transparent}
+html[data-theme="dark"][data-sitetheme] .chobiHeroPanel .btnGhost{color:var(--accentB);border-color:var(--accentB)}
 html[data-theme="dark"][data-sitetheme] .emgCard,html[data-theme="dark"][data-sitetheme] .svcCard{color:#FFFFFF}
 html[data-sitetheme] .goldline{background:var(--accent)}
 html[data-theme="dark"][data-sitetheme] .emgIcon{background:#171717;color:#FFFFFF}
 html[data-theme="dark"][data-sitetheme] .emgIcon.red{color:#FF6B6B}
+/* Caption + admin badge contrast fix (2026-12-27): captions sit on
+   surface cards, so they always use the theme text colour; admin count
+   badges sit on the accent colour, so their text is always white. */
+.chobiCard .chobiCaption,.homeChobiItem .homeChobiCaption,.chobiCommentBody p{color:var(--text)}
+html[data-sitetheme] .chobiHeroPanel{background:transparent;color:var(--text);border-color:transparent}
+html[data-sitetheme] .chobiCard .chobiCaption,html[data-sitetheme] .homeChobiItem .homeChobiCaption,html[data-sitetheme] .chobiCommentBody p{color:var(--text)}
+html[data-sitetheme] .adminTabBadge{background:var(--accent);color:#FFFFFF}
+html[data-sitetheme] .adminTabBtn.active .adminTabBadge{background:#FFFFFF;color:var(--accentD)}
 /* Theme picker cards */
 .themeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0}
 .themeCard{border:2px solid var(--border);border-radius:16px;padding:16px;background:var(--surface);text-align:left;cursor:pointer;font:inherit;color:var(--text);width:100%}
