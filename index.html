@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#17253D">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta name="tamta-version" content="2026-12-27-prayer-card-contrast-v1">
+<meta name="tamta-version" content="2026-12-27-friend-step-top-skip-v1">
 <style id="verified-badge-fix">
 /* Verified badge: fixed small size everywhere (home, chobighor, profile, comments).
    !important + fixed px so post-photo rules (.homeChobiItem img{width:100%})
@@ -10729,6 +10729,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #tamtaOnboard.open{display:block}
 .obWrap{max-width:560px;margin:0 auto;padding:28px 18px 90px;text-align:center}
 .obSteps{color:var(--muted,#666);font-weight:700;font-size:14px;margin-bottom:8px}
+.obTop{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg,#FFF8EB);padding:10px 0 12px;margin:-18px 0 6px}
+.obTop .obSteps{margin:0}
+.obSkipTop{flex:0 0 auto;padding:10px 20px;border-radius:999px;border:2px solid var(--border,#d9e2ea);background:var(--surface,#fff);color:var(--text,#000);font-size:15px;font-weight:800;cursor:pointer;line-height:1.2}
+.obSkipTop:active{transform:scale(.97)}
 .obWrap h2{font-size:26px;margin:6px 0 8px;color:var(--text)}
 .obWrap p{color:var(--muted,#666);line-height:1.7;margin:0 0 18px}
 .obPhoto{width:150px;height:150px;border-radius:50%;margin:14px auto;background:var(--surface2,#eee);border:3px solid var(--gold,#D9A441);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:56px;color:var(--navy,#17253D)}
@@ -10768,7 +10772,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   function friendStep(user){
     var x=T(),b=box();
-    b.innerHTML='<div class="obWrap"><div class="obSteps">ধাপ ২ / ২</div>'
+    b.innerHTML='<div class="obWrap"><div class="obTop"><div class="obSteps">ধাপ ২ / ২</div>'
+      +'<button type="button" class="obSkipTop" id="obSkipTop">স্কিপ করুন</button></div>'
       +'<h2>গ্রামের মানুষকে ফ্রেন্ড করুন</h2>'
       +'<p>যাদের চেনেন, তাঁদের ফ্রেন্ড রিকোয়েস্ট পাঠান। না পাঠাতে চাইলে স্কিপ করুন।</p>'
       +'<div class="obMsg" id="obMsg">তালিকা লোড হচ্ছে…</div>'
@@ -10778,6 +10783,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     b.scrollTop=0;
     document.getElementById("obDone").onclick=function(){finish(user);};
     document.getElementById("obSkip2").onclick=function(){finish(user);};
+    document.getElementById("obSkipTop").onclick=function(){finish(user);};
     var rel={};
     x.sb.from("friend_requests").select("requester_id,addressee_id,status")
       .or("requester_id.eq."+user.id+",addressee_id.eq."+user.id).limit(1000)
