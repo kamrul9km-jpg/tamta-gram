@@ -11806,14 +11806,19 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
 .tamtaPushBtns button{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .tamtaPushYes{background:#1565C0;color:#fff}
 .tamtaPushLater{background:var(--surface,#fff);color:var(--text,#000);border:1px solid var(--border,#D9E2EA)!important}
-#tamtaInstallCard{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top));transform:translate(-50%,-220%);z-index:4390;width:min(440px,calc(100vw - 24px));transition:transform .3s ease}
-#tamtaInstallCard.on{transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){#tamtaInstallCard{transition:none}}
-.tamtaInstallRow{display:flex;gap:12px;align-items:center}
-.tamtaInstallRow img{width:54px;height:54px;border-radius:14px;flex:none;background:#fff;border:1px solid var(--border,#D9E2EA)}
-.tamtaInstallRow b{margin:0}
-.tamtaInstallRow p{margin:2px 0 0}
-#tamtaInstallCard .tamtaPushBtns{margin-top:10px}
+#tamtaInstallCard{position:fixed;inset:0;z-index:4380;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.55)}
+#tamtaInstallCard.on{display:flex}
+.tamtaInstallBox{background:var(--surface,#fff);color:var(--text,#000);width:min(430px,100%);max-height:calc(100dvh - 36px);overflow:auto;border-radius:22px;border:1px solid var(--border,#D9E2EA);border-top:5px solid var(--accent,#1565C0);box-shadow:0 24px 60px rgba(0,0,0,.35);padding:26px 24px 20px;text-align:center}
+.tamtaInstallBox img{width:84px;height:84px;border-radius:20px;object-fit:cover;background:#fff;border:1px solid var(--border,#D9E2EA);display:block;margin:0 auto 12px}
+.tamtaInstallBox b{display:block;font-size:21px;line-height:1.4;color:var(--text,#000)}
+.tamtaInstallBox p{font-size:14.5px;line-height:1.65;margin:8px 0 0;color:var(--text,#000)}
+.tamtaInstallBtns{display:grid;gap:10px;margin-top:18px}
+.tamtaInstallBtns button,.tamtaInstallBtns a{border-radius:12px;padding:14px 16px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.tamtaInstallYes{background:#1565C0;color:#fff;border:1.5px solid #1565C0}
+.tamtaInstallCopy{background:var(--surface,#fff);color:var(--text,#000);border:1.5px solid var(--accent,#1565C0)}
+.tamtaInstallLater{background:none;border:0;color:var(--text,#000);font-size:14.5px!important;font-weight:700!important;text-decoration:underline;text-underline-offset:3px;padding:8px!important}
+.tamtaInstallStatus{font-size:13.5px!important;font-weight:700;min-height:20px}
+@media(max-width:480px){#tamtaInstallCard{padding:14px}.tamtaInstallBox{padding:22px 18px 16px;border-radius:20px}.tamtaInstallBox b{font-size:19px}}
 #tamtaPushPageCard{margin:0 0 14px}
 #tamtaPushPageCard .tamtaPushBox{box-shadow:none}
 </style>
@@ -11943,7 +11948,6 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
       }
       hideCard();
       if (u) allowDone[u.id] = true;
-      setTimeout(maybeInstall, 1200);
       pageCardState = "";
       setStatus(tx("চালু হয়েছে। এখন মেসেজ বা কমেন্ট এলে মোবাইলের নোটিফিকেশন বারে আওয়াজসহ আসবে।",
                    "Turned on. Messages and comments will now arrive in your phone notification bar with sound."));
@@ -11956,7 +11960,6 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
         var u2 = me();
         if (u2) allowDone[u2.id] = true;
         hideCard();
-        setTimeout(maybeInstall, 1200);
         setStatus(tx("অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংসে এই ওয়েবসাইটের Notifications “Allow” করলেই আসবে।",
                      "Permission was not granted. Allow Notifications for this site in browser settings."));
       } else {
@@ -12040,7 +12043,6 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
         String(Date.now() + 3 * 24 * 3600 * 1000)); } catch(e){}
       if (u) allowDone[u.id] = true;
       hideCard();
-      setTimeout(maybeInstall, 900);
     };
   }
 
@@ -12102,17 +12104,17 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
     var user = me();
     if (!user || cardShown || promptChecking) return;
     if (!supported() || Notification.permission !== "default") {
-      allowDone[user.id] = true; maybeInstall(); return;
+      allowDone[user.id] = true; return;
     }
     if (!fresh && (shownFor[user.id] || snoozed(user))) {
-      allowDone[user.id] = true; maybeInstall(); return;
+      allowDone[user.id] = true; return;
     }
     if (promptBlocked()) { schedulePrompt(fresh, 1200); return; }
     promptChecking = true;
     thisPhoneSubscribed(user).then(function(done){
       promptChecking = false;
       var now = me();
-      if (done) { allowDone[user.id] = true; maybeInstall(); return; }
+      if (done) { allowDone[user.id] = true; return; }
       if (!now || now.id !== user.id) return;
       if (Notification.permission !== "default") return;
       if (promptBlocked()) { schedulePrompt(fresh, 1200); return; }
@@ -12129,9 +12131,9 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
   }
   function onSignedIn(){
     var user = me();
-    if (user) { delete shownFor[user.id]; delete allowDone[user.id]; }
-    /* অনবোর্ডিং থাকলে সেটা শেষ হওয়ার পর আসবে (maybePrompt আবার চেষ্টা করে) */
-    schedulePrompt(true, 900);
+    if (user) { delete shownFor[user.id]; delete allowDone[user.id]; delete installShownFor[user.id]; }
+    /* অনবোর্ডিং থাকলে সেটা শেষ হওয়ার পর ইনস্টল পর্দা, তারপর Allow কার্ড */
+    scheduleInstall(true, 900);
   }
   function hookAuth(){
     var t = T();
@@ -12156,63 +12158,127 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
     if (card) card.classList.remove("on");
     installShown = false;
   }
-  function maybeInstall(){
+  function inAppBrowser(){
+    return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent || "");
+  }
+  function isAndroid(){ return /Android/i.test(navigator.userAgent || ""); }
+  var installTimer = null, installFresh = false;
+  function scheduleInstall(fresh, ms){
+    installFresh = !!fresh;
+    if (installTimer) clearTimeout(installTimer);
+    installTimer = setTimeout(function(){
+      installTimer = null;
+      maybeInstall(installFresh);
+    }, ms);
+  }
+  function proceedAllow(fresh){
+    schedulePrompt(!!fresh, 700);
+  }
+  function closeInstall(user, snoozeDays, fresh){
+    if (user && snoozeDays) {
+      try { localStorage.setItem(INSTALL_SNOOZE_KEY + user.id,
+        String(Date.now() + snoozeDays * 24 * 3600 * 1000)); } catch(e){}
+    }
+    hideInstall();
+    proceedAllow(fresh);
+  }
+  function maybeInstall(fresh){
     var user = me();
     if (!user || installShown || cardShown) return;
-    if (!allowDone[user.id]) return;
-    if (appInstalled() || installShownFor[user.id] || installSnoozed(user)) return;
-    var ios = isIOS() && !standalone();
-    if (!ios && !window.__tamtaInstallPrompt) return;
-    if (promptBlocked()) { setTimeout(maybeInstall, 1500); return; }
+    if (appInstalled() || installShownFor[user.id] || installSnoozed(user)) {
+      proceedAllow(fresh); return;
+    }
+    if (promptBlocked()) { scheduleInstall(fresh, 1500); return; }
     var card = document.getElementById("tamtaInstallCard");
     if (!card){
       card = document.createElement("div");
       card.id = "tamtaInstallCard";
+      card.setAttribute("role", "dialog");
+      card.setAttribute("aria-modal", "true");
       document.body.appendChild(card);
     }
-    var note = ios
-      ? tx("Safari-র Share বাটনে চাপ দিয়ে “Add to Home Screen” বেছে নিন — টামটা গ্রামের লোগোসহ অ্যাপটি ফোনে বসবে।",
-           "Tap Safari Share, then Add to Home Screen — the app with the Tamta Gram logo will sit on your phone.")
-      : tx("টামটা গ্রামের অ্যাপটি ফোনে ইনস্টল করুন — এক চাপেই খুলবে, নোটিফিকেশনও আসবে।",
-           "Install the Tamta Gram app on your phone — opens in one tap, with notifications.");
-    card.innerHTML = '<div class="tamtaPushBox"><div class="tamtaInstallRow">'
+    var ios = isIOS() && !standalone();
+    var inApp = inAppBrowser();
+    var canPrompt = !!window.__tamtaInstallPrompt;
+    var siteUrl = "https://kamrul9km-jpg.github.io/tamta-gram/";
+    var note, primaryHtml;
+    if (inApp) {
+      note = tx("আপনি Facebook-এর ভিতরের ব্রাউজারে আছেন — এখান থেকে সরাসরি অ্যাপ ইনস্টল করা যায় না। Chrome-এ খুললেই এক চাপে ইনস্টল করা যাবে, টামটা গ্রামের লোগোসহ অ্যাপটি ফোনে বসবে।",
+                "You are inside Facebook's in-app browser — the app cannot be installed directly from here. Open in Chrome to install in one tap, with the Tamta Gram logo.");
+      primaryHtml = isAndroid()
+        ? '<a class="tamtaInstallYes" data-tamta-install-chrome href="intent://kamrul9km-jpg.github.io/tamta-gram/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(siteUrl) + ';end">'
+          + tx("Chrome-এ খুলুন", "Open in Chrome") + '</a>'
+          + '<button type="button" class="tamtaInstallCopy" data-tamta-install-copy>'
+          + tx("লিংক কপি করুন", "Copy link") + '</button>'
+        : '<button type="button" class="tamtaInstallYes" data-tamta-install-copy>'
+          + tx("লিংক কপি করুন", "Copy link") + '</button>'
+          + '<p>' + tx("কপি করে Safari বা Chrome-এ খুলুন, তারপর ইনস্টল করুন।",
+                       "Paste it in Safari or Chrome, then install.") + '</p>';
+    } else if (ios) {
+      note = tx("Safari-র Share বাটনে চাপ দিয়ে “Add to Home Screen” বেছে নিন — টামটা গ্রামের লোগোসহ অ্যাপটি ফোনে বসবে, এক চাপেই খুলবে।",
+                "Tap Safari Share, then Add to Home Screen — the app with the Tamta Gram logo will sit on your phone and open in one tap.");
+      primaryHtml = '<button type="button" class="tamtaInstallYes" data-tamta-install-yes>'
+        + tx("বুঝেছি", "Got it") + '</button>';
+    } else if (canPrompt) {
+      note = tx("টামটা গ্রামের অ্যাপটি ফোনে ইনস্টল করুন — এক চাপেই খুলবে, মেসেজ-কমেন্টের নোটিফিকেশনও আসবে।",
+                "Install the Tamta Gram app on your phone — opens in one tap, with message and comment notifications.");
+      primaryHtml = '<button type="button" class="tamtaInstallYes" data-tamta-install-yes>'
+        + tx("অ্যাপ ইনস্টল করুন", "Install the app") + '</button>';
+    } else {
+      note = tx("ব্রাউজারের উপরের মেনু (⋮) থেকে “Install app” বা “Add to Home screen” বেছে নিন — টামটা গ্রামের লোগোসহ অ্যাপটি ফোনে বসবে।",
+                "From the browser menu (⋮), choose Install app or Add to Home screen — the app with the Tamta Gram logo will sit on your phone.");
+      primaryHtml = '<button type="button" class="tamtaInstallYes" data-tamta-install-yes>'
+        + tx("বুঝেছি", "Got it") + '</button>';
+    }
+    card.innerHTML = '<div class="tamtaInstallBox">'
       + '<img src="icon-192.svg" alt="">'
-      + '<div><b>' + tx("টামটা গ্রাম অ্যাপ ইনস্টল করুন", "Install the Tamta Gram app") + '</b>'
-      + '<p>' + note + '</p></div></div>'
-      + '<div class="tamtaPushBtns">'
-      + '<button type="button" class="tamtaPushYes" data-tamta-install-yes>'
-      + (ios ? tx("বুঝেছি", "Got it") : tx("ইনস্টল করুন", "Install")) + '</button>'
-      + '<button type="button" class="tamtaPushLater" data-tamta-install-later>'
-      + tx("পরে করব", "Later") + '</button>'
-      + '</div></div>';
+      + '<b>' + tx("টামটা গ্রাম অ্যাপ ইনস্টল করুন", "Install the Tamta Gram app") + '</b>'
+      + '<p>' + note + '</p>'
+      + '<div class="tamtaInstallBtns">' + primaryHtml
+      + '<button type="button" class="tamtaInstallLater" data-tamta-install-later>'
+      + tx("পরে করব — হোমপেজে যান", "Later — go to home page") + '</button>'
+      + '</div><p class="tamtaInstallStatus" data-tamta-install-status aria-live="polite"></p></div>';
     installShown = true;
     installShownFor[user.id] = true;
     card.querySelector("[data-tamta-install-later]").onclick = function(){
-      try { localStorage.setItem(INSTALL_SNOOZE_KEY + user.id,
-        String(Date.now() + 7 * 24 * 3600 * 1000)); } catch(e){}
-      hideInstall();
+      closeInstall(user, 3, fresh);
     };
-    card.querySelector("[data-tamta-install-yes]").onclick = function(){
-      if (ios) {
-        try { localStorage.setItem(INSTALL_SNOOZE_KEY + user.id,
-          String(Date.now() + 7 * 24 * 3600 * 1000)); } catch(e){}
-        hideInstall();
-        return;
+    var copyBtn = card.querySelector("[data-tamta-install-copy]");
+    if (copyBtn) copyBtn.onclick = function(){
+      var status = card.querySelector("[data-tamta-install-status]");
+      function done(){
+        if (status) status.textContent = tx("লিংক কপি হয়েছে। Chrome-এ পেস্ট করে খুলুন।",
+                                            "Link copied. Paste it in Chrome to open.");
       }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(siteUrl).then(done).catch(function(){
+          if (status) status.textContent = siteUrl;
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = siteUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ if (status) status.textContent = siteUrl; }
+        ta.remove();
+      }
+    };
+    var yesBtn = card.querySelector("[data-tamta-install-yes]");
+    if (yesBtn) yesBtn.onclick = function(){
       var ev = window.__tamtaInstallPrompt;
-      if (!ev) { hideInstall(); return; }
+      if (ios || !ev) { closeInstall(user, 3, fresh); return; }
       window.__tamtaInstallPrompt = null;
       ev.prompt();
       if (ev.userChoice) ev.userChoice.then(function(choice){
         if (choice && choice.outcome === "accepted") {
           try { localStorage.setItem("tamta-app-installed", "1"); } catch(e){}
+          closeInstall(user, 0, fresh);
         } else {
-          try { localStorage.setItem(INSTALL_SNOOZE_KEY + user.id,
-            String(Date.now() + 7 * 24 * 3600 * 1000)); } catch(e){}
+          closeInstall(user, 3, fresh);
         }
-        hideInstall();
-      }).catch(function(){ hideInstall(); });
-      else hideInstall();
+      }).catch(function(){ closeInstall(user, 3, fresh); });
+      else closeInstall(user, 3, fresh);
     };
     requestAnimationFrame(function(){ card.classList.add("on"); });
   }
@@ -12265,18 +12331,17 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
   }
   window.addEventListener("appinstalled", function(){
     try { localStorage.setItem("tamta-app-installed", "1"); } catch(e){}
-    hideInstall();
+    if (installShown) { hideInstall(); proceedAllow(installFresh); }
   });
   window.__tamtaEnablePush = enablePush;
   window.__tamtaPushPrompt = function(){ onSignedIn(); };
   hookAuth();
-  /* আগে থেকে লগইন থাকলে খোলার পর একবার কার্ড (snooze থাকলে নয়) */
-  schedulePrompt(false, 2500);
+  /* আগে থেকে লগইন থাকলে খোলার পর ইনস্টল পর্দা, তারপর Allow কার্ড */
+  scheduleInstall(false, 2500);
   setInterval(function(){
     hookAuth();
     autoSave();
     renderPageCard(false);
-    maybeInstall();
     /* অ্যাকাউন্ট বদলালে নতুন অ্যাকাউন্টের জন্য আলাদা করে দেখাও */
     var user = me();
     var uid = user ? user.id : null;
@@ -12286,7 +12351,7 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
       hideCard();
       hideInstall();
       if (uid && wasLoggedIn) onSignedIn();
-      else if (uid) schedulePrompt(false, 1500);
+      else if (uid) scheduleInstall(false, 1500);
     }
   }, 2500);
   window.addEventListener("hashchange", function(){ setTimeout(function(){ renderPageCard(true); }, 600); });
