@@ -2632,7 +2632,8 @@ function paint(T,me){
     var prof=T.profileOf(c.other)||{};
     var nm=prof.full_name||t("গ্রামের সদস্য","Village member");
     var last=c.last||{};
-    var preview=(last.sender_id===me.id?t("আপনি: ","You: "):"")+String(last.body||"");
+    var preview=(last.sender_id===me.id?t("আপনি: ","You: "):"")
+      +(last.everyone_deleted_at?t("মেসেজটি মুছে ফেলা হয়েছে","This message was deleted"):String(last.body||""));
     return '<button type="button" class="msgChatRow'+(c.unread?' unread':'')+'" data-msg-thread="'+esc(c.other)+'">'
       +'<span class="presenceWrap">'+T.avatarHtml(c.other,nm,"avatar48")+'<span class="presenceDot" data-presence-dot="'+esc(c.other)+'" aria-hidden="true"></span></span>'
       +'<span class="msgChatMain"><span class="msgChatName">'+esc(nm)+T.verifiedTickHtml(c.other)+'</span>'
@@ -2682,6 +2683,8 @@ window.loadMessagesPage=function(){
     }
     var byOther={};chats=[];
     (mr.data||[]).forEach(function(m){
+      if(m.sender_id===me.id&&m.sender_deleted_at)return;
+      if(m.recipient_id===me.id&&m.recipient_deleted_at)return;
       var other=m.sender_id===me.id?m.recipient_id:m.sender_id;
       if(!byOther[other]){byOther[other]={other:other,last:m,unread:0};chats.push(byOther[other]);}
       if(m.recipient_id===me.id&&!m.is_read)byOther[other].unread++;
@@ -9058,6 +9061,21 @@ html[data-theme="dark"] .msgBubble.me{background:#D9A441;color:#17253D}
 #tamtaChatBox .msgBubble{max-width:78%;padding:9px 14px;border-radius:19px;background:var(--surface2);border:1px solid var(--border);font-size:16px;line-height:1.5}
 #tamtaChatBox .msgBubble.me{background:linear-gradient(135deg,#1877F2,#8A3FFC);color:#fff;border:0;border-bottom-right-radius:5px}
 #tamtaChatBox .msgBubble:not(.me){border-bottom-left-radius:5px}
+.msgLine{display:flex;align-items:center;gap:2px}
+.msgLine.me{justify-content:flex-end}
+.msgDelBtn{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0;opacity:.75}
+.msgDelBtn:hover{opacity:1;background:var(--surface2)}
+.msgDelBtn svg{width:18px;height:18px}
+.msgBubble.msgDeleted{font-style:italic;opacity:.8}
+#tamtaMsgDelSheet{position:fixed;inset:0;z-index:6600;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
+#tamtaMsgDelSheet.on{display:flex}
+.tamtaMsgDelBox{background:var(--surface,#fff);color:var(--text,#000);width:min(440px,100%);border-radius:20px 20px 0 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+.tamtaMsgDelBox b{display:block;font-size:17px;margin-bottom:6px}
+.tamtaMsgDelBox p{font-size:14px;line-height:1.6;margin:0 0 14px;color:var(--text,#000)}
+.tamtaMsgDelBox button{display:block;width:100%;border-radius:12px;padding:13px 16px;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer;margin-top:9px;text-align:center}
+.tamtaMsgDelDanger{background:#C0392B;color:#fff;border:1.5px solid #C0392B}
+.tamtaMsgDelPlain{background:var(--surface,#fff);color:var(--text,#000);border:1.5px solid var(--border,#D9E2EA)}
+.tamtaMsgDelCancel{background:none;border:0;color:var(--text,#000);text-decoration:underline;text-underline-offset:3px}
 html[data-theme="dark"] #tamtaChatBox .msgBubble.me{background:linear-gradient(135deg,#1877F2,#8A3FFC);color:#fff}
 .chatBoxErr{flex:none;padding:0 16px;color:#C0392B;font-size:14px}
 .chatBoxErr:not(:empty){padding-top:6px}
@@ -9564,6 +9582,8 @@ function openInbox(){
       if(res.error){ $("modalBody").innerHTML="<h3>"+t("মেসেজ","Messages")+"</h3><p>"+esc(isMissing(res.error)?setupMsg():t("লোড করা যায়নি।","Could not load."))+"</p>"; return; }
       var seen={},list=[];
       (res.data||[]).forEach(function(m){
+        if(m.sender_id===me.id&&m.sender_deleted_at)return;
+        if(m.recipient_id===me.id&&m.recipient_deleted_at)return;
         var other=m.sender_id===me.id?m.recipient_id:m.sender_id;
         if(!seen[other]){seen[other]=true;list.push({other:other,last:m});}
       });
@@ -9575,7 +9595,7 @@ function openInbox(){
           var unread=x.last.recipient_id===me.id&&!x.last.is_read;
           return '<button type="button" class="msgRow" data-thread="'+esc(x.other)+'">'
             +T.avatarHtml(x.other,nm,"avatar48")+"<span><b>"+esc(nm)+"</b>"+T.verifiedTickHtml(x.other)
-            +'<br><small style="color:var(--muted)">'+esc(String(x.last.body).slice(0,60))+"</small></span>"
+            +'<br><small style="color:var(--muted)">'+esc(x.last.everyone_deleted_at?t("মেসেজটি মুছে ফেলা হয়েছে","This message was deleted"):String(x.last.body||"").slice(0,60))+"</small></span>"
             +(unread?' <b style="color:#C0392B">●</b>':"")+"</button>";
         }).join("")+"</div>";
         $("modalBody").innerHTML=h;
@@ -9635,16 +9655,103 @@ function openThread(otherId){
     wrap.querySelectorAll(".chatProfileLink").forEach(function(a){
       a.addEventListener("click",function(){ closeChatBox(); if(window.closeModal) window.closeModal(); });
     });
+    function msgVisible(m){
+      if(m.sender_id===me.id&&m.sender_deleted_at)return false;
+      if(m.recipient_id===me.id&&m.recipient_deleted_at)return false;
+      return true;
+    }
+    function closeDelSheet(){
+      var sh=$("tamtaMsgDelSheet");
+      if(sh)sh.remove();
+    }
+    function doDelete(m,mode){
+      var now=new Date().toISOString(),patch;
+      if(mode==="everyone")patch={everyone_deleted_at:now,body:""};
+      else if(m.sender_id===me.id)patch={sender_deleted_at:now};
+      else patch={recipient_deleted_at:now};
+      sb.from("direct_messages").update(patch).eq("id",m.id).select("id")
+        .then(function(res){
+          closeDelSheet();
+          if(res.error||!res.data||!res.data.length){
+            $("msgErr").textContent=t("মেসেজটি মোছা যায়নি। সেটআপের SQL Run বাকি থাকতে পারে — সুপার অ্যাডমিনকে জানান।","Could not delete the message. The setup SQL may still need to be run — please tell the super admin.");
+            return;
+          }
+          toast(t("মেসেজ মুছে ফেলা হয়েছে।","Message deleted."));
+          load();
+          if(window.loadMessagesPage)window.loadMessagesPage();
+        });
+    }
+    function confirmDelete(m,mode){
+      closeDelSheet();
+      var sh=document.createElement("div");
+      sh.id="tamtaMsgDelSheet";sh.className="on";
+      sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");
+      var title=mode==="everyone"
+        ?t("সবার জন্য মুছবেন?","Delete for everyone?")
+        :t("শুধু আমার জন্য মুছবেন?","Delete for you only?");
+      var note=mode==="everyone"
+        ?t("মেসেজটি দুজনের কাছ থেকেই মুছে যাবে। জায়গায় “মেসেজটি মুছে ফেলা হয়েছে” লেখা থাকবে।","The message will be deleted for both of you. “This message was deleted” will stay in its place.")
+        :t("মেসেজটি শুধু আপনার কাছ থেকে মুছে যাবে। অন্য জনের কাছে থেকে যাবে।","The message will be deleted only for you. The other person will still see it.");
+      sh.innerHTML='<div class="tamtaMsgDelBox"><b>'+esc(title)+'</b><p>'+esc(note)+'</p>'
+        +'<button type="button" class="tamtaMsgDelDanger" data-del-yes>'+t("মুছে ফেলুন","Delete")+'</button>'
+        +'<button type="button" class="tamtaMsgDelCancel" data-del-no>'+t("বাতিল করুন","Cancel")+'</button></div>';
+      document.body.appendChild(sh);
+      sh.addEventListener("click",function(ev){if(ev.target===sh)closeDelSheet();});
+      sh.querySelector("[data-del-no]").onclick=closeDelSheet;
+      sh.querySelector("[data-del-yes]").onclick=function(){doDelete(m,mode);};
+    }
+    function openDeleteMenu(m){
+      closeDelSheet();
+      var mine=m.sender_id===me.id;
+      var sh=document.createElement("div");
+      sh.id="tamtaMsgDelSheet";sh.className="on";
+      sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");
+      sh.innerHTML='<div class="tamtaMsgDelBox"><b>'+t("মেসেজ মুছুন","Delete message")+'</b>'
+        +(mine&&!m.everyone_deleted_at
+          ?'<button type="button" class="tamtaMsgDelDanger" data-del-everyone>'+t("সবার জন্য মুছুন","Delete for everyone")+'</button>':"")
+        +'<button type="button" class="tamtaMsgDelPlain" data-del-me>'+t("শুধু আমার জন্য মুছুন","Delete for me only")+'</button>'
+        +'<button type="button" class="tamtaMsgDelCancel" data-del-no>'+t("বাতিল করুন","Cancel")+'</button></div>';
+      document.body.appendChild(sh);
+      sh.addEventListener("click",function(ev){if(ev.target===sh)closeDelSheet();});
+      sh.querySelector("[data-del-no]").onclick=closeDelSheet;
+      sh.querySelector("[data-del-me]").onclick=function(){confirmDelete(m,"me");};
+      var evBtn=sh.querySelector("[data-del-everyone]");
+      if(evBtn)evBtn.onclick=function(){confirmDelete(m,"everyone");};
+    }
     function load(){
       sb.from("direct_messages").select("*")
         .or("and(sender_id.eq."+me.id+",recipient_id.eq."+otherId+"),and(sender_id.eq."+otherId+",recipient_id.eq."+me.id+")")
         .order("created_at",{ascending:true}).limit(200).then(function(res){
           var box=$("msgBubbles"),scroller=$("msgThread"); if(!box) return;
           if(res.error){box.innerHTML='<p class="chatBoxEmpty">'+esc(isMissing(res.error)?setupMsg():t("লোড করা যায়নি।","Could not load."))+"</p>";return;}
-          box.innerHTML=(res.data||[]).map(function(m){
-            return '<div class="msgBubble'+(m.sender_id===me.id?" me":"")+'">'+esc(m.body)
+          var rows=(res.data||[]).filter(msgVisible);
+          box.innerHTML=rows.map(function(m){
+            var mine=m.sender_id===me.id;
+            var text=m.everyone_deleted_at
+              ?t("মেসেজটি মুছে ফেলা হয়েছে","This message was deleted")
+              :String(m.body||"");
+            var dots='<button type="button" class="msgDelBtn" data-msg-del="'+esc(m.id)+'" aria-label="'+t("মেসেজের অপশন","Message options")+'" title="'+t("মেসেজের অপশন","Message options")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>';
+            var bubble='<div class="msgBubble'+(mine?" me":"")+(m.everyone_deleted_at?" msgDeleted":"")+'" data-msg-bubble="'+esc(m.id)+'">'+esc(text)
               +'<br><small style="opacity:.7">'+esc(T.bnRelative(m.created_at))+"</small></div>";
+            return '<div class="msgLine'+(mine?" me":"")+'">'+(mine?dots+bubble:bubble+dots)+"</div>";
           }).join("")||'<p class="chatBoxEmpty">'+t("প্রথম মেসেজটি আপনিই পাঠান। সালাম দিয়ে শুরু করুন।","Send the first message. Say hi!")+"</p>";
+          rows.forEach(function(m){
+            var btn=box.querySelector('[data-msg-del="'+m.id+'"]');
+            if(btn)btn.onclick=function(){openDeleteMenu(m);};
+            var bub=box.querySelector('[data-msg-bubble="'+m.id+'"]');
+            if(bub){
+              var pressTimer=null;
+              bub.addEventListener("pointerdown",function(){
+                pressTimer=setTimeout(function(){openDeleteMenu(m);},550);
+              });
+              ["pointerup","pointerleave","pointercancel"].forEach(function(evName){
+                bub.addEventListener(evName,function(){if(pressTimer)clearTimeout(pressTimer);});
+              });
+              bub.addEventListener("contextmenu",function(ev){
+                ev.preventDefault();openDeleteMenu(m);
+              });
+            }
+          });
           if(scroller) scroller.scrollTop=scroller.scrollHeight;
           sb.from("direct_messages").update({is_read:true})
             .eq("recipient_id",me.id).eq("sender_id",otherId).eq("is_read",false).then(loadUnread);
