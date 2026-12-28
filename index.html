@@ -1136,7 +1136,7 @@ details.card summary{font-size:16px}
 </style>
 
 <style id="people-friends-style">
-.peopleTabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.peopleTabs{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:14px 0;padding-bottom:4px;scrollbar-width:none}.peopleTabs::-webkit-scrollbar{display:none}.peopleTab{flex:none}
 .peopleTab{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .peopleTab.on{background:#17253D;color:#FFF8EB;border-color:#17253D}
 .peopleGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1153,6 +1153,36 @@ details.card summary{font-size:16px}
 .peopleBtn.gold{background:#D9A441;border-color:#D9A441;color:#17253D}
 .peopleBtn:disabled{opacity:.65;cursor:default}
 .peopleSearch{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font:inherit;background:var(--surface);color:var(--text)}
+.peopleTab.on{background:#1877F2;color:#fff;border-color:#1877F2}
+.peopleGrid.fbList{display:block}
+.fbSectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 6px}
+.fbSectionHead h3{margin:0;font-size:20px;color:var(--text)}
+.fbSeeAll{background:none;border:0;color:#1877F2;font:inherit;font-weight:700;cursor:pointer;padding:6px 2px;white-space:nowrap}
+.fbPersonRow{display:flex;gap:14px;align-items:flex-start;padding:14px 2px;border-bottom:1px solid var(--border)}
+.fbAvatarWrap{position:relative;display:inline-flex;flex:none}
+.fbAvatar{display:block;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#17253D,#2E4A73);text-decoration:none}
+.fbAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+.fbInitial{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#D9A441;font-size:30px;font-weight:800}
+.fbCardPhotoWrap{display:block}
+.fbCardPhotoWrap .presenceDot{right:10px;bottom:10px}
+.fbPersonMain{flex:1;min-width:0}
+.fbPersonTop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.fbPersonName{font-weight:800;font-size:16.5px;line-height:1.35;color:var(--text);text-decoration:none}
+.fbTime{color:var(--muted);font-size:13px;white-space:nowrap}
+.fbPersonSub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px;min-height:18px}
+.fbSub{color:var(--muted);font-size:13px}
+.fbMutual{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.mutualImgs{display:inline-flex}
+.mutualImgs img,.mutualInit{width:20px;height:20px;border-radius:50%;object-fit:cover;border:2px solid var(--surface);margin-left:-6px;background:var(--surface2);color:var(--text);font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.mutualImgs img:first-child,.mutualInit:first-child{margin-left:0}
+.fbPersonBtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.fbBtn{flex:1 1 130px;border:0;border-radius:10px;padding:10px 12px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;text-align:center;text-decoration:none}
+.fbBtn.primary{background:#1877F2;color:#fff}
+.fbBtn.gray{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.fbBtn:disabled{opacity:.75;cursor:default}
+.fbEmpty{color:var(--muted);padding:18px 2px;line-height:1.7}
+.peopleCard .fbPersonBtns{margin-top:auto}
+@media(max-width:420px){.fbPersonRow{gap:11px}.fbBtn{flex-basis:110px;padding:9px 8px;font-size:14px}}
 </style>
 <style id="bottom-tabs-fb-style">
 /* Facebook-ধাঁচের নিচের ট্যাব: হোম, ফ্রেন্ড, মেসেজ, সেবা, নোটিফিকেশন।
@@ -2178,9 +2208,11 @@ html[data-sitetheme] .adminTabBtn.active .adminTabBadge{background:#FFFFFF;color
 <div class="secHead"><h2>সবার আইডি</h2><p>যারা অ্যাকাউন্ট করেছেন, সবার আইডি এখানে। শুধু নাম, ছবি ও ব্যাজ দেখা যাবে — ফোন, ইমেইল বা ঠিকানা নয়। পছন্দের মানুষকে ফলো করুন, ফ্রেন্ড রিকোয়েস্ট পাঠান।</p></div>
 <input class="peopleSearch" id="peopleSearch" type="search" placeholder="নাম বা @username লিখে খুঁজুন…" aria-label="মানুষ খুঁজুন">
 <div class="peopleTabs" role="tablist" aria-label="মানুষের তালিকা">
-<button type="button" class="peopleTab on" data-people-tab="all">সবাই</button>
-<button type="button" class="peopleTab" data-people-tab="friends">আমার ফ্রেন্ড</button>
+<button type="button" class="peopleTab on" data-people-tab="suggestions">সাজেশন</button>
+<button type="button" class="peopleTab" data-people-tab="online">অনলাইন</button>
+<button type="button" class="peopleTab" data-people-tab="friends">আপনার ফ্রেন্ড</button>
 <button type="button" class="peopleTab" data-people-tab="requests">ফ্রেন্ড রিকোয়েস্ট <span id="peopleReqCount"></span></button>
+<button type="button" class="peopleTab" data-people-tab="all">সবাই</button>
 <button type="button" class="peopleTab" data-people-tab="following">আমি ফলো করি</button>
 </div>
 <p id="peopleMsg" style="color:var(--muted)" aria-live="polite">তালিকা লোড হচ্ছে…</p>
@@ -2572,6 +2604,7 @@ function paintFriends(T,me,friendIds){
       +'<span class="msgFriendRing">'
       +(av?'<img src="'+esc(av)+'" alt="" loading="lazy">':'<span class="msgFriendInit">'+esc(String(nm).charAt(0)||"ট")+'</span>')
       +(unread[id]?'<span class="msgFriendBadge">'+esc(bnNum(T,unread[id]))+'</span>':'')
+      +'<span class="presenceDot" data-presence-dot="'+esc(id)+'" aria-hidden="true"></span>'
       +'</span><small>'+esc(nm)+'</small></button>';
   }).join("");
   strip.querySelectorAll("[data-friend-chat]").forEach(function(b){
@@ -2601,7 +2634,7 @@ function paint(T,me){
     var last=c.last||{};
     var preview=(last.sender_id===me.id?t("আপনি: ","You: "):"")+String(last.body||"");
     return '<button type="button" class="msgChatRow'+(c.unread?' unread':'')+'" data-msg-thread="'+esc(c.other)+'">'
-      +T.avatarHtml(c.other,nm,"avatar48")
+      +'<span class="presenceWrap">'+T.avatarHtml(c.other,nm,"avatar48")+'<span class="presenceDot" data-presence-dot="'+esc(c.other)+'" aria-hidden="true"></span></span>'
       +'<span class="msgChatMain"><span class="msgChatName">'+esc(nm)+T.verifiedTickHtml(c.other)+'</span>'
       +'<span class="msgChatLast">'+esc(preview.slice(0,90))+'</span></span>'
       +'<span class="msgChatSide"><span class="msgChatTime">'+esc(T.bnRelative(last.created_at))+'</span>'
@@ -9575,8 +9608,8 @@ function openThread(otherId){
     wrap.innerHTML='<div class="chatBoxInner">'
       +'<div class="chatBoxHead">'
       +'<button type="button" class="chatBoxIconBtn" id="chatBoxBack" aria-label="'+t("ফিরে যান","Back")+'" title="'+t("ফিরে যান","Back")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>'
-      +T.avatarHtml(otherId,nm,"avatar48 chatProfileLink")
-      +'<div class="chatBoxWho"><a class="chatProfileLink" href="#/profile?id='+esc(otherId)+'"><b>'+esc(nm)+T.verifiedTickHtml(otherId)+'</b><small>'+esc(sub)+'</small></a></div>'
+      +'<span class="presenceWrap">'+T.avatarHtml(otherId,nm,"avatar48 chatProfileLink")+'<span class="presenceDot" data-presence-dot="'+esc(otherId)+'" aria-hidden="true"></span></span>'
+      +'<div class="chatBoxWho"><a class="chatProfileLink" href="#/profile?id='+esc(otherId)+'"><b>'+esc(nm)+T.verifiedTickHtml(otherId)+'</b><small>'+esc(sub)+'</small><span class="presenceLabel" data-presence-label="'+esc(otherId)+'"></span></a></div>'
       +'<button type="button" class="chatBoxIconBtn" id="chatBoxMenu" aria-label="'+t("আরও অপশন","More options")+'" title="'+t("আরও অপশন","More options")+'" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>'
       +'</div>'
       +'<div class="chatBoxActions" id="chatBoxActions"><button class="btn btnNavy" type="button" id="msgBlock">'+t("ব্লক করুন","Block")+'</button>'
@@ -10291,63 +10324,164 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 <script>
 (function(){
-  var PAGE=60, offset=0, tab="all", query="", rows=[], follows={}, friends={}, loading=false, setupMsg="";
+  var PAGE=60, offset=0, tab="suggestions", query="", rows=[], follows={}, friends={}, relMeta={}, mutual={}, loading=false, setupMsg="";
   var FRIEND_SETUP="ফ্রেন্ড সিস্টেম চালু করতে people-friends-setup.sql ফাইলটি Supabase-এ একবার Run দিতে হবে।";
   function T(){return window.__tamta||null;}
   function esc(t){var x=T();return x?x.esc(t):String(t==null?"":t);}
   function bn(n){var x=T();return x?x.bnNum(n):String(n);}
+  function en(){try{return localStorage.getItem("tamta-lang")==="en";}catch(e){return false;}}
+  function tx(b,e){return en()?e:b;}
   function $(id){return document.getElementById(id);}
   function me(){var x=T();return x&&x.getUser?x.getUser():null;}
   function isMissing(err){var m=String((err&&(err.message||err.code))||"");return /friend_requests|public_people_list/i.test(m)&&/does not exist|schema cache|PGRST|42P01|42883/i.test(m);}
   function friendState(id){return friends[id]||null;}
+  function presenceDot(id){
+    if(!me()||!id||(me()&&me().id===id))return "";
+    return '<span class="presenceDot" data-presence-dot="'+esc(id)+'" aria-hidden="true"></span>';
+  }
+  function presenceLabel(id){
+    if(!me()||!id||(me()&&me().id===id))return "";
+    return '<span class="presenceLabel" data-presence-label="'+esc(id)+'"></span>';
+  }
+  function avatar(p,size){
+    var name=p.full_name||tx("গ্রামের সদস্য","Village member");
+    var inner=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">'
+      :'<span class="fbInitial">'+esc(String(name).trim().charAt(0)||"ট")+'</span>';
+    return '<span class="fbAvatarWrap"><a class="fbAvatar" style="width:'+size+'px;height:'+size+'px" href="#/profile?id='+esc(p.id)+'" aria-label="'+esc(name)+'">'+inner+'</a>'+presenceDot(p.id)+'</span>';
+  }
+  function mutualHtml(p){
+    var m=mutual[p.id];
+    if(!m||!m.count)return "";
+    var x=T(),imgs="";
+    (m.ids||[]).slice(0,2).forEach(function(id){
+      var prof=x&&x.profileOf?x.profileOf(id)||{}:{};
+      imgs+=prof.avatar_url?'<img src="'+esc(prof.avatar_url)+'" alt="" loading="lazy">'
+        :'<span class="mutualInit">'+esc(String(prof.full_name||"ট").trim().charAt(0))+'</span>';
+    });
+    return '<span class="fbMutual"><span class="mutualImgs">'+imgs+'</span>'
+      +esc(en()?(m.count+" mutual friend"+(m.count>1?"s":"")):(bn(m.count)+"টি মিউচুয়াল ফ্রেন্ড"))+'</span>';
+  }
+  function friendButtons(p){
+    var m=me();
+    if(!m)return '<a class="fbBtn primary" href="#/account">'+tx("ফ্রেন্ড হতে লগইন করুন","Log in to add friend")+'</a>';
+    if(m.id===p.id)return '<a class="fbBtn gray" href="#/profile">'+tx("আমার প্রোফাইল","My profile")+'</a>';
+    var f=friendState(p.id);
+    if(f==="incoming")return '<button type="button" class="fbBtn primary" data-friend="accept" data-id="'+esc(p.id)+'">'+tx("কনফার্ম করুন","Confirm")+'</button>'
+      +'<button type="button" class="fbBtn gray" data-friend="decline" data-id="'+esc(p.id)+'">'+tx("মুছুন","Delete")+'</button>';
+    if(f==="outgoing")return '<button type="button" class="fbBtn gray" disabled>'+tx("রিকোয়েস্ট পাঠানো হয়েছে","Request sent")+'</button>'
+      +'<button type="button" class="fbBtn gray" data-friend="cancel" data-id="'+esc(p.id)+'">'+tx("বাতিল করুন","Cancel")+'</button>';
+    if(f==="accepted")return '<button type="button" class="fbBtn gray" disabled>'+tx("ফ্রেন্ড","Friends")+'</button>'
+      +'<button type="button" class="fbBtn gray" data-friend="unfriend" data-id="'+esc(p.id)+'">'+tx("সরান","Remove")+'</button>';
+    return '<button type="button" class="fbBtn primary" data-friend="send" data-id="'+esc(p.id)+'">'+tx("ফ্রেন্ড রিকোয়েস্ট পাঠান","Add friend")+'</button>'
+      +'<button type="button" class="fbBtn gray" data-follow="'+esc(p.id)+'">'+(follows[p.id]?tx("ফলো করছেন","Following"):tx("ফলো করুন","Follow"))+'</button>';
+  }
+  function rowHtml(p,opts){
+    opts=opts||{};
+    var x=T(),name=p.full_name||tx("গ্রামের সদস্য","Village member");
+    var badge=p.is_verified&&x?x.verifiedTickHtml(p.id):"";
+    var meta="";
+    if(opts.request&&relMeta[p.id]&&x&&x.bnRelative)meta='<span class="fbTime">'+esc(x.bnRelative(relMeta[p.id]))+'</span>';
+    var sub=mutualHtml(p)||(p.username?'<span class="fbSub">@'+esc(p.username)+'</span>':"");
+    return '<article class="fbPersonRow">'+avatar(p,opts.request?76:68)
+      +'<div class="fbPersonMain"><div class="fbPersonTop"><a class="fbPersonName" href="#/profile?id='+esc(p.id)+'">'+esc(name)+badge+'</a>'+meta+'</div>'
+      +'<div class="fbPersonSub">'+sub+presenceLabel(p.id)+'</div>'
+      +'<div class="fbPersonBtns">'+friendButtons(p)+'</div></div></article>';
+  }
   function card(p){
-    var x=T(), m=me(), own=m&&m.id===p.id, name=p.full_name||"গ্রামের সদস্য";
+    var x=T(),name=p.full_name||tx("গ্রামের সদস্য","Village member");
     var badge=p.is_verified&&x?x.verifiedTickHtml(p.id):"";
     var photo=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="'+esc(name)+'" loading="lazy" onerror="this.remove()">':'<span class="peopleInitial">'+esc(String(name).trim().charAt(0)||"ট")+'</span>';
-    var btns="";
-    if(own){btns='<a class="peopleBtn gold" href="#/profile">আমার প্রোফাইল</a>';}
-    else if(!m){btns='<a class="peopleBtn primary" href="#/account">ফলো করতে লগইন করুন</a><a class="peopleBtn" href="#/account">ফ্রেন্ড হতে লগইন করুন</a>';}
-    else{
-      var f=friendState(p.id);
-      var fb=f==="accepted"?'<button type="button" class="peopleBtn" data-friend="unfriend" data-id="'+esc(p.id)+'">ফ্রেন্ড আছেন · সরান</button>'
-        :f==="outgoing"?'<button type="button" class="peopleBtn" data-friend="cancel" data-id="'+esc(p.id)+'">রিকোয়েস্ট পাঠানো হয়েছে · বাতিল</button>'
-        :f==="incoming"?'<button type="button" class="peopleBtn gold" data-friend="accept" data-id="'+esc(p.id)+'">ফ্রেন্ড রিকোয়েস্ট গ্রহণ করুন</button><button type="button" class="peopleBtn" data-friend="decline" data-id="'+esc(p.id)+'">বাদ দিন</button>'
-        :'<button type="button" class="peopleBtn gold" data-friend="send" data-id="'+esc(p.id)+'">ফ্রেন্ড রিকোয়েস্ট পাঠান</button>';
-      btns=fb+'<button type="button" class="peopleBtn'+(follows[p.id]?"":" primary")+'" data-follow="'+esc(p.id)+'">'+(follows[p.id]?"ফলো করছেন · আনফলো":"ফলো করুন")+'</button>';
-    }
-    return '<article class="peopleCard"><a class="peoplePhoto" href="#/profile?id='+esc(p.id)+'">'+photo+'</a>'
+    return '<article class="peopleCard"><span class="fbAvatarWrap fbCardPhotoWrap"><a class="peoplePhoto" href="#/profile?id='+esc(p.id)+'">'+photo+'</a>'+presenceDot(p.id)+'</span>'
       +'<div class="peopleBody"><a class="peopleName" href="#/profile?id='+esc(p.id)+'">'+esc(name)+badge+'</a>'
-      +(p.username?'<span class="peopleMeta">@'+esc(p.username)+'</span>':'')
-      +'<div class="peopleBtns">'+btns+'</div></div></article>';
+      +(mutualHtml(p)||(p.username?'<span class="peopleMeta">@'+esc(p.username)+'</span>':""))
+      +presenceLabel(p.id)
+      +'<div class="fbPersonBtns">'+friendButtons(p)+'</div></div></article>';
+  }
+  function incomingRows(){return rows.filter(function(p){return friends[p.id]==="incoming";});}
+  function suggestionRows(){
+    var m=me();
+    return rows.filter(function(p){return (!m||p.id!==m.id)&&friends[p.id]!=="accepted"&&friends[p.id]!=="incoming";});
   }
   function visibleRows(){
     var m=me();
     if(tab==="friends")return rows.filter(function(p){return friends[p.id]==="accepted";});
-    if(tab==="requests")return rows.filter(function(p){return friends[p.id]==="incoming";});
+    if(tab==="requests")return incomingRows();
     if(tab==="following")return rows.filter(function(p){return !!follows[p.id];});
+    if(tab==="online"){
+      var P=window.__tamtaPresence;
+      return rows.filter(function(p){return m&&p.id!==m.id&&P&&P.isOnline(p.id);});
+    }
     return rows;
+  }
+  function sectionHead(title,action){
+    return '<div class="fbSectionHead"><h3>'+esc(title)+'</h3>'+(action||"")+'</div>';
   }
   function paint(){
     var grid=$("peopleGrid"),msg=$("peopleMsg");if(!grid)return;
-    var list=visibleRows();
-    grid.innerHTML=list.map(card).join("");
-    var incoming=Object.keys(friends).filter(function(k){return friends[k]==="incoming";}).length;
-    var rc=$("peopleReqCount");if(rc)rc.textContent=incoming?"("+bn(incoming)+")":"";
+    var incoming=incomingRows();
+    var rc=$("peopleReqCount");if(rc)rc.textContent=incoming.length?"("+bn(incoming.length)+")":"";
+    document.querySelectorAll("[data-people-tab]").forEach(function(v){
+      v.classList.toggle("on",v.getAttribute("data-people-tab")===tab);
+    });
+    var html="";
+    if(tab==="suggestions"&&!query){
+      grid.className="peopleGrid fbList";
+      if(incoming.length){
+        html+=sectionHead(en()?(incoming.length+" friend request"+(incoming.length>1?"s":"")):(bn(incoming.length)+"টি ফ্রেন্ড রিকোয়েস্ট"),
+          '<button type="button" class="fbSeeAll" data-people-goto="requests">'+tx("সমস্ত দেখুন","See all")+'</button>');
+        html+=incoming.slice(0,5).map(function(p){return rowHtml(p,{request:true});}).join("");
+      }
+      var sug=suggestionRows();
+      html+=sectionHead(tx("সাজেশন","Suggestions"));
+      html+=sug.length?sug.map(function(p){return rowHtml(p);}).join("")
+        :'<p class="fbEmpty">'+tx("এখন নতুন সাজেশন নেই।","No new suggestions right now.")+'</p>';
+    }else if(tab==="requests"||tab==="friends"||tab==="online"){
+      grid.className="peopleGrid fbList";
+      var list=visibleRows();
+      if(tab==="requests")html+=sectionHead(en()?(list.length+" friend request"+(list.length>1?"s":"")):(bn(list.length)+"টি ফ্রেন্ড রিকোয়েস্ট"));
+      if(tab==="friends")html+=sectionHead(tx("আপনার ফ্রেন্ড","Your friends"));
+      if(tab==="online")html+=sectionHead(tx("অনলাইন","Online"));
+      html+=list.length?list.map(function(p){return rowHtml(p,{request:tab==="requests"});}).join("")
+        :'<p class="fbEmpty">'+esc(tab==="friends"?tx("এখনো কোনো ফ্রেন্ড নেই। সাজেশন থেকে রিকোয়েস্ট পাঠান।","No friends yet. Send a request from Suggestions.")
+          :tab==="online"?tx("এই মুহূর্তে কেউ অনলাইনে নেই।","No one is online right now.")
+          :tx("নতুন কোনো ফ্রেন্ড রিকোয়েস্ট নেই।","No new friend requests."))+'</p>';
+    }else{
+      grid.className="peopleGrid";
+      html=visibleRows().map(card).join("");
+    }
+    grid.innerHTML=html;
     if(msg){
       if(setupMsg)msg.textContent=setupMsg;
-      else if(tab==="friends"&&!list.length)msg.textContent=me()?"এখনো কোনো ফ্রেন্ড নেই। “সবাই” থেকে ফ্রেন্ড রিকোয়েস্ট পাঠান।":"ফ্রেন্ড দেখতে আগে লগইন করুন।";
-      else if(tab==="requests"&&!list.length)msg.textContent=me()?"নতুন কোনো ফ্রেন্ড রিকোয়েস্ট নেই।":"ফ্রেন্ড রিকোয়েস্ট দেখতে আগে লগইন করুন।";
-      else if(tab==="following"&&!list.length)msg.textContent=me()?"এখনো কাউকে ফলো করেননি।":"ফলো তালিকা দেখতে আগে লগইন করুন।";
-      else msg.textContent="মোট "+bn(rows.length)+" জনের আইডি দেখা যাচ্ছে।";
+      else if(!me()&&(tab==="friends"||tab==="requests"||tab==="online"))msg.textContent=tx("ফ্রেন্ড দেখতে আগে লগইন করুন।","Please log in to see friends.");
+      else msg.textContent=en()?("Showing "+rows.length+" accounts"):("মোট "+bn(rows.length)+" জনের আইডি দেখা যাচ্ছে।");
     }
     grid.querySelectorAll("[data-follow]").forEach(function(b){b.onclick=function(){toggleFollow(b);};});
     grid.querySelectorAll("[data-friend]").forEach(function(b){b.onclick=function(){friendAction(b);};});
+    grid.querySelectorAll("[data-people-goto]").forEach(function(b){
+      b.onclick=function(){tab=b.getAttribute("data-people-goto");paint();window.scrollTo(0,0);};
+    });
+    if(window.__tamtaPresence)window.__tamtaPresence.refresh();
+  }
+  function loadMutual(){
+    var x=T(),m=me();mutual={};
+    if(!x||!x.sb||!m||!rows.length)return Promise.resolve();
+    var ids=rows.map(function(p){return p.id;}).filter(function(id){return id!==m.id;}).slice(0,200);
+    if(!ids.length)return Promise.resolve();
+    return x.sb.rpc("mutual_friend_counts",{p_ids:ids}).then(function(r){
+      if(r.error)return;
+      var sampleIds=[];
+      (r.data||[]).forEach(function(v){
+        mutual[v.id]={count:Number(v.mutual_count||0),ids:v.mutual_ids||[]};
+        sampleIds=sampleIds.concat(v.mutual_ids||[]);
+      });
+      if(sampleIds.length&&x.fetchPublicProfiles)return x.fetchPublicProfiles(sampleIds);
+    }).catch(function(){});
   }
   function loadRelations(){
-    var x=T(),m=me();follows={};friends={};
+    var x=T(),m=me();follows={};friends={};relMeta={};
     if(!x||!x.sb||!m)return Promise.resolve();
     var q1=x.sb.from("user_follows").select("following_id").eq("follower_id",m.id).limit(1000);
-    var q2=x.sb.from("friend_requests").select("requester_id,addressee_id,status")
+    var q2=x.sb.from("friend_requests").select("requester_id,addressee_id,status,created_at")
       .or("requester_id.eq."+m.id+",addressee_id.eq."+m.id).limit(1000);
     return Promise.all([q1,q2]).then(function(r){
       (r[0].data||[]).forEach(function(v){follows[v.following_id]=true;});
@@ -10355,13 +10489,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       (r[1].data||[]).forEach(function(v){
         var other=v.requester_id===m.id?v.addressee_id:v.requester_id;
         friends[other]=v.status==="accepted"?"accepted":(v.requester_id===m.id?"outgoing":"incoming");
+        relMeta[other]=v.created_at;
       });
     }).catch(function(){});
   }
   function fetchPage(reset){
     var x=T();if(!x||!x.sb||loading)return;loading=true;
     if(reset){offset=0;rows=[];}
-    var msg=$("peopleMsg");if(msg&&reset)msg.textContent="তালিকা লোড হচ্ছে…";
+    var msg=$("peopleMsg");if(msg&&reset)msg.textContent=tx("তালিকা লোড হচ্ছে…","Loading…");
     function direct(){
       var q=x.sb.from("profiles").select("id,full_name,username,avatar_url,is_verified")
         .neq("full_name","").order("full_name",{ascending:true}).range(offset,offset+PAGE-1);
@@ -10376,14 +10511,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     .then(function(r){return r.error?direct():r;})
     .then(function(r){
       loading=false;
-      if(r.error){if(msg)msg.textContent="তালিকা লোড করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।";return;}
+      if(r.error){if(msg)msg.textContent=tx("তালিকা লোড করা যায়নি। কিছুক্ষণ পরে আবার দেখুন।","Could not load the list. Please try again later.");return;}
       var data=r.data||[];
       var seen={};rows.forEach(function(p){seen[p.id]=1;});
       data.forEach(function(p){if(p&&p.id&&!seen[p.id])rows.push(p);});
       offset+=data.length;
       var more=$("peopleMoreBtn");if(more)more.style.display=data.length>=PAGE?"":"none";
-      return x.fetchPublicProfiles(rows.map(function(p){return p.id;})).then(paint);
-    }).catch(function(){loading=false;if(msg)msg.textContent="তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার দেখুন।";});
+      return x.fetchPublicProfiles(rows.map(function(p){return p.id;}))
+        .then(loadMutual).then(paint);
+    }).catch(function(){loading=false;if(msg)msg.textContent=tx("তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার দেখুন।","Could not load the list. Check your connection and try again.");});
   }
   function toggleFollow(btn){
     var x=T(),m=me(),id=btn.getAttribute("data-follow");if(!x||!m)return;
@@ -10391,7 +10527,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var op=follows[id]?x.sb.from("user_follows").delete().eq("follower_id",m.id).eq("following_id",id)
       :x.sb.from("user_follows").insert({follower_id:m.id,following_id:id});
     op.then(function(r){btn.disabled=false;
-      if(r.error){$("peopleMsg").textContent="ফলো করা যায়নি। আবার চেষ্টা করুন।";return;}
+      if(r.error){$("peopleMsg").textContent=tx("ফলো করা যায়নি। আবার চেষ্টা করুন।","Could not follow. Please try again.");return;}
       if(follows[id])delete follows[id];else follows[id]=true;paint();
     }).catch(function(){btn.disabled=false;});
   }
@@ -10409,9 +10545,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     else op=x.sb.from("friend_requests").delete().eq("status","accepted")
       .or("and(requester_id.eq."+m.id+",addressee_id.eq."+id+"),and(requester_id.eq."+id+",addressee_id.eq."+m.id+")");
     op.then(function(r){btn.disabled=false;
-      if(r.error){setupMsg=isMissing(r.error)?FRIEND_SETUP:"কাজটি করা যায়নি। আবার চেষ্টা করুন।";paint();return;}
+      if(r.error){setupMsg=isMissing(r.error)?FRIEND_SETUP:tx("কাজটি করা যায়নি। আবার চেষ্টা করুন।","Could not do that. Please try again.");paint();return;}
       setupMsg="";
-      if(act==="send")friends[id]="outgoing";
+      if(act==="send"){friends[id]="outgoing";relMeta[id]=new Date().toISOString();}
       else if(act==="accept")friends[id]="accepted";
       else delete friends[id];
       paint();
@@ -10421,11 +10557,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     setupMsg="";
     loadRelations().then(function(){fetchPage(true);});
   };
+  window.__tamtaPeopleRepaint=function(){if(tab==="online")paint();};
   document.addEventListener("DOMContentLoaded",function(){
     document.querySelectorAll("[data-people-tab]").forEach(function(b){
       b.onclick=function(){tab=b.getAttribute("data-people-tab");
-        document.querySelectorAll("[data-people-tab]").forEach(function(v){v.classList.toggle("on",v===b);});
-        if(tab!=="all"&&!me()){location.hash="#/account";return;}
+        if(tab!=="all"&&tab!=="suggestions"&&!me()){location.hash="#/account";return;}
         paint();};
     });
     var input=$("peopleSearch"),timer=null;
@@ -11550,6 +11686,107 @@ footer.slimFoot{border-top:1px solid var(--border,#D9E2EA);background:var(--surf
   window.addEventListener("focus", check);
   setTimeout(check, 2500);
   setTimeout(check, 6000);
+})();
+</script>
+
+<!-- অনলাইন presence (2026-12-29): লগইন থাকলে heartbeat-এ last_seen
+     হালনাগাদ, শেষ ৩ মিনিটে সক্রিয় হলে সবুজ ডট। last_seen কলাম ও
+     member_presence RPC presence-friends-setup.sql-এ আছে; SQL না চললে
+     ভুয়া ডট দেখাবে না। শুধু লগইন করা সদস্যরাই তথ্য পাবেন (RPC authenticated)। -->
+<style id="tamta-presence-style">
+.presenceWrap{position:relative;display:inline-flex;flex:none}
+.presenceDot{position:absolute;right:1px;bottom:1px;width:15px;height:15px;border-radius:50%;background:#31A24C;border:2.5px solid var(--surface,#fff);box-sizing:border-box;display:none;z-index:2}
+.presenceDot.on{display:block}
+.fbAvatarWrap .presenceDot{right:2px;bottom:2px;width:17px;height:17px}
+.msgFriendRing .presenceDot{right:1px;bottom:1px}
+.presenceLabel{color:var(--muted);font-size:12.5px}
+.presenceLabel:empty{display:none}
+.presenceLabel.online{color:#1E7E34;font-weight:700}
+html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
+.chatBoxWho .presenceLabel{display:block;font-size:12.5px}
+</style>
+<script id="tamta-presence-script">
+(function(){
+  "use strict";
+  var ONLINE_MS = 3 * 60 * 1000;
+  var lastSeen = {}, unavailableUntil = 0, heartbeatOk = true;
+  function T(){ return window.__tamta || null; }
+  function me(){ var t = T(); return t && t.getUser ? t.getUser() : null; }
+  function en(){ try { return localStorage.getItem("tamta-lang") === "en"; } catch(e){ return false; } }
+  function bn(n){ var t = T(); return t && t.bnNum ? t.bnNum(n) : String(n); }
+  function isOnline(id){
+    var v = lastSeen[id];
+    return !!(v && (Date.now() - v) < ONLINE_MS);
+  }
+  function label(id){
+    var v = lastSeen[id];
+    if (!v) return "";
+    var diff = Date.now() - v;
+    if (diff < ONLINE_MS) return en() ? "Active now" : "এখন অনলাইন";
+    var min = Math.floor(diff / 60000);
+    if (min < 60) return en() ? ("Active " + min + "m ago") : (bn(min) + " মিনিট আগে সক্রিয়");
+    var hr = Math.floor(min / 60);
+    if (hr < 24) return en() ? ("Active " + hr + "h ago") : (bn(hr) + " ঘণ্টা আগে সক্রিয়");
+    var day = Math.floor(hr / 24);
+    if (day < 7) return en() ? ("Active " + day + "d ago") : (bn(day) + " দিন আগে সক্রিয়");
+    return "";
+  }
+  function paintDom(){
+    document.querySelectorAll("[data-presence-dot]").forEach(function(el){
+      el.classList.toggle("on", !!me() && isOnline(el.getAttribute("data-presence-dot")));
+    });
+    document.querySelectorAll("[data-presence-label]").forEach(function(el){
+      var id = el.getAttribute("data-presence-label");
+      el.textContent = me() ? label(id) : "";
+      el.classList.toggle("online", !!me() && isOnline(id));
+    });
+  }
+  function domIds(){
+    var seen = {}, ids = [];
+    document.querySelectorAll("[data-presence-dot],[data-presence-label]").forEach(function(el){
+      var id = el.getAttribute("data-presence-dot") || el.getAttribute("data-presence-label");
+      if (id && !seen[id]) { seen[id] = 1; ids.push(id); }
+    });
+    return ids.slice(0, 200);
+  }
+  function refresh(){
+    var t = T(), user = me();
+    if (!t || !t.sb || !user) { paintDom(); return; }
+    if (Date.now() < unavailableUntil) { paintDom(); return; }
+    var ids = domIds();
+    if (!ids.length) return;
+    t.sb.rpc("member_presence", { p_ids: ids }).then(function(r){
+      if (r.error) { unavailableUntil = Date.now() + 10 * 60 * 1000; return; }
+      (r.data || []).forEach(function(v){
+        if (v && v.id && v.last_seen) lastSeen[v.id] = new Date(v.last_seen).getTime();
+      });
+      paintDom();
+      if (window.__tamtaPeopleRepaint) window.__tamtaPeopleRepaint();
+    }).catch(function(){ unavailableUntil = Date.now() + 10 * 60 * 1000; });
+  }
+  function heartbeat(){
+    var t = T(), user = me();
+    if (!t || !t.sb || !user || document.hidden) return;
+    if (!heartbeatOk && Date.now() < unavailableUntil) return;
+    var now = new Date().toISOString();
+    t.sb.from("profiles").update({ last_seen: now }).eq("id", user.id)
+      .then(function(r){
+        if (r.error) {
+          heartbeatOk = false;
+          unavailableUntil = Date.now() + 10 * 60 * 1000;
+        } else {
+          heartbeatOk = true;
+          lastSeen[user.id] = Date.now();
+        }
+      }).catch(function(){ heartbeatOk = false; });
+  }
+  window.__tamtaPresence = { isOnline: isOnline, label: label, refresh: refresh };
+  setTimeout(function(){ heartbeat(); refresh(); }, 3000);
+  setInterval(function(){ heartbeat(); refresh(); }, 45000);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) { heartbeat(); refresh(); }
+  });
+  window.addEventListener("hashchange", function(){ setTimeout(refresh, 700); });
 })();
 </script>
 
