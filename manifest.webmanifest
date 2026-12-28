@@ -1,0 +1,1 @@
+{"background_color": "#ffffff", "description": "আমাদের গ্রাম, আমাদের গর্ব — টামটা গ্রামের ডিজিটাল ঠিকানা।", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "lang": "bn", "name": "আমাদের ডিজিটাল টামটা গ্রাম", "scope": "./", "short_name": "টামটা গ্রাম", "start_url": "./#/home", "theme_color": "#17253D"}
