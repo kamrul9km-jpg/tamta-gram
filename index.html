@@ -12465,5 +12465,120 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
 })();
 </script>
 
+<script>
+/* মোবাইলের ব্যাক বাটন (2026-12-29): চ্যাট/মডাল/পপআপ খুললে history-তে
+   একটা entry যোগ হয়, যাতে ফোনের ব্যাক বাটনে আগে ওই পর্দাটাই বন্ধ হয়
+   (চ্যাট থেকে মেসেজ তালিকায় ফেরা যায়), সাইট থেকে বেরিয়ে যায় না।
+   উপরের ব্যাক/বন্ধ বাটনে বন্ধ করলে ওই entry-টাও খরচ হয়ে যায়,
+   তাই ডবল ব্যাক লাগে না। পাতা বদল (hash) আগের মতোই history-তে থাকে। */
+(function(){
+  "use strict";
+  var LAYERS=[
+    {sel:"#tamtaMsgDelSheet",cls:"on"},
+    {sel:"#tamtaChatBox",cls:null},
+    {sel:"#tamtaStoryViewer",cls:"on"},
+    {sel:"#tamtaLightbox",cls:"on"},
+    {sel:"#tamtaOnboard",cls:"open"},
+    {sel:"#tamtaChatPanel",cls:"open"},
+    {sel:"#tamtaInstallCard",cls:"on"},
+    {sel:"#tamtaPushCard",cls:"on"},
+    {sel:"#tamtaLoginPrompt",cls:"on"},
+    {sel:"#modal",cls:"on"},
+    {sel:"#lightbox",cls:"on"},
+    {sel:"#searchModal",cls:"on"},
+    {sel:"#mainNav",cls:"open"}
+  ];
+  var stack=[]; /* {sel,cls,el,seq} — শেষেরটাই সবচেয়ে উপরের পর্দা */
+  var seq=0, suppress=0, scanning=false;
+  function openEl(L){
+    var el=document.querySelector(L.sel);
+    if(!el) return null;
+    if(L.cls && !el.classList.contains(L.cls)) return null;
+    return el;
+  }
+  function entryFor(sel){
+    for(var i=0;i<stack.length;i++) if(stack[i].sel===sel) return stack[i];
+    return null;
+  }
+  function closeEntry(e){
+    var el=e.el;
+    if(e.sel==="#tamtaChatBox"||e.sel==="#tamtaMsgDelSheet"){
+      if(el&&el.parentNode) el.remove();
+      if(e.sel==="#tamtaChatBox") document.body.style.overflow="";
+    }else if(e.sel==="#tamtaStoryViewer"&&typeof window.closeStory==="function"){
+      window.closeStory();
+    }else if(el&&e.cls){
+      el.classList.remove(e.cls);
+      if(e.sel==="#mainNav"){
+        var b=document.getElementById("menuBtn");
+        if(b) b.setAttribute("aria-expanded","false");
+      }
+    }
+  }
+  function scan(){
+    if(scanning) return;
+    scanning=true;
+    try{
+      var i,L,el,e;
+      /* নতুন খোলা পর্দা: history-তে entry যোগ */
+      for(i=0;i<LAYERS.length;i++){
+        L=LAYERS[i]; el=openEl(L); e=entryFor(L.sel);
+        if(el&&!e){
+          seq++;
+          stack.push({sel:L.sel,cls:L.cls,el:el,seq:seq});
+          try{ history.pushState({tamtaLayer:L.sel,tamtaSeq:seq},"",location.href); }catch(err){}
+        }else if(el&&e&&e.el!==el){
+          e.el=el; /* একই পর্দা বদলে নতুনটা এসেছে (যেমন অন্য চ্যাট) */
+        }
+      }
+      /* UI বাটনে বন্ধ হওয়া পর্দা: entry খরচ করে ফেলো যাতে ডবল ব্যাক না লাগে */
+      var removedTop=0;
+      for(i=stack.length-1;i>=0;i--){
+        e=stack[i];
+        L=null;
+        for(var j=0;j<LAYERS.length;j++) if(LAYERS[j].sel===e.sel) L=LAYERS[j];
+        if(!openEl(L)){
+          var wasTop=(i===stack.length-1);
+          stack.splice(i,1);
+          if(wasTop) removedTop++;
+          else if(removedTop>0) removedTop++;
+        }
+      }
+      if(removedTop>0){
+        var st=history.state;
+        if(st&&st.tamtaLayer){
+          suppress++;
+          if(removedTop>1) history.go(-removedTop); else history.back();
+        }
+        /* history-র মাথায় অন্য পাতা থাকলে (যেমন প্রোফাইলে চলে গেছে)
+           পুরোনো entry নিচে থেকে যাবে; ব্যাক দিলে popstate সেটা এড়িয়ে যাবে */
+      }
+    }finally{ scanning=false; }
+  }
+  window.addEventListener("popstate",function(ev){
+    if(suppress>0){ suppress--; return; }
+    if(stack.length){
+      /* ব্যাক বাটন: সবচেয়ে উপরের পর্দাটা বন্ধ, পাতা বদল নয় */
+      var e=stack.pop();
+      closeEntry(e);
+      return;
+    }
+    var st=ev.state;
+    if(st&&st.tamtaLayer){
+      /* বন্ধ হয়ে যাওয়া পর্দার পুরোনো entry-তে এসে পড়েছি — এড়িয়ে পেছনে যাও */
+      suppress++;
+      history.back();
+    }
+  });
+  var obs=new MutationObserver(function(){ scan(); });
+  function start(){
+    obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+    scan();
+  }
+  if(document.body) start();
+  else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
+
 </body>
 </html>
