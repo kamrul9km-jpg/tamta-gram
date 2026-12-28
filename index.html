@@ -11928,6 +11928,11 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
 @media(max-width:480px){#tamtaInstallCard{padding:14px}.tamtaInstallBox{padding:22px 18px 16px;border-radius:20px}.tamtaInstallBox b{font-size:19px}}
 #tamtaPushPageCard{margin:0 0 14px}
 #tamtaPushPageCard .tamtaPushBox{box-shadow:none}
+#tamtaPushPageCard .tamtaPushSmall{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 2px 0}
+#tamtaPushPageCard .tamtaPushSmall span{font-size:13px;font-weight:700;color:var(--text,#000);opacity:.8}
+#tamtaPushPageCard .tamtaPushSmall button{border:1px solid var(--border,#D9E2EA);background:var(--surface,#fff);color:var(--text,#000);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+#tamtaPushPageCard .tamtaPushSmall p{flex-basis:100%;font-size:13px;margin:0;color:var(--text,#000);opacity:.85}
+#tamtaPushPageCard .tamtaPushSmall p:empty{display:none}
 </style>
 <script id="tamta-push-script">
 (function(){
@@ -12173,8 +12178,8 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
     return false;
   }
   /* এই ফোনে এই অ্যাকাউন্টের subscription সেভ আছে কিনা */
-  function thisPhoneSubscribed(user){
-    if (subscribedFor[user.id]) return Promise.resolve(true);
+  function thisPhoneSubscribed(user, fresh){
+    if (!fresh && subscribedFor[user.id]) return Promise.resolve(true);
     if (!("serviceWorker" in navigator)) return Promise.resolve(false);
     return navigator.serviceWorker.getRegistration("./").then(function(reg){
       if (!reg || !reg.pushManager) return false;
@@ -12187,6 +12192,7 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
           .then(function(res){
             var ok = !res.error && res.data && res.data.length > 0;
             if (ok) subscribedFor[user.id] = true;
+            else if (fresh) delete subscribedFor[user.id];
             return ok;
           }).catch(function(){ return false; });
       });
@@ -12395,27 +12401,69 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
     cardShown = false;
   }
 
-  /* নোটিফিকেশন পাতার উপরে সবসময় চালু/পরীক্ষার কার্ড */
-  function renderPageCard(force){
-    if (location.hash.indexOf("#/notifications") !== 0) return;
+  /* নোটিফিকেশন পাতার কার্ড: Allow + subscription চালু থাকলে বড় কার্ড
+     থাকবে না, শুধু ছোট পরীক্ষার সারি। Allow না থাকলে/বন্ধ করলে/
+     subscription মুছে গেলে বড় কার্ড আবার আসবে। */
+  var pageCardCheckedAt = 0, pageCardChecking = false;
+  function smallTestHtml(){
+    return '<div class="tamtaPushSmall"><span>'
+      + tx("মোবাইল নোটিফিকেশন চালু আছে", "Mobile notifications are on")
+      + '</span><button type="button" data-tamta-push-test>'
+      + tx("পরীক্ষা পাঠান", "Send test")
+      + '</button><p data-tamta-push-status aria-live="polite"></p></div>';
+  }
+  function paintPageCard(state, html){
     var body = document.getElementById("notifPageBody");
-    if (!body || !me()) return;
-    var state = (supported() ? Notification.permission : "unsupported") + ":" + (en() ? "en" : "bn")
-      + ":" + (me() ? me().id : "");
-    if (!force && pageCardState === state && document.getElementById("tamtaPushPageCard")) return;
+    if (!body) return;
     pageCardState = state;
     var old = document.getElementById("tamtaPushPageCard");
     if (old) old.remove();
+    if (!html) return;
     var wrap = document.createElement("div");
     wrap.id = "tamtaPushPageCard";
-    wrap.innerHTML = cardHtml("page");
+    wrap.innerHTML = html;
     body.insertBefore(wrap, body.firstChild);
     wireCard(wrap);
-    if (supported() && Notification.permission === "granted"){
-      setStatus(tx("মোবাইল নোটিফিকেশন চালু আছে। “পরীক্ষা পাঠান” চাপ দিলে এখনই একটি আসবে।",
-                   "Mobile notifications are on. Tap Send test to get one now."));
-    }
   }
+  function renderPageCard(force){
+    if (location.hash.indexOf("#/notifications") !== 0) return;
+    var body = document.getElementById("notifPageBody");
+    var user = me();
+    if (!body || !user) return;
+    var perm = supported() ? Notification.permission : "unsupported";
+    var base = perm + ":" + (en() ? "en" : "bn") + ":" + user.id;
+    if (perm !== "granted"){
+      if (!force && pageCardState === base + ":card"
+          && document.getElementById("tamtaPushPageCard")) return;
+      paintPageCard(base + ":card", cardHtml("page"));
+      return;
+    }
+    /* Allow আছে — এই ফোনে এই অ্যাকাউন্টের subscription সত্যিই আছে কিনা
+       যাচাই করে তবেই বড় কার্ড সরবে। মাঝে মাঝে আবার যাচাই হয়, যাতে
+       Allow বন্ধ/subscription মুছে গেলে কার্ড ফিরে আসে। */
+    var now = Date.now();
+    if (!force && now - pageCardCheckedAt < 15000
+        && document.getElementById("tamtaPushPageCard")) return;
+    if (pageCardChecking) return;
+    pageCardChecking = true;
+    thisPhoneSubscribed(user, true).then(function(ok){
+      pageCardChecking = false;
+      pageCardCheckedAt = Date.now();
+      if (location.hash.indexOf("#/notifications") !== 0) return;
+      var u2 = me();
+      if (!u2 || u2.id !== user.id) return;
+      var state = base + (ok ? ":on" : ":card");
+      if (pageCardState === state && document.getElementById("tamtaPushPageCard")) return;
+      paintPageCard(state, ok ? smallTestHtml() : cardHtml("page"));
+    }).catch(function(){ pageCardChecking = false; });
+  }
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "notifications" }).then(function(st){
+        st.onchange = function(){ pageCardCheckedAt = 0; renderPageCard(true); };
+      }).catch(function(){});
+    }
+  } catch(e){}
 
   /* অনুমতি আগে দেওয়া থাকলে লগইনের পর subscription নিজে সেভ হবে */
   var lastSavedFor = "";
