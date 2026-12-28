@@ -243,6 +243,7 @@ html.introLock,html.introLock body{overflow:hidden}
 .photoPick input[type=file]{max-width:100%}
 .dbCardHead{display:flex;gap:14px;align-items:center}
 .dbCardHead .roundPhoto{width:64px;height:64px}
+.dbCardHead .donorInitial{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#17253D;color:#FFFFFF;border:3px solid var(--gold);font-size:26px;font-weight:800;box-sizing:border-box}
 .adminThumb{width:72px;height:72px;border-radius:14px;object-fit:cover;border:2px solid var(--gold);margin:6px 0}
 .profilePhotoRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
 
@@ -3237,7 +3238,16 @@ route();
       ? "<p>শেষ রক্তদান: " + esc(d.last_donation_date) + "</p>" : "";
     var avail = d.is_available === false
       ? "<p>এখন রক্ত দিতে পারছেন না বলে জানিয়েছেন।</p>" : "";
-    return '<div class="dbCard" data-donor-search="' + esc(((d.full_name || "") + " " + (d.para || "") + " " + (d.blood_group || "")).toLowerCase()) + '"><div class="dbCardHead">' + roundPhotoHtml(d.photo_url, d.full_name)
+    // রক্তদাতা ফর্মে ছবি না থাকলে তাঁর অ্যাকাউন্টের প্রোফাইল ছবি দেখাবে;
+    // কোনো ছবিই না থাকলে নামের প্রথম অক্ষরের গোল ছবি (ভুয়া ছবি নয়)
+    var prof = (typeof profileOf === "function" && d.owner_id)
+      ? profileOf(d.owner_id) : null;
+    var donorPhoto = d.photo_url || (prof && prof.avatar_url) || "";
+    var photoHtml = donorPhoto
+      ? roundPhotoHtml(donorPhoto, d.full_name)
+      : '<span class="donorInitial" aria-hidden="true">'
+        + esc(String(d.full_name || "ট").trim().charAt(0) || "ট") + "</span>";
+    return '<div class="dbCard" data-donor-search="' + esc(((d.full_name || "") + " " + (d.para || "") + " " + (d.blood_group || "")).toLowerCase()) + '"><div class="dbCardHead">' + photoHtml
       + '<div><span class="dbTag">' + esc(d.blood_group) + '</span>'
       + "<h3>" + esc(d.full_name) + "</h3></div></div>"
       + (d.para ? "<p>পাড়া / এলাকা: " + esc(d.para) + "</p>" : "")
@@ -3254,7 +3264,7 @@ route();
     box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
     function donorQuery(withPhoto){
       var q = sb.from("blood_donors")
-        .select("full_name,blood_group,phone,para,last_donation_date,is_available" + (withPhoto ? ",photo_url" : ""))
+        .select("owner_id,full_name,blood_group,phone,para,last_donation_date,is_available" + (withPhoto ? ",photo_url" : ""))
         .eq("status", "approved").eq("consent_phone_public", true)
         .order("created_at", { ascending: false }).limit(200);
       if (group) q = q.eq("blood_group", group);
@@ -3275,7 +3285,14 @@ route();
       }
       msg.innerHTML = (group ? "<b>" + esc(group) + "</b> গ্রুপে " : "সব গ্রুপে ")
         + rows.length + " জন অনুমোদিত রক্তদাতা পাওয়া গেছে। কল করার আগে শেষ রক্তদানের তারিখ জেনে নিন।";
-      box.innerHTML = rows.map(donorCard).join("");
+      // প্রোফাইল ছবি আনা; ব্যর্থ হলেও তালিকা দেখাবে (নামের অক্ষরসহ)
+      var ownerIds = rows.map(function(r){ return r.owner_id; }).filter(Boolean);
+      var profReady = (typeof fetchPublicProfiles === "function" && ownerIds.length)
+        ? fetchPublicProfiles(ownerIds).catch(function(){})
+        : Promise.resolve();
+      return profReady.then(function(){
+        box.innerHTML = rows.map(donorCard).join("");
+      });
     }).catch(function(){ msg.textContent = DB_OFF_MSG; box.innerHTML = ""; });
   }
   // গ্রুপের বাটনে চাপ দিলে আসল তালিকা থেকে খুঁজবে
