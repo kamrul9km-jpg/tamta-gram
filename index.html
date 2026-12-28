@@ -11316,5 +11316,236 @@ footer.slimFoot{border-top:1px solid var(--border,#D9E2EA);background:var(--surf
 })();
 </script>
 
+<!-- কমেন্ট/মেসেজ নোটিফিকেশন অ্যালার্ট (2026-12-28): নতুন কমেন্ট,
+     রিপ্লাই, মেনশন, মেসেজ, লাইক এলে সাথে সাথে উপরে ব্যানার,
+     নিচের ট্যাবে ব্যাজের সংখ্যা তখনই হালনাগাদ। ডাটাবেসের trigger
+     (social-features-setup.sql) নোটিফিকেশন তৈরি করে; এটা দেখায়। -->
+<style id="tamta-notif-alert-style">
+#tamtaNotifAlert{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-140%);z-index:4500;width:min(440px,calc(100vw - 24px));transition:transform .3s ease}
+#tamtaNotifAlert.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#tamtaNotifAlert{transition:none}}
+#tamtaNotifAlert .tnaCard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface,#fff);color:var(--text,#000);border:1px solid var(--border,#D9E2EA);border-left:5px solid var(--accent,#1565C0);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.32);padding:12px 14px;cursor:pointer;font:inherit}
+#tamtaNotifAlert .tnaCard:focus-visible{outline:3px solid var(--accent,#1565C0);outline-offset:2px}
+#tamtaNotifAlert .tnaAvatar{flex:none;width:48px;height:48px}
+#tamtaNotifAlert .tnaAvatar img,#tamtaNotifAlert .tnaAvatar>span{width:48px;height:48px;border-radius:50%;object-fit:cover}
+#tamtaNotifAlert .tnaBody{flex:1;min-width:0}
+#tamtaNotifAlert .tnaText{display:block;font-size:14.5px;line-height:1.5;font-weight:700;color:var(--text,#000)}
+#tamtaNotifAlert .tnaHint{display:block;font-size:12.5px;line-height:1.45;color:var(--text,#000);opacity:.75;margin-top:2px}
+#tamtaNotifAlert .tnaClose{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--border,#D9E2EA);background:var(--surface,#fff);color:var(--text,#000);cursor:pointer;display:grid;place-items:center;padding:0}
+</style>
+<script>
+(function(){
+  "use strict";
+  var POLL_MS = 15000, SHOW_MS = 8000;
+  var meId = null, seen = {}, baselineDone = false, queue = [], showing = false;
+  var hideTimer = null, interacted = false, checking = false;
+  document.addEventListener("pointerdown", function(){ interacted = true; }, { once: true });
+  document.addEventListener("keydown", function(){ interacted = true; }, { once: true });
+
+  function T(){ return window.__tamta; }
+  function en(){ try { return localStorage.getItem("tamta-lang") === "en"; } catch (e) { return false; } }
+  function bnNum(n){
+    var t = T();
+    if (t && t.bnNum) return t.bnNum(n);
+    return String(n).replace(/[0-9]/g, function(d){ return "০১২৩৪৫৬৭৮৯"[+d]; });
+  }
+  function setBadge(id, count){
+    var el = document.getElementById(id);
+    if (!el) return;
+    count = Number(count) || 0;
+    el.textContent = count > 99 ? (en() ? "99+" : "৯৯+") : bnNum(count);
+    el.style.display = count ? "" : "none";
+  }
+  function routeId(){
+    var m = /^#\/([^/?#]+)/.exec(location.hash || "");
+    return m ? m[1] : "home";
+  }
+  function textFor(n, nm){
+    var map = {
+      comment: [nm + " আপনার পোস্টে কমেন্ট করেছেন", nm + " commented on your post"],
+      reply: [nm + " আপনার কমেন্টে রিপ্লাই দিয়েছেন", nm + " replied to your comment"],
+      mention: [nm + " কমেন্টে আপনাকে উল্লেখ করেছেন", nm + " mentioned you in a comment"],
+      message: [nm + " আপনাকে মেসেজ পাঠিয়েছেন", nm + " sent you a message"],
+      like: [nm + " আপনার পোস্টে লাইক দিয়েছেন", nm + " liked your post"],
+      comment_like: [nm + " আপনার কমেন্টে লাইক দিয়েছেন", nm + " liked your comment"],
+      follow: [nm + " আপনাকে ফলো করেছেন", nm + " started following you"],
+      friend_request: [nm + " আপনাকে ফ্রেন্ড রিকোয়েস্ট পাঠিয়েছেন", nm + " sent you a friend request"],
+      story_reaction: [nm + " আপনার স্টোরিতে রিঅ্যাক্ট দিয়েছেন", nm + " reacted to your story"]
+    };
+    var v = map[n.type] || [nm + " — নতুন নোটিফিকেশন", nm + " — new notification"];
+    return en() ? v[1] : v[0];
+  }
+  function hintFor(n){
+    if (n.type === "message") return en() ? "Tap to open the chat" : "চ্যাট খুলতে চাপ দিন";
+    if (n.post_id) return en() ? "Tap to see the post" : "পোস্টটি দেখতে চাপ দিন";
+    return en() ? "Tap to open notifications" : "নোটিফিকেশন খুলতে চাপ দিন";
+  }
+  function beep(){
+    if (!interacted) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = beep._ctx || (beep._ctx = new AC());
+      if (ctx.state === "suspended") ctx.resume();
+      [880, 1174].forEach(function(freq, i){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + i * 0.14 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.16);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + i * 0.14);
+        o.stop(ctx.currentTime + i * 0.14 + 0.18);
+      });
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+  }
+  function build(){
+    var o = document.getElementById("tamtaNotifAlert");
+    if (o) return o;
+    o = document.createElement("div");
+    o.id = "tamtaNotifAlert";
+    o.setAttribute("role", "status");
+    o.setAttribute("aria-live", "polite");
+    o.innerHTML = '<div class="tnaCard" role="button" tabindex="0">'
+      + '<span class="tnaAvatar"></span>'
+      + '<span class="tnaBody"><span class="tnaText"></span>'
+      + '<span class="tnaHint"></span></span>'
+      + '<button type="button" class="tnaClose" aria-label="">'
+      + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+      + '</div>';
+    document.body.appendChild(o);
+    o.querySelector(".tnaClose").addEventListener("click", function(ev){
+      ev.stopPropagation(); dismiss();
+    });
+    var card = o.querySelector(".tnaCard");
+    card.addEventListener("click", function(){ openCurrent(); });
+    card.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openCurrent(); }
+      if (ev.key === "Escape") dismiss();
+    });
+    return o;
+  }
+  var current = null;
+  function showNext(){
+    if (showing || !queue.length) return;
+    if (document.getElementById("loader")) { setTimeout(showNext, 3000); return; }
+    var n = queue.shift();
+    /* নোটিফিকেশন পাতায় থাকলে ব্যানার নয়, তালিকাই হালনাগাদ */
+    if (routeId() === "notifications") {
+      if (window.loadNotificationsPage) window.loadNotificationsPage();
+      showNext(); return;
+    }
+    /* যাঁর সঙ্গে চ্যাট খোলা, তাঁর মেসেজে ব্যানার নয় */
+    if (n.type === "message") {
+      var box = document.getElementById("tamtaChatBox");
+      if (box && box.querySelector('a[href*="#/profile?id=' + n.actor_id + '"]')) { showNext(); return; }
+    }
+    current = n; showing = true;
+    var t = T();
+    var done = function(){
+      var prof = (t && t.profileOf && t.profileOf(n.actor_id)) || {};
+      var nm = prof.full_name || (en() ? "Village member" : "গ্রামের সদস্য");
+      var o = build();
+      o.querySelector(".tnaText").textContent = textFor(n, nm);
+      o.querySelector(".tnaHint").textContent = hintFor(n);
+      o.querySelector(".tnaClose").setAttribute("aria-label", en() ? "Close" : "বন্ধ করুন");
+      var av = o.querySelector(".tnaAvatar");
+      av.innerHTML = (t && t.avatarHtml) ? t.avatarHtml(n.actor_id, nm, "avatar48") : "";
+      o.classList.add("on");
+      beep();
+      if (document.hidden && window.Notification && Notification.permission === "granted") {
+        try {
+          var bn = new Notification(en() ? "Our Digital Tamta Village" : "আমাদের ডিজিটাল টামটা গ্রাম",
+            { body: textFor(n, nm), tag: "tamta-notif-" + n.id });
+          bn.onclick = function(){ window.focus(); openCurrent(); bn.close(); };
+        } catch (e) {}
+      }
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(dismiss, SHOW_MS);
+    };
+    if (t && t.fetchPublicProfiles) t.fetchPublicProfiles([n.actor_id]).then(done).catch(done);
+    else done();
+  }
+  function dismiss(){
+    var o = document.getElementById("tamtaNotifAlert");
+    if (o) o.classList.remove("on");
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    showing = false; current = null;
+    setTimeout(showNext, 350);
+  }
+  function openCurrent(){
+    var n = current;
+    dismiss();
+    if (!n) { location.hash = "#/notifications"; return; }
+    var t = T();
+    if (t && t.sb && meId) {
+      t.sb.from("user_notifications").update({ is_read: true })
+        .eq("id", n.id).then(function(){ check(); }).catch(function(){});
+    }
+    if (n.type === "message" && n.actor_id) {
+      if (window.__tamtaOpenThread) window.__tamtaOpenThread(n.actor_id);
+      else location.hash = "#/messages";
+    } else if (n.post_id) {
+      location.hash = "#/chobighor?post=" + n.post_id;
+    } else if ((n.type === "follow" || n.type === "friend_request") && n.actor_id) {
+      location.hash = "#/people";
+    } else {
+      location.hash = "#/notifications";
+    }
+  }
+  function check(){
+    var t = T();
+    if (!t || !t.sb || !t.getUser || checking) return;
+    var me = t.getUser();
+    if (!me) {
+      meId = null; baselineDone = false; seen = {}; queue = [];
+      setBadge("mnNotifBadge", 0); setBadge("mnMsgBadge", 0);
+      return;
+    }
+    if (me.id !== meId) { meId = me.id; baselineDone = false; seen = {}; queue = []; }
+    checking = true;
+    var uid = me.id;
+    Promise.all([
+      t.sb.from("user_notifications").select("*")
+        .eq("user_id", uid).eq("is_read", false)
+        .order("created_at", { ascending: false }).limit(20),
+      t.sb.from("direct_messages").select("id", { count: "exact", head: true })
+        .eq("recipient_id", uid).eq("is_read", false)
+    ]).then(function(res){
+      checking = false;
+      if (uid !== meId) return;
+      var notif = res[0], msg = res[1];
+      if (!notif.error) {
+        var rows = notif.data || [];
+        setBadge("mnNotifBadge", rows.length >= 20 ? 20 : rows.length);
+        /* আসল মোট সংখ্যার জন্য আলাদা হিসাব */
+        t.sb.from("user_notifications").select("id", { count: "exact", head: true })
+          .eq("user_id", uid).eq("is_read", false)
+          .then(function(r){ if (!r.error && uid === meId) setBadge("mnNotifBadge", r.count || 0); })
+          .catch(function(){});
+        if (!baselineDone) {
+          rows.forEach(function(n){ seen[n.id] = true; });
+          baselineDone = true;
+        } else {
+          rows.slice().reverse().forEach(function(n){
+            if (!seen[n.id]) { seen[n.id] = true; queue.push(n); }
+          });
+          if (queue.length > 5) queue = queue.slice(queue.length - 5);
+          showNext();
+        }
+      }
+      if (msg && !msg.error) setBadge("mnMsgBadge", msg.count || 0);
+    }).catch(function(){ checking = false; });
+  }
+  window.__tamtaCheckNotifications = check;
+  setInterval(check, POLL_MS);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) check(); });
+  window.addEventListener("focus", check);
+  setTimeout(check, 2500);
+  setTimeout(check, 6000);
+})();
+</script>
+
 </body>
 </html>
