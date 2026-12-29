@@ -288,6 +288,19 @@ html[data-theme="dark"] .visitorBox h4{color:#F2EEE3}
 .visitorDay .barTrack{background:var(--surface2);border:1px solid var(--border);border-radius:999px;height:14px;overflow:hidden}
 .visitorDay .barFill{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:999px;min-width:2px}
 .visitorDay .dayNum{text-align:right;color:var(--muted);white-space:nowrap}
+.memberActList{display:grid;gap:8px;margin-top:10px}
+.memberActRow{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:9px 11px;background:var(--surface)}
+.memberActRow.today{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.memberActRow img,.memberActRow .actInitial{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.memberActRow .actInitial{display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-weight:800;font-size:18px}
+.memberActMain{flex:1;min-width:0}
+.memberActMain b{display:block;color:var(--text);font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.memberActMain span{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.memberActNums{text-align:right;flex:0 0 auto}
+.memberActNums b{display:block;color:var(--text);font-size:17px}
+.memberActNums span{display:block;color:var(--muted);font-size:12px}
+.actBadge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;background:#E7F6EC;color:#137333;border:1px solid #BFE6CC}
+html[data-theme="dark"] .actBadge{background:var(--surface2);color:#7EE2A3;border-color:#2E5B3E}
 @media(max-width:640px){.visitorDay{grid-template-columns:92px 1fr 76px;gap:8px;font-size:13.5px}}
 .adminFilters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
 .adminFilterBtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:8px 18px;border-radius:999px;font-weight:700;font-size:14.5px}
@@ -2433,6 +2446,11 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <p style="color:var(--muted);margin:0">ওয়েবসাইট কয়জন দেখছেন — আজকের ও মোট হিসাব, বাংলাদেশ সময় অনুযায়ী। কারো ব্যক্তিগত তথ্য রাখা হয় না।</p>
 <div id="visitorStats"><p style="color:var(--muted)">ভিজিটর হিসাব লোড হচ্ছে…</p></div>
 </div>
+<div class="visitorBox" id="memberActivityBox">
+<h4>সদস্য ভিজিট ও অ্যাপ ইনস্টলের হিসাব</h4>
+<p style="color:var(--muted);margin:0">কে কে আজ ঢুকেছেন, আজ কয়বার ঢুকেছেন, শেষ কবে ঢুকেছেন আর কে অ্যাপ ইনস্টল করেছেন — শুধু অ্যাডমিন প্যানেলেই দেখা যায়। নাম্বার/ইমেইল ঢাকা থাকে।</p>
+<div id="memberActivity"><p style="color:var(--muted)">হিসাব লোড হচ্ছে…</p></div>
+</div>
 <div class="visitorBox" id="loginStatsBox" style="display:none">
 <h4>লগইন হিসাব</h4>
 <p style="color:var(--muted);margin:0">কয়জন অ্যাকাউন্ট খুলেছেন ও কয়জন লগইন করছেন — শুধু সুপার অ্যাডমিন ও অ্যাডমিন দেখতে পাবেন। বিস্তারিত তালিকা “ব্যবহারকারী ও ভূমিকা” ট্যাবে।</p>
@@ -4047,6 +4065,89 @@ route();
       box.innerHTML = '<p style="color:var(--muted)">ভিজিটর হিসাব লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার লোড করুন।</p>';
     });
   }
+
+  // ---------- সদস্য ভিজিট ও ইনস্টলের হিসাব ----------
+  function isStandaloneApp(){
+    try {
+      return window.matchMedia("(display-mode: standalone)").matches
+        || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function recordMemberVisit(forceApp){
+    if (!sb || !currentUser) return;
+    var uid = currentUser.id;
+    var key = "tamta-member-visit-" + uid;
+    try {
+      if (!forceApp && window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, "1");
+    } catch (e) {}
+    try {
+      var vid = null;
+      try { vid = window.localStorage.getItem("tamta_visitor_id"); } catch (e) {}
+      var ua = navigator.userAgent || "";
+      var device = /iPad|Tablet/i.test(ua) ? "tablet"
+        : (/Mobi|Android|iPhone/i.test(ua) || window.innerWidth < 768) ? "mobile" : "desktop";
+      // SQL এখনো চালু না থাকলে নীরবে ব্যর্থ হবে, সাইট আটকাবে না
+      sb.from("member_visits").insert({
+        visitor_id: vid ? String(vid).slice(0, 80) : null,
+        is_app: !!(forceApp || isStandaloneApp()),
+        device: device
+      }).then(function(){}, function(){});
+    } catch (e) {}
+  }
+  window.addEventListener("appinstalled", function(){ recordMemberVisit(true); });
+  function loadMemberActivity(){
+    var box = $("memberActivity");
+    if (!box || !sb || !currentUser || !canManage()) return;
+    box.innerHTML = '<p style="color:var(--muted)">হিসাব লোড হচ্ছে…</p>';
+    sb.rpc("admin_member_activity").then(function(res){
+      if (!currentUser || !canManage()) return;
+      if (res.error || !res.data) {
+        box.innerHTML = '<p style="color:var(--muted)">এই হিসাব এখনো চালু হয়নি। সুপার অ্যাডমিন Supabase-এর SQL Editor-এ member-activity-setup.sql ফাইলটি একবার চালালেই কে কে ঢুকছেন ও কে অ্যাপ ইনস্টল করেছেন দেখা যাবে।</p>';
+        return;
+      }
+      var s = res.data;
+      var members = Array.isArray(s.members) ? s.members : [];
+      var rows = members.map(function(m){
+        var today = Number(m.today_count) || 0;
+        var initial = esc(String(m.name || "?").trim().charAt(0) || "?");
+        var photo = m.avatar_url
+          ? '<img src="' + esc(m.avatar_url) + '" alt="">'
+          : '<span class="actInitial">' + initial + "</span>";
+        var sub = [];
+        if (m.username) sub.push("@" + esc(m.username));
+        if (m.para) sub.push(esc(m.para));
+        if (m.contact_masked) sub.push(esc(m.contact_masked));
+        var last = m.last_visit
+          ? "শেষ ঢুকেছেন: " + esc(bnDateTime(m.last_visit))
+          : "এখনো হিসাব ওঠেনি";
+        var badge = m.installed
+          ? ' <span class="actBadge">অ্যাপ ইনস্টল করা</span>' : "";
+        return '<div class="memberActRow' + (today ? " today" : "") + '">'
+          + photo
+          + '<div class="memberActMain"><b>' + esc(m.name || "নাম নেই") + badge + "</b>"
+          + (sub.length ? "<span>" + sub.join(" · ") + "</span>" : "")
+          + "<span>" + last + "</span></div>"
+          + '<div class="memberActNums"><b>' + bnNum(today) + " বার</b>"
+          + "<span>আজ ঢুকেছেন</span>"
+          + "<span>মোট " + bnNum(m.total_count || 0) + " বার</span></div>"
+          + "</div>";
+      }).join("");
+      box.innerHTML =
+        '<div class="adminStats">'
+        + '<div class="adminStat"><b>' + bnNum(s.today_members || 0) + '</b><span>আজ ঢুকেছেন (সদস্য)</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(s.today_entries || 0) + '</b><span>আজ মোট ঢোকা</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(s.today_app_entries || 0) + '</b><span>আজ অ্যাপ থেকে ঢোকা</span></div>'
+        + '<div class="adminStat"><b>' + bnNum(s.total_installed || 0) + '</b><span>মোট অ্যাপ ইনস্টল</span></div>'
+        + "</div>"
+        + (rows
+          ? '<p style="font-weight:700;margin:8px 0 0">সব সদস্যের হিসাব — আজ যাঁরা ঢুকেছেন তাঁরা উপরে</p>'
+            + '<div class="memberActList">' + rows + "</div>"
+          : '<p style="color:var(--muted)">এখনো কোনো সদস্যের হিসাব ওঠেনি।</p>');
+    }).catch(function(){
+      box.innerHTML = '<p style="color:var(--muted)">হিসাব লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার লোড করুন।</p>';
+    });
+  }
   function loadRolesAndPanel(){
     var seq = ++authLoadSeq;
     var uid = currentUser ? currentUser.id : null;
@@ -4501,6 +4602,7 @@ route();
     var box = $("adminPending"), stats = $("adminStats"), msg = $("adminMsg");
     if (!box || !sb || !currentUser || !isReviewer()) return;
     loadVisitorStats();
+    loadMemberActivity();
     loadChangeRequests();
     if (isAdmin()) loadAdminUsers();
     setHeaderHeightVar();
@@ -8700,6 +8802,7 @@ route();
       currentUser = session ? session.user : null;
       if (session) vaultSaveSession(session, false);
       setAuthUI();
+      recordMemberVisit(false);
       if (!session) maybeAutoRestore();
     }).catch(function(){ setAuthUI(); maybeAutoRestore(); });
     sb.auth.onAuthStateChange(function(_event, session){
@@ -8707,7 +8810,7 @@ route();
       // টোকেন ঘুরলেই নতুনটা রেখে দেওয়া — নইলে পুরোনো refresh token
       // দিয়ে পরে সুইচ করা যাবে না
       if (session) vaultSaveSession(session, _event === "SIGNED_IN");
-      if (_event === "SIGNED_IN") addingAccount = false;
+      if (_event === "SIGNED_IN") { addingAccount = false; recordMemberVisit(false); }
       if (_event === "PASSWORD_RECOVERY") {
         var rc = $("authRecovery");
         if (rc) rc.style.display = "";
