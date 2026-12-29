@@ -806,6 +806,32 @@ button.igStat:hover{background:rgba(255,255,255,.08)}
 .followRow .frName{font-weight:700}
 .followRow .frMeta{font-size:13px;color:var(--muted)}
 /* একাধিক অ্যাকাউন্ট সুইচ (Facebook-এর মতো) */
+
+/* Facebook-ধাঁচের প্রোফাইল: কভার, গোল ছবি, নাম, ফ্রেন্ড সংখ্যা, নিচে পোস্ট */
+.fbProfile{padding:0!important;overflow:hidden;text-align:left}
+.fbCover{height:170px;background:linear-gradient(135deg,#14532d 0%,#1d7a4f 45%,#7cc7e8 100%);position:relative}
+.fbCover:after{content:"আমাদের ডিজিটাল টামটা গ্রাম";position:absolute;right:16px;bottom:12px;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.fbProfileBody{padding:0 20px 20px;background:var(--surface);color:var(--text)}
+.fbAvatarRow{margin-top:-56px;position:relative;z-index:2}
+.fbAvatarRow .profileAvatarBig{width:116px;height:116px;border:4px solid var(--surface);margin:0;box-shadow:var(--shadow)}
+.fbProfile .igName{color:var(--text);font-size:26px;margin:10px 0 2px}
+.fbProfile .igPara{color:var(--muted)!important}
+.fbProfile .fbFriendLine{color:var(--muted)!important}
+.fbProfile .fbFriendLine b{color:var(--text)!important}
+.fbProfile .dbTag{background:var(--surface2)!important;color:var(--text)!important;border:1px solid var(--border)}
+.fbFriendLine{color:var(--muted);margin:4px 0 0;font-size:15px}
+.fbFriendLine b{color:var(--text)}
+.fbStats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fbStats .igStat{flex:1;min-width:70px;background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.fbStats .igStat b{color:var(--text)}
+.fbStats .igStat span{color:var(--muted)}
+.fbProfile .igShareBtn{background:var(--surface2);border-color:var(--border);color:var(--text)}
+.fbProfile .dbTag{color:var(--text)}
+@media(max-width:560px){.fbCover{height:130px}.fbAvatarRow{margin-top:-46px}.fbAvatarRow .profileAvatarBig{width:96px;height:96px}.fbProfileBody{padding:0 14px 16px}.fbProfile .igName{font-size:22px}}
+/* অ্যাকাউন্ট তালিকা লুকানো, ক্লিকে খুলবে */
+.acctToggleBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1.5px solid var(--border);color:var(--text);border-radius:14px;padding:13px 16px;font:inherit;font-weight:800;cursor:pointer;margin-top:12px}
+.acctToggleBtn .acctChev{transition:transform .2s ease;flex:none}
+.acctToggleBtn[aria-expanded="true"] .acctChev{transform:rotate(180deg)}
 .acctSwitchCard{margin-bottom:16px}
 #modalAccountSwitch .acctSwitchCard{margin-bottom:0;box-shadow:none;border:0;padding:0;background:transparent}
 .acctSwitchHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -2223,7 +2249,6 @@ html[data-sitetheme] .adminTabBtn.active .adminTabBadge{background:#FFFFFF;color
 
 <div class="secHead"><h2>প্রোফাইল</h2><p>নিজের ছবি, নাম ও পাড়া সাজান। ফোন নম্বর এখানে সবার সামনে দেখানো হয় না।</p></div>
 <div id="profileHeadWrap"><p style="color:var(--muted)">প্রোফাইল লোড হচ্ছে…</p></div>
-<div id="profileAccountSwitch"></div>
 <div id="followListBox" class="followListBox"></div>
 <div class="homeAuthCard" id="homeAuthCard">
 <div class="hacIcon"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg></div>
@@ -2236,6 +2261,13 @@ html[data-sitetheme] .adminTabBtn.active .adminTabBadge{background:#FFFFFF;color
 
 
 
+<div class="secHead"><h2 id="profilePostsHead">আমার পোস্ট ও অবস্থা</h2></div>
+<div class="formMsg" id="profilePostsMsg" aria-live="polite"></div>
+<div class="profilePostList" id="profilePosts"></div>
+<div class="secHead"><h2 id="profilePhotosHead">দেওয়া ছবি</h2></div>
+<div class="formMsg" id="profilePhotosMsg" aria-live="polite"></div>
+<div class="profilePhotoGrid" id="profilePhotos"></div>
+<div id="profileAccountSwitch"></div>
 <div class="card" id="profileEditCard" style="display:none">
 <h3>আমার প্রোফাইল সাজান</h3>
 <div class="profilePhotoRow">
@@ -2261,12 +2293,6 @@ html[data-sitetheme] .adminTabBtn.active .adminTabBadge{background:#FFFFFF;color
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btnGold" id="profileSaveBtn" type="button">প্রোফাইল সংরক্ষণ করুন</button><a class="btn btnNavy" href="#/chobighor?add=1">ছবিঘরে ছবি দিন</a><a class="btn" href="#/account">অ্যাকাউন্ট ও লগআউট</a></div>
 </div>
 
-<div class="secHead"><h2 id="profilePostsHead">আমার পোস্ট ও অবস্থা</h2></div>
-<div class="formMsg" id="profilePostsMsg" aria-live="polite"></div>
-<div class="profilePostList" id="profilePosts"></div>
-<div class="secHead"><h2 id="profilePhotosHead">দেওয়া ছবি</h2></div>
-<div class="formMsg" id="profilePhotosMsg" aria-live="polite"></div>
-<div class="profilePhotoGrid" id="profilePhotos"></div>
 </section>
 
 <section class="view" id="view-settings">
@@ -3480,7 +3506,17 @@ route();
         : "")
       + "</span>";
   }
-  function accountSwitcherHtml(){
+  var acctSwitchOpen = false;
+  function maskedAuthId(email){
+    var d = displayAuthId(email);
+    if (!d) return "";
+    var at = d.indexOf("@");
+    if (at > 0) return d.slice(0, Math.min(2, at)) + "•••" + d.slice(at);
+    var digits = d.replace(/[^0-9+]/g, "");
+    if (digits.length >= 7) return digits.slice(0, 3) + "•••" + digits.slice(-2);
+    return d.slice(0, 2) + "•••";
+  }
+  function accountSwitcherHtml(openByDefault){
     var arr = vaultSorted();
     if (currentUser && !arr.some(function(a){ return a.id === currentUser.id; })) {
       arr.unshift({ id: currentUser.id, email: currentUser.email || "",
@@ -3492,9 +3528,14 @@ route();
     if (!arr.length) return "";
     var checkSvg = '<span class="acctMark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>';
     var chevSvg = '<span class="acctMark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
+    var open = openByDefault || acctSwitchOpen;
     var html = '<div class="card acctSwitchCard"><div class="acctSwitchHead">'
       + "<h3>আমার অ্যাকাউন্টসমূহ</h3>"
       + '<span class="acctCount">' + bnNum(arr.length) + "টি এই ফোনে</span></div>"
+      + (openByDefault ? "" : '<button type="button" class="acctToggleBtn" data-acct-toggle="1" aria-expanded="'
+        + (open ? "true" : "false") + '"><span>অ্যাকাউন্ট বদলান</span>'
+        + '<svg class="acctChev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>')
+      + '<div class="acctSwitchBody"' + (open ? "" : ' style="display:none"') + ">"
       + '<p class="acctSwitchSub">ট্যাপ করলেই অ্যাকাউন্ট বদলে যাবে, আবার পাসওয়ার্ড লাগবে না। পাসওয়ার্ড সংরক্ষণ করা হয় না।</p>'
       + '<div class="acctList">';
     arr.forEach(function(a){
@@ -3516,7 +3557,7 @@ route();
         + acctAvatarHtml(avatar, name)
         + '<span class="acctInfo"><span class="acctName">' + esc(name)
         + verifiedTickFor(verified) + "</span>"
-        + (a.email ? '<span class="acctEmail">' + esc(displayAuthId(a.email)) + "</span>" : "")
+        + (a.email ? '<span class="acctEmail">' + esc(maskedAuthId(a.email)) + "</span>" : "")
         + '<span class="acctStatus">' + status + "</span></span>"
         + (active ? checkSvg : chevSvg)
         + "</button>"
@@ -3536,14 +3577,14 @@ route();
         + bnNum(ACCT_MAX)
         + "টি অ্যাকাউন্ট রাখা যায়। নতুন যোগ করতে আগে একটি সরান।</p>";
     }
-    html += '<p class="acctSwitchNote">একটি অ্যাকাউন্ট লগআউট করলে বাকিগুলো এই ফোনেই থাকবে। ফোন অন্যের হাতে দিলে সব অ্যাকাউন্ট লগআউট বা সরিয়ে দিন।</p></div>';
+    html += '<p class="acctSwitchNote">একটি অ্যাকাউন্ট লগআউট করলে বাকিগুলো এই ফোনেই থাকবে। ফোন অন্যের হাতে দিলে সব অ্যাকাউন্ট লগআউট বা সরিয়ে দিন।</p></div></div>';
     return html;
   }
   function renderAccountSwitchers(){
-    var html = accountSwitcherHtml();
-    ["accountSwitchBox", "modalAccountSwitch"].forEach(function(id){
-      var el = $(id); if (el) el.innerHTML = html;
-    });
+    var html = accountSwitcherHtml(false);
+    var acctBox = $("accountSwitchBox"); if (acctBox) acctBox.innerHTML = html;
+    var modalBox = $("modalAccountSwitch");
+    if (modalBox) modalBox.innerHTML = accountSwitcherHtml(true);
     var profBox = $("profileAccountSwitch");
     if (profBox) {
       var m = /[?&]id=([0-9a-f-]{36})/i.exec(location.hash || "");
@@ -3737,6 +3778,13 @@ route();
   document.addEventListener("click", function(ev){
     var t = ev.target;
     if (!t || !t.closest) return;
+    var tog = t.closest("[data-acct-toggle]");
+    if (tog) {
+      ev.preventDefault();
+      acctSwitchOpen = !acctSwitchOpen;
+      renderAccountSwitchers();
+      return;
+    }
     var out = t.closest("[data-acct-logout]");
     if (out) {
       ev.preventDefault();
@@ -8005,6 +8053,8 @@ route();
       friendCache[targetId] = st;
       var el = $("igFriendsNum");
       if (el) el.textContent = st.ready ? bnNum(st.ids.length) : "—";
+      var el2 = $("igFriendsNum2");
+      if (el2) el2.textContent = st.ready ? bnNum(st.ids.length) : "—";
     });
   }
   function showFriendList(targetId){
@@ -8069,7 +8119,7 @@ route();
     var m = /[?&]id=([0-9a-f-]{36})/i.exec(location.hash || "");
     var targetId = m ? m[1] : (currentUser ? currentUser.id : null);
     var isOwn = !!(currentUser && targetId === currentUser.id);
-    if (edit) edit.style.display = isOwn ? "" : "none";
+    if (edit) edit.style.display = "none";
     if (!targetId) {
       head.innerHTML = '<div class="profileHead"><h2>আমার প্রোফাইল</h2>'
         + '<p>নিজের প্রোফাইল দেখতে আগে লগইন করুন। লগইন করলে নিজের ছবি, নাম ও পাড়া সাজাতে পারবেন।</p>'
@@ -8139,18 +8189,16 @@ route();
       ];
       var postCount = postGroups.reduce(function(n, g){ return n + g[2].length; }, 0);
       var totalPosts = photos.length + postCount;
-      head.innerHTML = '<div class="profileHead igHead">'
-        + '<div class="igTop">'
+      head.innerHTML = '<div class="profileHead igHead fbProfile">'
+        + '<div class="fbCover" aria-hidden="true"></div>'
+        + '<div class="fbProfileBody">'
+        + '<div class="fbAvatarRow">'
         + avatarHtml(targetId, name, "profileAvatarBig avatarWrap")
-        + '<div class="igStats">'
-        + '<div class="igStat"><b>' + bnNum(totalPosts) + "</b><span>পোস্ট</span></div>"
-        + '<button type="button" class="igStat" id="igFriendsBtn" aria-label="ফ্রেন্ড তালিকা দেখুন"><b id="igFriendsNum">…</b><span>ফ্রেন্ড</span></button>'
-        + '<button type="button" class="igStat" id="igFollowersBtn" aria-label="ফলোয়ার তালিকা দেখুন"><b id="igFollowersNum">…</b><span>ফলোয়ার</span></button>'
-        + '<button type="button" class="igStat" id="igFollowingBtn" aria-label="ফলোয়িং তালিকা দেখুন"><b id="igFollowingNum">…</b><span>ফলোয়িং</span></button>'
-        + "</div></div>"
+        + "</div>"
         + '<div class="igName">' + esc(name) + verifiedTickHtml(targetId) + "</div>"
         + (prof && prof.username ? '<p class="igPara">@' + esc(prof.username) + "</p>" : "")
-        + (para ? '<p class="igPara">' + esc(para) + "</p>" : "")
+        + '<p class="fbFriendLine"><b id="igFriendsNum">…</b> ফ্রেন্ড'
+        + (para ? " · " + esc(para) : "") + "</p>"
         + (donor ? '<p style="margin-top:8px"><span class="dbTag">রক্তদাতা · ' + esc(donor.blood_group)
             + (isOwn ? " · " + esc(STATUS_BN[donor.status] || donor.status) : "") + "</span></p>" : "")
         + (isOwn ? '<div id="verifyReqBox"></div>' : "")
@@ -8161,8 +8209,14 @@ route();
               + (currentUser ? "ফলো করুন" : "ফলো করতে লগইন করুন") + "</button>")
         + '<button type="button" class="btn igShareBtn" id="igShareBtn">প্রোফাইল শেয়ার</button>'
         + "</div>"
+        + '<div class="fbStats">'
+        + '<div class="igStat"><b>' + bnNum(totalPosts) + "</b><span>পোস্ট</span></div>"
+        + '<button type="button" class="igStat" id="igFriendsBtn" aria-label="ফ্রেন্ড তালিকা দেখুন"><b id="igFriendsNum2">…</b><span>ফ্রেন্ড</span></button>'
+        + '<button type="button" class="igStat" id="igFollowersBtn" aria-label="ফলোয়ার তালিকা দেখুন"><b id="igFollowersNum">…</b><span>ফলোয়ার</span></button>'
+        + '<button type="button" class="igStat" id="igFollowingBtn" aria-label="ফলোয়িং তালিকা দেখুন"><b id="igFollowingNum">…</b><span>ফলোয়িং</span></button>'
+        + "</div>"
         + '<div class="formMsg" id="igFollowMsg" aria-live="polite" style="margin-top:8px"></div>'
-        + "</div>";
+        + "</div></div>";
       if (isOwn) loadVerifyRequestBox();
       if ($("followListBox")) $("followListBox").innerHTML = "";
       loadFollowStats(targetId).then(function(){ paintFollowStats(targetId); });
@@ -8179,26 +8233,56 @@ route();
         shareProfile(targetId, name); };
       if ($("igEditBtn")) $("igEditBtn").onclick = function(){
         var c = $("profileEditCard");
-        if (c) c.scrollIntoView({ block: "start", behavior: "smooth" }); };
+        if (!c) return;
+        var show = c.style.display === "none";
+        c.style.display = show ? "" : "none";
+        if (show) c.scrollIntoView({ block: "start", behavior: "smooth" }); };
       var postsBox = $("profilePosts"), postsMsg = $("profilePostsMsg");
-      if ($("profilePostsHead")) $("profilePostsHead").textContent = isOwn ? "আমার পোস্ট ও অবস্থা" : "পোস্ট ও অবস্থা";
+      if ($("profilePostsHead")) $("profilePostsHead").textContent = isOwn ? "আমার পোস্ট" : "পোস্ট";
       if (postsBox) {
-        var phtml = "";
+        var otherHtml = "";
         donorRows.forEach(function(d){
-          phtml += '<a class="notifRow" href="#/blood"><span>রক্তদাতা (' + esc(d.blood_group) + ")</span><span>"
+          otherHtml += '<a class="notifRow" href="#/blood"><span>রক্তদাতা (' + esc(d.blood_group) + ")</span><span>"
             + esc(isOwn ? (STATUS_BN[d.status] || d.status) : "তালিকায় আছে") + "</span></a>";
         });
         postGroups.forEach(function(g){
           g[2].forEach(function(r){
-            phtml += '<a class="notifRow" href="#/' + g[1] + '"><span>' + esc(g[0]) + ": "
+            otherHtml += '<a class="notifRow" href="#/' + g[1] + '"><span>' + esc(g[0]) + ": "
               + esc(r[g[3]] || "") + "</span><span>"
               + esc(isOwn ? (STATUS_BN[r.status] || r.status) : "প্রকাশিত") + "</span></a>";
           });
         });
-        postsBox.innerHTML = phtml;
-        if (postsMsg) postsMsg.textContent = phtml ? "" : (isOwn
-          ? "এখনো কোনো পোস্ট বা তালিকায় নাম নেই। ছবিঘরে ছবি দিন, খবর পাঠান বা রক্তদাতা হিসেবে নাম লেখান।"
+        photos.forEach(function(p){ chobiRows[p.id] = p; });
+        var paintProfilePosts = function(){
+          postsBox.innerHTML = photos.map(function(p){
+            return chobiCardHtml(p, false, "profile-");
+          }).join("") + otherHtml;
+        };
+        paintProfilePosts();
+        if (postsMsg) postsMsg.textContent = (photos.length || otherHtml) ? "" : (isOwn
+          ? "এখনো কোনো পোস্ট নেই। ছবিঘরে ছবি দিন, খবর পাঠান বা রক্তদাতা হিসেবে নাম লেখান।"
           : "এখনো কোনো প্রকাশিত পোস্ট নেই।");
+        if (photos.length && sb) {
+          var pids = photos.map(function(p){ return p.id; });
+          Promise.all([
+            sb.from("photo_likes").select("post_id,user_id").in("post_id", pids).limit(5000),
+            sb.from("photo_comments").select("post_id").in("post_id", pids)
+              .eq("is_hidden", false).limit(5000)
+          ]).then(function(lc){
+            pids.forEach(function(id){
+              chobiLikes[id] = 0; chobiCommentCounts[id] = 0;
+              delete chobiMyLikes[id];
+            });
+            ((lc[0] && lc[0].data) || []).forEach(function(l){
+              chobiLikes[l.post_id] = (chobiLikes[l.post_id] || 0) + 1;
+              if (currentUser && l.user_id === currentUser.id) chobiMyLikes[l.post_id] = true;
+            });
+            ((lc[1] && lc[1].data) || []).forEach(function(c){
+              chobiCommentCounts[c.post_id] = (chobiCommentCounts[c.post_id] || 0) + 1;
+            });
+            if (document.body.contains(postsBox)) paintProfilePosts();
+          }).catch(function(){});
+        }
       }
       if (headTitle) headTitle.textContent = isOwn ? "আমার দেওয়া ছবি" : "দেওয়া ছবি";
       if (!photos.length) {
