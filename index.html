@@ -868,6 +868,19 @@ html[data-theme="dark"] .acctStatus{color:var(--gold)}
 html[data-theme="dark"] .acctMark{color:var(--gold)}
 .acctOut{flex:none;border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:16px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
 .acctAddBtn{width:100%}
+/* উপরের ডান কোণার প্রোফাইল মেনুতে অ্যাকাউন্ট বদল */
+.headerAcctWrap{position:relative;order:5;flex:none}
+.headerAcctMenu{position:absolute;right:0;top:calc(100% + 10px);width:min(340px,calc(100vw - 24px));max-height:min(72vh,580px);overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 22px 50px rgba(16,24,43,.32);padding:12px;z-index:2500}
+.headerAcctMenu[hidden]{display:none!important}
+.headerAcctLink{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;color:var(--text);text-decoration:none;font-weight:800;font-size:15px}
+.headerAcctLink:hover{background:var(--surface2)}
+.headerAcctMenu .acctSwitchCard{margin:6px 0 0;box-shadow:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:12px 0 0;background:transparent}
+.headerAcctMenu .acctSwitchHead h3{font-size:16px}
+.headerAcctMenu .acctAvatar{width:42px;height:42px;font-size:18px}
+.headerAcctMenu .acctMain{padding:8px 10px;border-radius:13px}
+.headerAcctMenu .acctOut{border-radius:13px;padding:0 10px;font-size:13.5px}
+.headerAcctMenu .acctToggleBtn{padding:11px 12px}
+
 .acctAddNote{background:var(--surface2);border:1px solid var(--gold);border-radius:14px;padding:12px;margin:12px 0;font-size:14px}
 .acctAddNote button{background:none;border:0;color:var(--gold2);font:inherit;font-weight:800;cursor:pointer;padding:4px 0 0}
 html[data-theme="dark"] .acctAddNote button{color:var(--gold)}
@@ -1481,7 +1494,7 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <button class="iconBtn" id="searchBtn" aria-label="খুঁজুন" title="খুঁজুন"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg></button>
 <button class="iconBtn" id="themeBtn" aria-label="ডার্ক মোড" title="ডার্ক / লাইট মোড"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'/></svg></button>
 <button class="iconBtn" id="menuBtn" aria-label="মেনু" title="মেনু" aria-controls="mainNav" aria-expanded="false"><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16M4 12h16M4 17h16'/></svg></button>
-<a class="authHeaderBtn" id="authHeaderBtn" href="#/account" aria-label="লগইন বা নতুন অ্যাকাউন্ট খুলুন"><img class="headerAvatar" id="authHeaderAvatar" alt="আমার প্রোফাইল ছবি" style="display:none"><svg id="authHeaderIcon" viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg></a>
+<div class="headerAcctWrap"><a class="authHeaderBtn" id="authHeaderBtn" href="#/account" aria-label="লগইন বা নতুন অ্যাকাউন্ট খুলুন"><img class="headerAvatar" id="authHeaderAvatar" alt="আমার প্রোফাইল ছবি" style="display:none"><svg id="authHeaderIcon" viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg></a><div class="headerAcctMenu" id="headerAcctMenu" hidden><a class="headerAcctLink" href="#/profile"><span>আমার প্রোফাইল</span><span aria-hidden="true">›</span></a><a class="headerAcctLink" href="#/settings"><span>সেটিংস</span><span aria-hidden="true">›</span></a><div id="headerAccountSwitch"></div><a class="headerAcctLink" href="#/account"><span>অ্যাকাউন্ট ও লগআউট</span><span aria-hidden="true">›</span></a></div></div>
 </div>
 <nav id="mainNav" aria-label="প্রধান মেনু"></nav>
 </div></header>
@@ -2291,7 +2304,6 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <div class="secHead"><h2 id="profilePhotosHead">দেওয়া ছবি</h2></div>
 <div class="formMsg" id="profilePhotosMsg" aria-live="polite"></div>
 <div class="profilePhotoGrid" id="profilePhotos"></div>
-<div id="profileAccountSwitch"></div>
 <div class="card" id="profileEditCard" style="display:none">
 <h3>আমার প্রোফাইল সাজান</h3>
 <div class="profilePhotoRow">
@@ -3615,12 +3627,8 @@ route();
     var acctBox = $("accountSwitchBox"); if (acctBox) acctBox.innerHTML = html;
     var modalBox = $("modalAccountSwitch");
     if (modalBox) modalBox.innerHTML = accountSwitcherHtml(true);
-    var profBox = $("profileAccountSwitch");
-    if (profBox) {
-      var m = /[?&]id=([0-9a-f-]{36})/i.exec(location.hash || "");
-      var other = m && (!currentUser || m[1] !== currentUser.id);
-      profBox.innerHTML = other ? "" : html;
-    }
+    var headerBox = $("headerAccountSwitch");
+    if (headerBox) headerBox.innerHTML = html;
     var menuBtn = $("menuAcctBtn");
     if (menuBtn) {
       var n = vaultRead().length;
@@ -3855,6 +3863,38 @@ route();
       }
     };
     nav.appendChild(b);
+  })();
+  // উপরের ডান কোণার প্রোফাইল ছবি: ছোট মেনু, ভিতরে অ্যাকাউন্ট বদল
+  (function(){
+    var btn = $("authHeaderBtn"), menu = $("headerAcctMenu");
+    if (!btn || !menu) return;
+    function closeMenu(){
+      menu.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+    }
+    btn.addEventListener("click", function(ev){
+      if (!currentUser && !vaultRead().length) { closeMenu(); return; }
+      ev.preventDefault();
+      if (menu.hidden) {
+        renderAccountSwitchers();
+        menu.hidden = false;
+        btn.setAttribute("aria-haspopup", "true");
+        btn.setAttribute("aria-expanded", "true");
+      } else closeMenu();
+    });
+    document.addEventListener("click", function(ev){
+      if (menu.hidden) return;
+      var t = ev.target;
+      if (t.closest && (t.closest("#headerAcctMenu") || t.closest("#authHeaderBtn"))) {
+        if (t.closest(".headerAcctLink")) closeMenu();
+        return;
+      }
+      closeMenu();
+    });
+    document.addEventListener("keydown", function(ev){
+      if (ev.key === "Escape") closeMenu();
+    });
+    window.addEventListener("hashchange", closeMenu);
   })();
   window.addEventListener("storage", function(ev){
     if (ev.key === ACCT_VAULT_KEY) renderAccountSwitchers();
