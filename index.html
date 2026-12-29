@@ -6556,7 +6556,10 @@ route();
       return '<div class="prayerCell' + (isNext ? " next" : "") + '"><b>' + pn[1]
         + "</b><span>" + esc(fmtPrayerTime(today[pn[0]])) + "</span></div>";
     }).join("");
-    var html = ''
+    var prayerSky = '<div class="prayerStars" aria-hidden="true"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 600 220"><g fill="#FFE9B0"><circle cx="52" cy="34" r="2.2" opacity=".9"/><circle cx="130" cy="18" r="1.6" opacity=".7"/><circle cx="238" cy="40" r="2" opacity=".8"/><circle cx="348" cy="16" r="1.5" opacity=".65"/><circle cx="452" cy="36" r="2.1" opacity=".85"/><circle cx="548" cy="20" r="1.6" opacity=".7"/><circle cx="90" cy="78" r="1.4" opacity=".55"/><circle cx="512" cy="74" r="1.4" opacity=".55"/></g></svg></div>'
+      + '<div class="prayerSky" aria-hidden="true"><svg viewBox="0 0 600 120" preserveAspectRatio="none"><path fill="rgba(2,18,30,.55)" d="M0 120 L0 96 L58 96 L58 62 L64 62 L64 44 L70 30 L76 44 L76 62 L82 62 L82 96 L150 96 L150 84 Q150 58 196 50 Q196 34 212 24 Q228 34 228 50 Q274 58 274 84 L274 96 L330 96 L330 78 Q330 56 366 50 Q366 38 378 30 Q390 38 390 50 Q426 56 426 78 L426 96 L500 96 L500 62 L506 62 L506 44 L512 30 L518 44 L518 62 L524 62 L524 96 L600 96 L600 120 Z"/><g fill="#FFD97A"><rect x="205" y="70" width="7" height="13" rx="3.5"/><rect x="371" y="66" width="7" height="13" rx="3.5"/><rect x="67" y="70" width="6" height="11" rx="3"/><rect x="509" y="70" width="6" height="11" rx="3"/></g></svg></div>';
+    var html = prayerSky
+      + '<div class="prayerHead"><span class="prayerCrescent" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="#FFD97A" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg></span><span class="prayerKicker">আজকের নামাজের সময়</span></div>'
       + '<div class="prayerNext"><div><div class="nextName">পরের নামাজ: ' + esc(nextName)
       + (nextDay ? " (আগামীকাল)" : "") + '</div>'
       + '<div class="remain">এখন বাংলাদেশে ' + esc(fmtPrayerTime(nowH)) + ":" + bnDigits(String(now.second).padStart(2, "0")) + " · আর " + remainTxt + " বাকি · " + esc(dateTxt) + "</div></div>"
@@ -12193,6 +12196,44 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
 #tamtaPushPageCard .tamtaPushSmall button{border:1px solid var(--border,#D9E2EA);background:var(--surface,#fff);color:var(--text,#000);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 #tamtaPushPageCard .tamtaPushSmall p{flex-basis:100%;font-size:13px;margin:0;color:var(--text,#000);opacity:.85}
 #tamtaPushPageCard .tamtaPushSmall p:empty{display:none}
+</style>
+
+<style id="prayer-card-beauty">
+/* নামাজের সময়সূচি — আকর্ষণীয় ফ্রেম (2026-12-30, হাসান মাহমুদের নির্দেশে) */
+.prayerCard,html[data-sitetheme] .prayerCard{position:relative;overflow:hidden;border-radius:26px;padding:30px 26px 24px;border:2px solid #D9A441;color:#FFFFFF;
+ background:
+  radial-gradient(420px 220px at 88% -40px,rgba(255,205,110,.55),rgba(255,205,110,0) 65%),
+  radial-gradient(520px 300px at 8% 115%,rgba(20,140,120,.55),rgba(20,140,120,0) 70%),
+  linear-gradient(160deg,#041E33 0%,#073A52 42%,#0A5A5E 78%,#0C6B57 100%);
+ box-shadow:0 18px 40px rgba(4,30,51,.35),inset 0 0 0 1px rgba(255,255,255,.14)}
+.prayerCard::before{content:"";position:absolute;inset:9px;border:1.5px solid rgba(233,196,106,.75);border-radius:19px;pointer-events:none;z-index:3}
+.prayerCard::after{content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.22);border-radius:15px;pointer-events:none;z-index:3}
+.prayerSky{position:absolute;inset:auto 0 0 0;height:118px;pointer-events:none;z-index:0;opacity:.9}
+.prayerSky svg{display:block;width:100%;height:100%}
+.prayerStars{position:absolute;inset:0;pointer-events:none;z-index:0}
+.prayerCard .prayerNext,.prayerCard .prayerGrid,.prayerCard .prayerNote,.prayerCard .prayerHead{position:relative;z-index:2}
+.prayerHead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.prayerHead .prayerCrescent{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);border:1px solid rgba(233,196,106,.8)}
+.prayerHead .prayerKicker{color:#F3D488;font-weight:700;letter-spacing:.4px;font-size:16px}
+.prayerCard .prayerNext{align-items:flex-end;gap:14px}
+.prayerCard .prayerNext .nextName,html[data-sitetheme] .prayerCard .prayerNext .nextName{color:#FFFFFF;font-size:clamp(26px,5.4vw,38px)!important;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.prayerCard .prayerNext .nextTime,html[data-sitetheme] .prayerCard .prayerNext .nextTime{color:#FFD97A;font-size:clamp(30px,6.4vw,46px)!important;line-height:1.15;text-shadow:0 2px 12px rgba(0,0,0,.4);white-space:nowrap}
+.prayerCard .prayerNext .remain,html[data-sitetheme] .prayerCard .prayerNext .remain{display:inline-block;margin-top:10px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 14px;color:#FFFFFF;opacity:1;font-size:14.5px;line-height:1.5}
+.prayerCard .prayerGrid{gap:9px;margin-top:20px}
+.prayerCard .prayerCell,html[data-sitetheme] .prayerCard .prayerCell{background:rgba(255,255,255,.13);border:1px solid rgba(233,196,106,.55);border-radius:16px;padding:13px 4px 11px;backdrop-filter:blur(2px)}
+.prayerCard .prayerCell b,html[data-sitetheme] .prayerCard .prayerCell b{color:#F3D488;font-size:15px;margin-bottom:3px}
+.prayerCard .prayerCell span,html[data-sitetheme] .prayerCard .prayerCell span{color:#FFFFFF;font-size:16.5px}
+.prayerCard .prayerCell.next,html[data-sitetheme] .prayerCard .prayerCell.next{background:linear-gradient(160deg,#FFE29A,#E9B94E);border-color:#FFE29A;box-shadow:0 8px 20px rgba(233,185,78,.45)}
+.prayerCard .prayerCell.next b,.prayerCard .prayerCell.next span,html[data-sitetheme] .prayerCard .prayerCell.next b,html[data-sitetheme] .prayerCard .prayerCell.next span{color:#17253D}
+.prayerCard .prayerNote,html[data-sitetheme] .prayerCard .prayerNote{color:#FFFFFF;opacity:1;margin-top:16px;font-size:13.5px;text-align:center}
+@media(max-width:760px){
+ .prayerCard,html[data-sitetheme] .prayerCard{padding:24px 18px 20px;border-radius:22px}
+ .prayerCard .prayerGrid{grid-template-columns:repeat(3,1fr)}
+ .prayerSky{height:92px}
+ .prayerCard .prayerNext .nextTime,html[data-sitetheme] .prayerCard .prayerNext .nextTime{font-size:27px!important}
+ .prayerCard .prayerNext .remain,html[data-sitetheme] .prayerCard .prayerNext .remain{border-radius:18px}
+ .prayerCard .prayerCell span,html[data-sitetheme] .prayerCard .prayerCell span{font-size:15px}
+}
 </style>
 <script id="tamta-push-script">
 (function(){
