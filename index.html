@@ -6512,6 +6512,40 @@ route();
     if (o.hour === 24) o.hour = 0;
     return o;
   }
+  // দোয়া ও ইসলামিক উক্তি — কুরআনের অনুবাদ ও সহীহ হাদিস, সূত্রসহ; ৪৫ সেকেন্ড পরপর বদলায়
+  var PRAYER_QUOTES = [
+    ["নিশ্চয়ই আল্লাহর স্মরণেই অন্তরসমূহ প্রশান্ত হয়।", "সূরা আর-রাদ, ১৩:২৮"],
+    ["তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব।", "সূরা আল-বাকারা, ২:১৫২"],
+    ["নিশ্চয়ই কষ্টের সঙ্গেই স্বস্তি রয়েছে।", "সূরা আশ-শারহ, ৯৪:৬"],
+    ["আল্লাহ কোনো প্রাণকে তার সাধ্যের বাইরে দায়িত্ব দেন না।", "সূরা আল-বাকারা, ২:২৮৬"],
+    ["ধৈর্য ও নামাজের মাধ্যমে সাহায্য প্রার্থনা করো। নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সঙ্গে আছেন।", "সূরা আল-বাকারা, ২:১৫৩"],
+    ["যে আল্লাহর ওপর ভরসা করে, আল্লাহই তার জন্য যথেষ্ট।", "সূরা আত-তালাক, ৬৫:৩"],
+    ["তোমাদের রব বলেছেন — তোমরা আমাকে ডাকো, আমি তোমাদের ডাকে সাড়া দেব।", "সূরা গাফির, ৪০:৬০"],
+    ["আল্লাহর রহমত থেকে নিরাশ হয়ো না।", "সূরা আজ-জুমার, ৩৯:৫৩"],
+    ["নিশ্চয়ই নামাজ অশ্লীল ও মন্দ কাজ থেকে বিরত রাখে।", "সূরা আল-আনকাবুত, ২৯:৪৫"],
+    ["সৎকর্ম ও তাকওয়ার কাজে একে অপরকে সহযোগিতা করো।", "সূরা আল-মায়িদা, ৫:২"],
+    ["হে আমাদের রব! আমাদের দুনিয়াতে কল্যাণ দান করুন এবং আখিরাতেও কল্যাণ দান করুন।", "সূরা আল-বাকারা, ২:২০১"],
+    ["হে আমার রব! আমার বক্ষ প্রশস্ত করে দিন এবং আমার কাজ সহজ করে দিন।", "সূরা ত্বা-হা, ২০:২৫-২৬"],
+    ["সব কাজ নিয়তের ওপর নির্ভরশীল।", "সহীহ বুখারী, ১"],
+    ["তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে ও শেখায়।", "সহীহ বুখারী, ৫০২৭"],
+    ["পবিত্রতা ঈমানের অর্ধেক।", "সহীহ মুসলিম, ২২৩"],
+    ["যে আল্লাহ ও শেষ দিনের প্রতি ঈমান রাখে, সে যেন ভালো কথা বলে অথবা চুপ থাকে।", "সহীহ বুখারী, ৬০১৮"],
+    ["মুসলিম সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলিম নিরাপদ থাকে।", "সহীহ বুখারী, ১০"],
+    ["সহজ করো, কঠিন করো না; সুসংবাদ দাও, বিতৃষ্ণা সৃষ্টি করো না।", "সহীহ বুখারী, ৬৯"],
+    ["আল্লাহর কাছে সবচেয়ে প্রিয় আমল হলো যা নিয়মিত করা হয়, যদিও তা অল্প হয়।", "সহীহ বুখারী, ৬৪৬৪"],
+    ["দোয়াই ইবাদত।", "সুনান আত-তিরমিযী, ২৯৬৯"],
+    ["যে ব্যক্তি জ্ঞান অন্বেষণের পথে বের হয়, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।", "সহীহ মুসলিম, ২৬৯৯"],
+    ["তোমাদের কেউ পূর্ণ ঈমানদার হতে পারবে না, যতক্ষণ না সে তার ভাইয়ের জন্য তা-ই পছন্দ করে যা নিজের জন্য পছন্দ করে।", "সহীহ বুখারী, ১৩"],
+    ["আল্লাহ ধৈর্যশীলদের ভালোবাসেন।", "সূরা আলে ইমরান, ৩:১৪৬"],
+    ["কথা বললে ন্যায়সংগত কথা বলো।", "সূরা আল-আনআম, ৬:১৫২"]
+  ];
+  function fmtShortTime(h){
+    if (h == null || isNaN(h)) return "—";
+    var total = Math.round(h * 60) % (24 * 60);
+    var hh = Math.floor(total / 60), mm = total % 60;
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    return bnDigits(h12) + ":" + bnDigits(String(mm).padStart(2, "0"));
+  }
   function renderPrayer(){
     var now = dhakaNow();
     var today = prayerTimesFor(now.year, now.month, now.day);
@@ -6527,37 +6561,70 @@ route();
       var tomorrow = prayerTimesFor(tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate());
       nextKey = "fajr"; nextH = tomorrow.fajr; nextDay = true;
     }
-    var remainH = nextDay ? (24 - nowH + nextH) : (nextH - nowH);
-    var remainMin = Math.max(0, Math.round(remainH * 60));
-    var remainTxt = remainMin >= 60
-      ? bnDigits(Math.floor(remainMin / 60)) + " ঘণ্টা " + bnDigits(remainMin % 60) + " মিনিট"
-      : bnDigits(remainMin) + " মিনিট";
+    var remainMin = Math.max(0, Math.round((nextDay ? (24 - nowH + nextH) : (nextH - nowH)) * 60));
+    var cdTxt = bnDigits(Math.floor(remainMin / 60)) + ":" + bnDigits(String(remainMin % 60).padStart(2, "0"));
     var nextName = "";
     PRAYER_NAMES.forEach(function(pn){ if (pn[0] === nextKey) nextName = pn[1]; });
-    var dateTxt = "";
+    var gregTxt = "", hijriTxt = "";
     try {
-      dateTxt = new Intl.DateTimeFormat("bn-BD", {
+      gregTxt = new Intl.DateTimeFormat("bn-BD", {
         timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric"
       }).format(new Date());
     } catch (e) {}
+    try {
+      hijriTxt = new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura", {
+        timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric"
+      }).format(new Date()).replace(/\s*যুগ\s*$/, "") + " হিজরি";
+    } catch (e) {}
+    var period = now.hour < 4 ? "রাত" : now.hour < 12 ? "সকাল" : now.hour < 16 ? "দুপুর" : now.hour < 19 ? "বিকেল" : "রাত";
+    var clockMain = fmtShortTime(nowH);
+    var clockSec = bnDigits(String(now.second).padStart(2, "0"));
+    var quoteIdx = Math.floor(Date.now() / 45000) % PRAYER_QUOTES.length;
     var cells = PRAYER_NAMES.map(function(pn){
       var isNext = pn[0] === nextKey && !nextDay;
       return '<div class="prayerCell' + (isNext ? " next" : "") + '"><b>' + pn[1]
-        + "</b><span>" + esc(fmtPrayerTime(today[pn[0]])) + "</span></div>";
+        + "</b><span>" + esc(fmtShortTime(today[pn[0]])) + "</span></div>";
     }).join("");
-    var prayerSky = '<div class="prayerStars" aria-hidden="true"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 600 220"><g fill="#FFE9B0"><circle cx="52" cy="34" r="2.2" opacity=".9"/><circle cx="130" cy="18" r="1.6" opacity=".7"/><circle cx="238" cy="40" r="2" opacity=".8"/><circle cx="348" cy="16" r="1.5" opacity=".65"/><circle cx="452" cy="36" r="2.1" opacity=".85"/><circle cx="548" cy="20" r="1.6" opacity=".7"/><circle cx="90" cy="78" r="1.4" opacity=".55"/><circle cx="512" cy="74" r="1.4" opacity=".55"/></g></svg></div>'
-      + '<div class="prayerSky" aria-hidden="true"><svg viewBox="0 0 600 120" preserveAspectRatio="none"><path fill="rgba(2,18,30,.55)" d="M0 120 L0 96 L58 96 L58 62 L64 62 L64 44 L70 30 L76 44 L76 62 L82 62 L82 96 L150 96 L150 84 Q150 58 196 50 Q196 34 212 24 Q228 34 228 50 Q274 58 274 84 L274 96 L330 96 L330 78 Q330 56 366 50 Q366 38 378 30 Q390 38 390 50 Q426 56 426 78 L426 96 L500 96 L500 62 L506 62 L506 44 L512 30 L518 44 L518 62 L524 62 L524 96 L600 96 L600 120 Z"/><g fill="#FFD97A"><rect x="205" y="70" width="7" height="13" rx="3.5"/><rect x="371" y="66" width="7" height="13" rx="3.5"/><rect x="67" y="70" width="6" height="11" rx="3"/><rect x="509" y="70" width="6" height="11" rx="3"/></g></svg></div>';
-    var html = prayerSky
-      + '<div class="prayerHead"><span class="prayerCrescent" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="#FFD97A" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg></span><span class="prayerKicker">আজকের নামাজের সময়</span></div>'
-      + '<div class="prayerNext"><div><div class="nextName">পরের নামাজ: ' + esc(nextName)
-      + (nextDay ? " (আগামীকাল)" : "") + '</div>'
-      + '<div class="remain">এখন বাংলাদেশে ' + esc(fmtPrayerTime(nowH)) + ":" + bnDigits(String(now.second).padStart(2, "0")) + " · আর " + remainTxt + " বাকি · " + esc(dateTxt) + "</div></div>"
-      + '<div class="nextTime">' + esc(fmtPrayerTime(nextH)) + "</div></div>"
-      + '<div class="prayerGrid">' + cells + "</div>"
-      + '<div class="prayerNote">বাংলাদেশ সময়। জামাতের সময় নিজের মসজিদে জেনে নিন।</div>';
+    var logo = '<div class="prayerLogo" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path fill="#E9C46A" d="M34 30.5A13 13 0 1 1 17.5 14 10.4 10.4 0 1 0 34 30.5z"/><path fill="#FFFFFF" d="M20 36v-6.2c0-3 1.8-4.6 4-6.4 2.2 1.8 4 3.4 4 6.4V36h-2.6v-3.4a1.5 1.5 0 0 0-3 0V36z"/><rect x="17" y="36" width="14" height="2.4" rx="1.2" fill="#E9C46A"/></svg></div>';
     ["homePrayerCard", "prayerCard"].forEach(function(id){
       var el = $(id);
-      if (el) el.innerHTML = html;
+      if (!el) return;
+      if (!el.querySelector(".prayerTop")) {
+        el.innerHTML =
+          '<div class="prayerTop">' + logo
+          + '<div class="prayerDates"><div class="hijri"></div><div class="greg"></div><div class="place">টামটা গ্রাম · বাংলাদেশ সময়</div></div>'
+          + '<div class="prayerCountdown"><div class="cdTime"></div><div class="cdLabel">পরবর্তী নামাজ</div><div class="cdName"></div></div></div>'
+          + '<div class="prayerClock"><span class="clockMain"></span><span class="clockSec"></span><span class="clockPeriod"></span></div>'
+          + '<div class="prayerQuote"><div class="qText"></div><div class="qSource"></div></div>'
+          + '<div class="prayerGrid"></div>'
+          + '<div class="prayerNote">জামাতের সময় নিজের মসজিদে জেনে নিন। হিজরি তারিখ চাঁদ দেখার ওপর নির্ভর করে একদিন এদিক-ওদিক হতে পারে।</div>';
+        el.dataset.quoteIdx = "-1";
+      }
+      el.querySelector(".hijri").textContent = hijriTxt;
+      el.querySelector(".greg").textContent = gregTxt;
+      el.querySelector(".cdTime").textContent = cdTxt;
+      el.querySelector(".cdName").textContent = nextName + (nextDay ? " (আগামীকাল)" : "") + " · " + fmtShortTime(nextH);
+      el.querySelector(".clockMain").textContent = clockMain;
+      el.querySelector(".clockSec").textContent = ":" + clockSec;
+      el.querySelector(".clockPeriod").textContent = period;
+      var grid = el.querySelector(".prayerGrid");
+      if (grid.dataset.cells !== cells) { grid.innerHTML = cells; grid.dataset.cells = cells; }
+      if (el.dataset.quoteIdx !== String(quoteIdx)) {
+        var q = PRAYER_QUOTES[quoteIdx], box = el.querySelector(".prayerQuote");
+        var first = el.dataset.quoteIdx === "-1";
+        el.dataset.quoteIdx = String(quoteIdx);
+        if (first) {
+          box.querySelector(".qText").textContent = "“" + q[0] + "”";
+          box.querySelector(".qSource").textContent = "— " + q[1];
+        } else {
+          box.classList.add("fade");
+          setTimeout(function(){
+            box.querySelector(".qText").textContent = "“" + q[0] + "”";
+            box.querySelector(".qSource").textContent = "— " + q[1];
+            box.classList.remove("fade");
+          }, 700);
+        }
+      }
     });
   }
   renderPrayer();
@@ -12188,40 +12255,53 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
 </style>
 
 <style id="prayer-card-beauty">
-/* নামাজের সময়সূচি — আকর্ষণীয় ফ্রেম (2026-12-30, হাসান মাহমুদের নির্দেশে) */
-.prayerCard,html[data-sitetheme] .prayerCard{position:relative;overflow:hidden;border-radius:26px;padding:30px 26px 24px;border:2px solid #D9A441;color:#FFFFFF;
+/* নামাজের ডিসপ্লে — মসজিদের টিভির ধাঁচে (2026-12-30, হাসান মাহমুদের দেওয়া ছবি অনুযায়ী) */
+.prayerCard,html[data-sitetheme] .prayerCard{position:relative;overflow:hidden;border-radius:24px;padding:26px 24px 20px;border:2px solid #B98A2F;color:#FFFFFF;text-align:center;
  background:
-  radial-gradient(420px 220px at 88% -40px,rgba(255,205,110,.55),rgba(255,205,110,0) 65%),
-  radial-gradient(520px 300px at 8% 115%,rgba(20,140,120,.55),rgba(20,140,120,0) 70%),
-  linear-gradient(160deg,#041E33 0%,#073A52 42%,#0A5A5E 78%,#0C6B57 100%);
- box-shadow:0 18px 40px rgba(4,30,51,.35),inset 0 0 0 1px rgba(255,255,255,.14)}
-.prayerCard::before{content:"";position:absolute;inset:9px;border:1.5px solid rgba(233,196,106,.75);border-radius:19px;pointer-events:none;z-index:3}
-.prayerCard::after{content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.22);border-radius:15px;pointer-events:none;z-index:3}
-.prayerSky{position:absolute;inset:auto 0 0 0;height:118px;pointer-events:none;z-index:0;opacity:.9}
-.prayerSky svg{display:block;width:100%;height:100%}
-.prayerStars{position:absolute;inset:0;pointer-events:none;z-index:0}
-.prayerCard .prayerNext,.prayerCard .prayerGrid,.prayerCard .prayerNote,.prayerCard .prayerHead{position:relative;z-index:2}
-.prayerHead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.prayerHead .prayerCrescent{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);border:1px solid rgba(233,196,106,.8)}
-.prayerHead .prayerKicker{color:#F3D488;font-weight:700;letter-spacing:.4px;font-size:16px}
-.prayerCard .prayerNext{align-items:flex-end;gap:14px}
-.prayerCard .prayerNext .nextName,html[data-sitetheme] .prayerCard .prayerNext .nextName{color:#FFFFFF;font-size:clamp(26px,5.4vw,38px)!important;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.35)}
-.prayerCard .prayerNext .nextTime,html[data-sitetheme] .prayerCard .prayerNext .nextTime{color:#FFD97A;font-size:clamp(30px,6.4vw,46px)!important;line-height:1.15;text-shadow:0 2px 12px rgba(0,0,0,.4);white-space:nowrap}
-.prayerCard .prayerNext .remain,html[data-sitetheme] .prayerCard .prayerNext .remain{display:inline-block;margin-top:10px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 14px;color:#FFFFFF;opacity:1;font-size:14.5px;line-height:1.5}
-.prayerCard .prayerGrid{gap:9px;margin-top:20px}
-.prayerCard .prayerCell,html[data-sitetheme] .prayerCard .prayerCell{background:rgba(255,255,255,.13);border:1px solid rgba(233,196,106,.55);border-radius:16px;padding:13px 4px 11px;backdrop-filter:blur(2px)}
-.prayerCard .prayerCell b,html[data-sitetheme] .prayerCard .prayerCell b{color:#F3D488;font-size:15px;margin-bottom:3px}
-.prayerCard .prayerCell span,html[data-sitetheme] .prayerCard .prayerCell span{color:#FFFFFF;font-size:16.5px}
+  radial-gradient(460px 240px at 50% -60px,rgba(255,205,110,.34),rgba(255,205,110,0) 65%),
+  radial-gradient(560px 320px at 50% 118%,rgba(16,122,96,.5),rgba(16,122,96,0) 70%),
+  linear-gradient(165deg,#02120D 0%,#04231A 38%,#06382A 72%,#04231A 100%);
+ box-shadow:0 18px 40px rgba(2,18,13,.45),inset 0 0 0 1px rgba(233,196,106,.35)}
+.prayerCard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23E9C46A' stroke-width='1.4'%3E%3Cpath d='M36 6 L45 27 L66 36 L45 45 L36 66 L27 45 L6 36 L27 27 Z'/%3E%3Ccircle cx='36' cy='36' r='7'/%3E%3Cpath d='M0 0 L14 14 M72 0 L58 14 M0 72 L14 58 M72 72 L58 58'/%3E%3C/g%3E%3C/svg%3E");
+ background-size:72px 72px}
+.prayerCard::after{content:"";position:absolute;inset:8px;border:1.5px solid rgba(233,196,106,.65);border-radius:17px;pointer-events:none;z-index:3}
+.prayerCard>*{position:relative;z-index:2}
+.prayerTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.prayerLogo{flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#14532D,#02120D 75%);border:2px solid rgba(233,196,106,.8)}
+.prayerDates{flex:1 1 auto;padding-top:4px;min-width:0}
+.prayerDates .hijri{color:#F3D488;font-size:clamp(16px,3.6vw,21px);font-weight:700;line-height:1.45}
+.prayerDates .greg{color:#FFFFFF;font-size:clamp(14px,3.2vw,18px);line-height:1.45;opacity:.95}
+.prayerDates .place{color:#F3D488;font-size:14px;opacity:.9}
+.prayerCountdown{flex:0 0 auto;width:104px;height:104px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:radial-gradient(circle at 50% 38%,rgba(20,83,45,.85),rgba(2,18,13,.92) 78%);border:2px solid rgba(233,196,106,.85);box-shadow:0 0 0 4px rgba(233,196,106,.15)}
+.prayerCountdown .cdTime{color:#FFD97A;font-size:27px;font-weight:800;line-height:1.1;white-space:nowrap}
+.prayerCountdown .cdLabel{color:#FFFFFF;font-size:12px;line-height:1.3}
+.prayerCountdown .cdName{color:#F3D488;font-size:13.5px;font-weight:700;line-height:1.3}
+.prayerClock{margin-top:6px;color:#FFFFFF;line-height:1;text-shadow:0 3px 18px rgba(0,0,0,.55)}
+.prayerClock .clockMain{font-size:clamp(58px,13vw,96px);font-weight:800;letter-spacing:1px}
+.prayerClock .clockSec{font-size:clamp(20px,4.5vw,32px);font-weight:700;color:#F3D488;vertical-align:top}
+.prayerClock .clockPeriod{font-size:clamp(16px,3.6vw,22px);color:#F3D488;font-weight:700;margin-left:6px}
+.prayerQuote{margin:16px auto 4px;max-width:760px;min-height:86px;display:flex;flex-direction:column;justify-content:center;transition:opacity .7s ease}
+.prayerQuote.fade{opacity:0}
+.prayerQuote .qText{color:#F6D98B;font-size:clamp(19px,4.4vw,27px);line-height:1.65;font-weight:600;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.prayerQuote .qSource{margin-top:6px;color:#FFFFFF;font-size:14px;opacity:.92}
+.prayerCard .prayerGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:16px}
+.prayerCard .prayerCell,html[data-sitetheme] .prayerCard .prayerCell{background:rgba(255,255,255,.07);border:1px solid rgba(233,196,106,.5);border-radius:14px;padding:11px 2px 9px}
+.prayerCard .prayerCell b,html[data-sitetheme] .prayerCard .prayerCell b{display:block;color:#F3D488;font-size:15px;margin-bottom:3px}
+.prayerCard .prayerCell span,html[data-sitetheme] .prayerCard .prayerCell span{color:#FFFFFF;font-size:19px;font-weight:700;white-space:nowrap}
 .prayerCard .prayerCell.next,html[data-sitetheme] .prayerCard .prayerCell.next{background:linear-gradient(160deg,#FFE29A,#E9B94E);border-color:#FFE29A;box-shadow:0 8px 20px rgba(233,185,78,.45)}
-.prayerCard .prayerCell.next b,.prayerCard .prayerCell.next span,html[data-sitetheme] .prayerCard .prayerCell.next b,html[data-sitetheme] .prayerCard .prayerCell.next span{color:#17253D}
-.prayerCard .prayerNote,html[data-sitetheme] .prayerCard .prayerNote{color:#FFFFFF;opacity:1;margin-top:16px;font-size:13.5px;text-align:center}
+.prayerCard .prayerCell.next b,.prayerCard .prayerCell.next span,html[data-sitetheme] .prayerCard .prayerCell.next b,html[data-sitetheme] .prayerCard .prayerCell.next span{color:#1A2A12}
+.prayerCard .prayerNote,html[data-sitetheme] .prayerCard .prayerNote{color:#FFFFFF;opacity:.92;margin-top:14px;font-size:13px;text-align:center;line-height:1.6}
 @media(max-width:760px){
- .prayerCard,html[data-sitetheme] .prayerCard{padding:24px 18px 20px;border-radius:22px}
- .prayerCard .prayerGrid{grid-template-columns:repeat(3,1fr)}
- .prayerSky{height:92px}
- .prayerCard .prayerNext .nextTime,html[data-sitetheme] .prayerCard .prayerNext .nextTime{font-size:27px!important}
- .prayerCard .prayerNext .remain,html[data-sitetheme] .prayerCard .prayerNext .remain{border-radius:18px}
- .prayerCard .prayerCell span,html[data-sitetheme] .prayerCard .prayerCell span{font-size:15px}
+ .prayerCard,html[data-sitetheme] .prayerCard{padding:20px 14px 16px;border-radius:20px}
+ .prayerLogo{width:48px;height:48px}
+ .prayerCountdown{width:86px;height:86px}
+ .prayerCountdown .cdTime{font-size:22px}
+ .prayerCard .prayerGrid{gap:5px}
+ .prayerCard .prayerCell{padding:9px 1px 7px;border-radius:11px}
+ .prayerCard .prayerCell b{font-size:12.5px}
+ .prayerCard .prayerCell span{font-size:14.5px}
+ .prayerQuote{min-height:96px}
 }
 </style>
 <script id="tamta-push-script">
