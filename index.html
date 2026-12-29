@@ -2942,6 +2942,8 @@ document.addEventListener('click',function(ev){
   }
 });
 function addPageShareBars(){
+  // পাতার উপরের শেয়ার বাটন বন্ধ (হাসান মাহমুদের নির্দেশ); পোস্টের নিজের শেয়ার থাকবে
+  return;
   document.querySelectorAll('.view').forEach(function(view){
     if(view.querySelector(':scope > .pageShare'))return;
     const route=view.id.replace('view-','');
