@@ -2945,7 +2945,7 @@ function addPageShareBars(){
   document.querySelectorAll('.view').forEach(function(view){
     if(view.querySelector(':scope > .pageShare'))return;
     const route=view.id.replace('view-','');
-    if(route==='profile')return;
+    if(route==='profile'||route==='people')return;
     const h=view.querySelector('h1,h2');
     const title=h?h.textContent.trim():SITE_NAME;
     const wrap=document.createElement('div');
