@@ -10385,6 +10385,7 @@ function t(bn,en){return lang()==="en"?en:bn;}
 var gallerySvg='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#45bd62"/><circle cx="8.5" cy="10" r="2" fill="#fff"/><path d="M4 19l5.5-6 3.5 3.5L17 12l3 3.5V19z" fill="#fff"/></svg>';
 function wrapFileInputs(root){
   (root||document).querySelectorAll('input[type="file"]').forEach(function(inp){
+    if(inp.id==="fbCoverFile") return;
     if(inp.dataset.galleryWrapped) return;
     inp.dataset.galleryWrapped="1";
     var btn=document.createElement("label");
