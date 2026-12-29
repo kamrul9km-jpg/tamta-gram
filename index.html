@@ -2856,21 +2856,10 @@ function route(){
   if(id==='map'){loadMap();} if(id==='gallery'){copyHero();} if(id==='profile'&&window.loadProfilePage){window.loadProfilePage();} if(id==='people'&&window.loadPeoplePage){window.loadPeoplePage();} if(id==='messages'&&window.loadMessagesPage){window.loadMessagesPage();} if(id==='notifications'&&window.loadNotificationsPage){window.loadNotificationsPage();} if(id==='chobighor'&&location.hash.indexOf('add=1')>-1){setTimeout(function(){var c=document.getElementById('chobiComposerCard');if(c){c.style.display='';var b=document.getElementById('chobiToggleBtn');if(b)b.setAttribute('aria-expanded','true');var t=document.getElementById('chobiToggleTxt');if(t)t.textContent='ফর্ম বন্ধ করুন';c.scrollIntoView({block:'start',behavior:'smooth'});if(location.hash.indexOf('photo=1')>-1){setTimeout(function(){var p=document.getElementById('fbPanel-photo');var b=document.querySelector('.fbOpt[data-panel="photo"]');if(p&&b&&!p.classList.contains('on'))b.click();},350);}}},250);}
 }
 window.addEventListener('hashchange',route);
-/* ওয়েবসাইট খুললেই হোম পেজ আসবে — মোবাইল ব্রাউজার আগের পাতার
-   #/probashi জাতীয় hash ধরে রাখলেও। শুধু শেয়ার করা নির্দিষ্ট ছবি বা
-   প্রোফাইলের লিংক আর লগইন/পাসওয়ার্ড ফেরত লিংক সেই পাতাতেই থাকবে। */
-(function normalizeInitialRoute(){
-  if('scrollRestoration' in history)history.scrollRestoration='manual';
-  const match=location.hash.match(/^#\/([^/?#]+)/);
-  const initialId=match?match[1]:'home';
-  if(initialId==='home'||!document.getElementById('view-'+initialId))return;
-  const authReturn=initialId==='account'&&(location.search.length>1||location.hash.includes('access_token')||location.hash.includes('type='));
-  const sharedContent=initialId==='admin'||(initialId==='chobighor'&&/[?&]post=[0-9a-f-]{36}/i.test(location.hash))
-    ||(initialId==='profile'&&/[?&]id=[0-9a-f-]{36}/i.test(location.hash));
-  if(!authReturn&&!sharedContent){
-    history.replaceState(null,'',location.pathname+location.search+'#/');
-  }
-})();
+/* রিফ্রেশ করলে যেই পাতায় ছিলেন সেই পাতাতেই থাকবে — শুরুর hash
+   (#/seba, #/messages ইত্যাদি) মুছে হোমে পাঠানো হবে না।
+   hash না থাকলে route() নিজেই হোম দেখায়। */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 /* একই পাতার লিংকে আবার চাপ দিলে hash বদলায় না; তবু মেনু বন্ধ করে উপরে যাবে। লোগো/হোমও এতে পড়ে। */
 document.addEventListener('click',event=>{
   const link=event.target.closest?event.target.closest('a[href^="#/"]'):null;
