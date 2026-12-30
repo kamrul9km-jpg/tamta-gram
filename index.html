@@ -13015,5 +13015,222 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
 })();
 </script>
 
+
+<style id="hamburger-drawer-v1">
+/* ৩ লাইন মেনু: উপরে বামে বাটন, পাশ থেকে ড্রয়ার — সব সেবা ও সেটিংস এক জায়গায় */
+.topbar #menuBtn{order:-1!important;flex:none}
+#hamOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:5880;opacity:0;pointer-events:none;transition:opacity .25s}
+#hamOverlay.on{opacity:1;pointer-events:auto}
+#hamDrawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:5900;background:#FFFFFF;color:#000000;transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column;box-shadow:8px 0 32px rgba(0,0,0,.25);font-family:inherit}
+#hamDrawer.on{transform:translateX(0)}
+html[data-theme="dark"] #hamDrawer{background:#000000;color:#FFFFFF}
+.hamHead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.hamHead b{font-size:20px}
+.hamClose{width:40px;height:40px;border:0;border-radius:50%;background:rgba(127,127,127,.15);color:inherit;display:grid;place-items:center;cursor:pointer}
+.hamClose svg{width:20px;height:20px}
+.hamBody{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 14px calc(28px + env(safe-area-inset-bottom))}
+.hamProfile{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid rgba(127,127,127,.35);border-radius:16px;text-decoration:none;color:inherit;margin-bottom:6px}
+.hamAvatar{flex:none;width:54px;height:54px;border-radius:50%;background:#1877F2;color:#FFFFFF;display:grid;place-items:center;font-size:22px;font-weight:700;overflow:hidden}
+.hamAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+.hamProfileTxt{flex:1;min-width:0}
+.hamProfileTxt b{display:block;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hamProfileTxt small{display:block;font-size:13px;color:#444444}
+html[data-theme="dark"] .hamProfileTxt small{color:#DDDDDD}
+.hamGroup{margin:20px 4px 8px;font-size:13px;font-weight:700;color:#444444}
+html[data-theme="dark"] .hamGroup{color:#DDDDDD}
+.hamList{border:1px solid rgba(127,127,127,.35);border-radius:16px;overflow:hidden}
+.hamRow{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px;background:none;border:0;border-bottom:1px solid rgba(127,127,127,.25);color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.hamRow:last-child{border-bottom:0}
+.hamRow:active{background:rgba(127,127,127,.15)}
+.hamIcon{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#111111}
+.hamIcon svg{width:20px;height:20px}
+.hamTxt{flex:1;min-width:0}
+.hamChev{flex:none;opacity:.55;font-size:18px}
+.hamBadge{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#1877F2;color:#FFFFFF}
+.hamBadge.red{background:#C0392B;color:#FFFFFF}
+.hamLogout{margin-top:22px;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:14px;border:1px solid #C0392B;border-radius:14px;background:rgba(192,57,43,.10);color:#C0392B;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+html[data-theme="dark"] .hamLogout{color:#FF8A7A;border-color:#FF8A7A}
+.hamLogout svg{width:20px;height:20px}
+.hamLogin{margin-top:22px;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:14px;border:0;border-radius:14px;background:#1877F2;color:#FFFFFF;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box}
+body.hamOpen{overflow:hidden}
+</style>
+<script>
+/* ৩ লাইন (হ্যামবার্গার) ড্রয়ার মেনু — অনুমোদিত ডিজাইন অনুযায়ী */
+(function(){
+function lang(){try{return localStorage.getItem("tamta-lang")==="en"?"en":"bn";}catch(e){return "bn";}}
+function t(bn,en){return lang()==="en"?en:bn;}
+function esc(x){return String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var P={
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+ people:'<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.7-3.4 3.1-5.1 6.2-5.1s5.5 1.7 6.2 5.1"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 15.2c2.4.3 4.1 1.9 4.7 4.8"/>',
+ msg:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>',
+ bell:'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
+ bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ chat:'<path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="7" rx="2"/><rect x="17.5" y="13" width="4" height="7" rx="2"/><path d="M19.5 20a3 3 0 0 1-3 2h-3"/>',
+ village:'<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M10 21v-5h4v5"/>',
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ drop:'<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>',
+ news:'<rect x="3" y="5" width="15" height="14" rx="2"/><path d="M18 9h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 17h4"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+ pin:'<path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+ image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>',
+ shop:'<path d="M4 7l1.5-3h13L20 7M4 7h16v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-4-3z"/><path d="M5 13v8h14v-8"/>',
+ briefcase:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+ heart:'<path d="M12 20.5S3.5 15 3.5 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 3.3c0 5.7-8.5 11.2-8.5 11.2z"/>',
+ doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+ taka:'<circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11h6M15 8c0 3-2 4.5-4 5l4 3"/>',
+ remit:'<path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/>',
+ leaf:'<path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"/><path d="M5 19c3-6 7-10 11-12"/>',
+ plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+ swap:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>',
+ shield:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4.5"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v2M12 17h.01"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+function icon(k,bg){return '<span class="hamIcon" style="background:'+bg+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[k]||P.doc)+'</svg></span>';}
+function row(href,ic,bg,bn,en,badge){
+ return '<a class="hamRow" href="'+href+'">'+icon(ic,bg)+'<span class="hamTxt">'+esc(t(bn,en))+'</span>'+(badge||'')+'<span class="hamChev" aria-hidden="true">›</span></a>';
+}
+function rowAct(act,ic,bg,bn,en){
+ return '<button type="button" class="hamRow" data-ham-act="'+act+'">'+icon(ic,bg)+'<span class="hamTxt">'+esc(t(bn,en))+'</span><span class="hamChev" aria-hidden="true">›</span></button>';
+}
+function isLoggedIn(){
+ var av=document.getElementById("authHeaderAvatar");
+ if(av&&av.style.display!=="none"&&av.getAttribute("src"))return true;
+ var li=document.getElementById("authLoggedIn");
+ return !!(li&&li.style.display!=="none"&&li.offsetParent!==null);
+}
+function userName(){
+ var w=document.getElementById("authWho");
+ var txt=w?(w.textContent||"").trim():"";
+ txt=txt.replace(/\s+/g," ");
+ if(txt&&txt.length<=60)return txt;
+ return "";
+}
+function build(){
+ var logged=isLoggedIn();
+ var name=logged?(userName()||t("আমার প্রোফাইল","My Profile")):t("অতিথি","Guest");
+ var av=document.getElementById("authHeaderAvatar");
+ var avHtml;
+ if(logged&&av&&av.getAttribute("src")&&av.style.display!=="none"){
+  avHtml='<span class="hamAvatar"><img alt="" src="'+esc(av.getAttribute("src"))+'"></span>';
+ }else{
+  avHtml='<span class="hamAvatar">'+esc(name.charAt(0)||"ট")+'</span>';
+ }
+ var h="";
+ h+='<div class="hamHead"><b>'+esc(t("মেনু","Menu"))+'</b><button type="button" class="hamClose" id="hamCloseBtn" aria-label="'+esc(t("মেনু বন্ধ করুন","Close menu"))+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+P.close+'</svg></button></div>';
+ h+='<div class="hamBody">';
+ h+='<a class="hamProfile" href="'+(logged?"#/profile":"#/account")+'">'+avHtml+'<span class="hamProfileTxt"><b>'+esc(name)+'</b><small>'+esc(logged?t("আপনার প্রোফাইল দেখুন","View your profile"):t("লগইন / নতুন অ্যাকাউন্ট খুলুন","Log in / Create account"))+'</small></span><span class="hamChev" aria-hidden="true">›</span></a>';
+ h+='<div class="hamGroup">'+esc(t("আপনার শর্টকাট","Your Shortcuts"))+'</div><div class="hamList">'
+  +row("#/","home","#DBEAFE","হোম","Home")
+  +row("#/people","people","#DCFCE7","ফ্রেন্ড","Friends")
+  +row("#/messages","msg","#FEE2E2","মেসেজ","Messages")
+  +row("#/notifications","bell","#FEF3C7","নোটিফিকেশন","Notifications")
+  +row("#/profile","bookmark","#EDE9FE","সেভ করা পোস্ট","Saved Posts")
+  +rowAct("livechat","chat","#CFFAFE","লাইভ চ্যাট","Live Chat")
+  +'</div>';
+ h+='<div class="hamGroup">'+esc(t("গ্রামের সেবা","Village Services"))+'</div><div class="hamList">'
+  +row("#/about","village","#FEE2E2","গ্রামের পরিচয়","About the Village")
+  +row("#/emergency","phone","#FEF3C7","জরুরি নম্বর","Emergency Numbers",'<span class="hamBadge red">'+esc(t("জরুরি","Urgent"))+'</span>')
+  +row("#/blood","drop","#EDE9FE","রক্তদাতা ও জরুরি রক্ত","Blood Donors & Urgent Blood")
+  +row("#/news","news","#DBEAFE","গ্রামের খবর","Village News")
+  +row("#/prayer","moon","#DCFCE7","নামাজের সময়","Prayer Times")
+  +row("#/map","pin","#E0E7FF","মানচিত্র","Map")
+  +row("#/chobighor","image","#DBEAFE","ছবিঘর / গ্যালারি","Photo Gallery")
+  +row("#/seba","grid","#FEF3C7","সকল সেবা","All Services")
+  +'</div>';
+ h+='<div class="hamGroup">'+esc(t("আরো সেবা","More Services"))+'</div><div class="hamList">'
+  +row("#/business","shop","#DBEAFE","ব্যবসা ও দোকান","Business & Shops")
+  +row("#/jobs","briefcase","#DCFCE7","চাকরি","Jobs")
+  +row("#/lost","search","#FEE2E2","হারানো-পাওয়া","Lost & Found")
+  +row("#/help","heart","#FEF3C7","মানবিক সহায়তা","Humanitarian Help")
+  +row("#/guide","doc","#EDE9FE","সনদ ও সরকারি গাইড","Certificate & Govt Guide")
+  +row("#/government","doc","#E0E7FF","সরকারি সেবা","Government Services")
+  +row("#/bhata","taka","#CFFAFE","ভাতা ও উপবৃত্তি","Allowances & Stipends")
+  +row("#/remit","remit","#FCE7F3","রেমিট্যান্স হিসাব","Remittance Calculator")
+  +row("#/krishi","leaf","#DCFCE7","কৃষি ও আবহাওয়া","Agriculture & Weather")
+  +row("#/health","plus","#DBEAFE","স্বাস্থ্য সেবা","Health Services")
+  +row("#/probashi-service","globe","#DCFCE7","প্রবাসী পাতা","Expatriate Page")
+  +row("#/probashi","people","#FEF3C7","প্রবাসী তালিকা","Expatriate List")
+  +row("#/institutions","village","#EDE9FE","প্রতিষ্ঠান","Institutions")
+  +row("#/history","doc","#FEE2E2","ইতিহাস","History")
+  +row("#/gallery","image","#CFFAFE","কৃষি ও ঐতিহ্যের ছবি","Agriculture & Heritage Photos")
+  +row("#/contact","mail","#FEE2E2","যোগাযোগ","Contact")
+  +'</div>';
+ h+='<div class="hamGroup">'+esc(t("সেটিংস","Settings"))+'</div><div class="hamList">'
+  +row("#/profile","user","#DCFCE7","প্রোফাইল এডিট","Edit Profile")
+  +row("#/account","swap","#FEE2E2","অ্যাকাউন্ট বদলান","Switch Account")
+  +row("#/settings","bell","#FEF3C7","নোটিফিকেশন সেটিংস","Notification Settings")
+  +rowAct("lang","globe","#EDE9FE","ভাষা: বাংলা / English","Language: English / বাংলা")
+  +rowAct("theme","moon","#CFFAFE","থিম / ডার্ক মোড","Theme / Dark Mode")
+  +row("#/settings","grid","#DBEAFE","সব সেটিংস","All Settings")
+  +'</div>';
+ h+='<div class="hamGroup">'+esc(t("সাহায্য ও পরিচালনা","Help & Management"))+'</div><div class="hamList">'
+  +row("#/about","shield","#DCFCE7","গোপনীয়তা ও নীতি","Privacy & Policy")
+  +row("#/help","help","#FEF3C7","সাহায্য","Help")
+  +row("#/admin","shield","#EDE9FE","অ্যাডমিন প্যানেল","Admin Panel")
+  +'</div>';
+ if(logged){
+  h+='<button type="button" class="hamLogout" data-ham-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P.out+'</svg>'+esc(t("লগ আউট","Log Out"))+'</button>';
+ }else{
+  h+='<a class="hamLogin" href="#/account">'+esc(t("লগইন / নতুন অ্যাকাউন্ট","Log In / Create Account"))+'</a>';
+ }
+ h+='</div>';
+ return h;
+}
+var overlay=document.createElement("div");overlay.id="hamOverlay";
+var drawer=document.createElement("aside");drawer.id="hamDrawer";
+drawer.setAttribute("role","dialog");drawer.setAttribute("aria-modal","true");
+drawer.setAttribute("aria-label","মেনু");drawer.setAttribute("aria-hidden","true");
+document.body.appendChild(overlay);document.body.appendChild(drawer);
+var menuBtn=document.getElementById("menuBtn");
+function openDrawer(){
+ drawer.innerHTML=build();
+ drawer.classList.add("on");overlay.classList.add("on");
+ drawer.setAttribute("aria-hidden","false");
+ document.body.classList.add("hamOpen");
+ if(menuBtn)menuBtn.setAttribute("aria-expanded","true");
+ var c=document.getElementById("hamCloseBtn");if(c)c.focus();
+}
+function closeDrawer(){
+ drawer.classList.remove("on");overlay.classList.remove("on");
+ drawer.setAttribute("aria-hidden","true");
+ document.body.classList.remove("hamOpen");
+ if(menuBtn)menuBtn.setAttribute("aria-expanded","false");
+ var nav=document.getElementById("mainNav");if(nav)nav.classList.remove("open");
+}
+if(menuBtn){
+ menuBtn.setAttribute("aria-controls","hamDrawer");
+ menuBtn.addEventListener("click",function(ev){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  if(drawer.classList.contains("on"))closeDrawer();else openDrawer();
+ },true);
+}
+overlay.addEventListener("click",closeDrawer);
+drawer.addEventListener("click",function(ev){
+ var actBtn=ev.target.closest?ev.target.closest("[data-ham-act]"):null;
+ if(actBtn){
+  var act=actBtn.getAttribute("data-ham-act");
+  closeDrawer();
+  if(act==="livechat"){var cb=document.getElementById("tamtaChatBtn");if(cb)setTimeout(function(){cb.click();},60);}
+  else if(act==="lang"){var lb=document.getElementById("langBtn");if(lb)lb.click();}
+  else if(act==="theme"){var tb=document.getElementById("themeBtn");if(tb)tb.click();}
+  else if(act==="logout"){var lo=document.getElementById("logoutBtn");if(lo)lo.click();else location.hash="#/account";}
+  return;
+ }
+ if(ev.target.closest&&ev.target.closest("#hamCloseBtn")){closeDrawer();return;}
+ if(ev.target.closest&&ev.target.closest("a[href^='#/']")){closeDrawer();}
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&drawer.classList.contains("on"))closeDrawer();});
+window.addEventListener("hashchange",function(){if(drawer.classList.contains("on"))closeDrawer();});
+})();
+</script>
+
 </body>
 </html>
