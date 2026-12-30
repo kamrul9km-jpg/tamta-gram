@@ -14636,5 +14636,18 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
   },true);
 })();
 </script>
+
+<style>
+/* 2026-12-30: ফিডের ছবি পোস্ট Facebook-এর মাপে ১:১ — সাদা ফাঁকা নয় */
+.chobiCard img.chobiImg,
+.chobiCarouselTrack img.chobiImg,
+.homeChobiStrip .homeChobiItem>a>img{
+  width:100%!important;height:auto!important;aspect-ratio:1/1!important;
+  max-height:none!important;object-fit:cover!important;object-position:center!important;
+  display:block!important;background:var(--surface2)!important;
+}
+.chobiCarouselTrack{align-items:flex-start!important}
+.chobiCarousel{overflow:hidden}
+</style>
 </body>
 </html>
