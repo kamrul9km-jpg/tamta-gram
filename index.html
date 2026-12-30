@@ -3982,7 +3982,8 @@ route();
     { table: "news_posts",      label: "গ্রামের খবর",          title: ["title"] },
     { table: "gallery_photos",  label: "গ্যালারির ছবি",        title: ["title"] },
     { table: "photo_posts",     label: "গ্রামের ছবিঘর",        title: ["caption"] },
-    { table: "photo_reports",   label: "ছবিঘরের রিপোর্ট",      title: ["reason"] }
+    { table: "photo_reports",   label: "ছবিঘরের রিপোর্ট",      title: ["reason"] },
+    { table: "stories",         label: "স্টোরি",              title: ["author_name", "caption"] }
   ];
   // তিন ধাপ: সুপার অ্যাডমিন (মূল মালিক) > অ্যাডমিন > মডারেটর।
   // সুপার অ্যাডমিন চেনা হয় ডাটাবেসের my_admin_level() থেকে; শুধু
@@ -9607,9 +9608,10 @@ function loadStories(){
   sb.from("stories").select("*").gt("expires_at",new Date().toISOString())
     .order("created_at",{ascending:false}).limit(60).then(function(res){
       if(res.error){ stories=[]; renderStories(); return; }
-      stories=(res.data||[]).filter(function(s){
-        return s.status==="approved"||(me&&s.owner_id===me.id)||T.isReviewer();
-      });
+      /* ডাটাবেসের নিয়মেই ঠিক হয় কে কোন স্টোরি পাবেন: সবার জন্য অনুমোদিত,
+         নিজেরটা নিজে, যাচাই বাকিগুলো পরিচালক। এখানে আবার ছাঁটলে পরিচালকের
+         ভূমিকা লোড হওয়ার আগেই যাচাই-বাকি স্টোরি হারিয়ে যেত। */
+      stories=(res.data||[]);
       T.fetchPublicProfiles(stories.map(function(s){return s.owner_id;})).then(renderStories);
     }).catch(function(){});
 }
@@ -10558,7 +10560,9 @@ function init(){
     if((u&&u.id)!==(me&&me.id)){ me=u; refreshSocial(); }
   },2000);
   setInterval(loadUnread,60000);
+  setInterval(loadStories,60000);
   window.addEventListener("hashchange",function(){
+    if(location.hash===""||location.hash==="#/home"||location.hash==="#/") loadStories();
     if(location.hash.indexOf("#/chobighor")===0) skeleton($("chobiFeed"),3);
     if(location.hash.indexOf("#/profile")===0){ skeleton($("profilePhotos"),3); setTimeout(renderSavedSection,600); }
   });
@@ -13024,6 +13028,7 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
     {sel:"#tcSheetWrap",cls:"on"},
     {sel:"#hamDrawer",cls:"on"},
     {sel:"#headerAcctMenu",cls:"on"},
+    {sel:"#tamtaAvatarViewer",cls:"on"},
     {sel:"#mainNav",cls:"open"}
   ];
   var stack=[]; /* {sel,cls,el,seq} — শেষেরটাই সবচেয়ে উপরের পর্দা */
@@ -13053,6 +13058,7 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
         var b=document.getElementById("menuBtn");
         if(b) b.setAttribute("aria-expanded","false");
       }
+      if(e.sel==="#tamtaAvatarViewer"){ document.body.style.overflow=""; }
       if(e.sel==="#headerAcctMenu"){
         el.hidden=true;
         var ab=document.getElementById("authHeaderBtn");
@@ -14579,5 +14585,56 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
 })();
 </script>
 
+
+<style id="avatar-viewer-v1">
+#tamtaAvatarViewer{position:fixed;inset:0;z-index:6100;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#tamtaAvatarViewer.on{display:flex}
+#tamtaAvatarViewer img{max-width:min(92vw,560px);max-height:78vh;width:auto;height:auto;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.55);object-fit:contain;background:#111}
+#tamtaAvatarViewer .tavName{color:#fff;font-weight:800;font-size:18px;margin-top:16px;text-align:center}
+#tamtaAvatarViewer .tavClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.avatarWrap img,.profileAvatarBig img,.fbAvatarRow img{cursor:pointer}
+</style>
+<script>
+/* প্রোফাইল ছবিতে ক্লিক: Facebook-এর মতো বড় করে দেখা (2026-12-30)
+   পোস্ট, কমেন্ট, ফলোয়ার/ফ্রেন্ড তালিকা, প্রোফাইল পাতা — সব জায়গায়।
+   নামে ক্লিক করলে আগের মতোই প্রোফাইলে যাবে। ব্যাক/বাইরে ক্লিক/×-এ বন্ধ। */
+(function(){
+  "use strict";
+  var root=document.createElement("div");
+  root.id="tamtaAvatarViewer";
+  root.setAttribute("role","dialog");
+  root.setAttribute("aria-label","প্রোফাইল ছবি");
+  root.innerHTML='<button type="button" class="tavClose" aria-label="বন্ধ করুন">&times;</button>'
+    +'<img alt="প্রোফাইল ছবি"><div class="tavName"></div>';
+  document.body.appendChild(root);
+  var big=root.querySelector("img"), nameEl=root.querySelector(".tavName");
+  function close(){ root.classList.remove("on"); document.body.style.overflow=""; }
+  root.addEventListener("click",function(ev){
+    if(ev.target===root||ev.target.closest(".tavClose")) close();
+  });
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape"&&root.classList.contains("on")) close();
+  });
+  function isAvatarImg(img){
+    if(!img||img.tagName!=="IMG"||!img.src) return false;
+    if(img.id==="authHeaderAvatar") return false; /* উপরের আইকনে মেনু খোলে */
+    if(img.closest("#storyStrip,#tamtaStoryViewer,#tamtaStoryEditor,#tamtaAvatarViewer")) return false;
+    if(img.closest(".chobiCard .chobiImg,.homeChobiItem,.profilePhotoItem,.fbCover")) return false;
+    var holder=img.closest("[class*='vatar'],[class*='rofilePic'],[class*='rofilePhoto']");
+    if(holder) return true;
+    return /vatar/.test(img.className||"");
+  }
+  document.addEventListener("click",function(ev){
+    var img=ev.target&&ev.target.closest?ev.target.closest("img"):null;
+    if(!isAvatarImg(img)) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var link=img.closest("a[aria-label]");
+    nameEl.textContent=(link&&link.getAttribute("aria-label"))||img.alt||"";
+    big.src=img.currentSrc||img.src;
+    root.classList.add("on");
+    document.body.style.overflow="hidden";
+  },true);
+})();
+</script>
 </body>
 </html>
