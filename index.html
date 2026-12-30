@@ -870,7 +870,7 @@ html[data-theme="dark"] .acctMark{color:var(--gold)}
 .acctAddBtn{width:100%}
 /* উপরের ডান কোণার প্রোফাইল মেনুতে অ্যাকাউন্ট বদল */
 .headerAcctWrap{position:relative;order:5;flex:none}
-.headerAcctMenu{position:absolute;right:0;top:calc(100% + 10px);width:min(340px,calc(100vw - 24px));max-height:min(72vh,580px);overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 22px 50px rgba(16,24,43,.32);padding:12px;z-index:2500}
+.headerAcctMenu{position:fixed;right:12px;top:70px;opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none;width:min(340px,calc(100vw - 24px));max-height:min(72vh,580px);overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 22px 50px rgba(16,24,43,.32);padding:12px;z-index:4600}
 .headerAcctMenu[hidden]{display:none!important}
 .headerAcctLink{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;color:var(--text);text-decoration:none;font-weight:800;font-size:15px}
 .headerAcctLink:hover{background:var(--surface2)}
@@ -3810,6 +3810,10 @@ route();
     var tog = t.closest("[data-acct-toggle]");
     if (tog) {
       ev.preventDefault();
+      ev.stopPropagation();
+      var _now = Date.now();
+      if (_now - (window.__acctTogAt || 0) < 400) return;
+      window.__acctTogAt = _now;
       acctSwitchOpen = !acctSwitchOpen;
       renderAccountSwitchers();
       return;
@@ -3859,22 +3863,38 @@ route();
   (function(){
     var btn = $("authHeaderBtn"), menu = $("headerAcctMenu");
     if (!btn || !menu) return;
+    /* মেনু হেডারের বাইরে body-তে: নিচের বার/অন্য স্তরের নিচে আধা ঢাকা পড়বে না */
+    if (menu.parentNode !== document.body) document.body.appendChild(menu);
+    var lastToggleAt = 0, openedAt = 0;
     function closeMenu(){
       menu.hidden = true;
+      menu.classList.remove("on");
       btn.setAttribute("aria-expanded", "false");
     }
+    window.__closeHeaderAcctMenu = closeMenu;
     btn.addEventListener("click", function(ev){
       if (!currentUser && !vaultRead().length) { closeMenu(); return; }
       ev.preventDefault();
+      ev.stopPropagation();
+      /* এক ট্যাপে ডবল click এলে খুলেই বন্ধ হয়ে যেত — ৪০০ms-এর ভিতরের দ্বিতীয়টা বাদ */
+      var now = Date.now();
+      if (now - lastToggleAt < 400) return;
+      lastToggleAt = now;
       if (menu.hidden) {
+        acctSwitchOpen = true; /* অ্যাকাউন্ট তালিকা পুরো খোলা অবস্থায় আসবে, আধা নয় */
         renderAccountSwitchers();
+        var r = btn.getBoundingClientRect();
+        menu.style.top = Math.round(r.bottom + 10) + "px";
         menu.hidden = false;
+        menu.classList.add("on");
+        openedAt = now;
         btn.setAttribute("aria-haspopup", "true");
         btn.setAttribute("aria-expanded", "true");
       } else closeMenu();
     });
     document.addEventListener("click", function(ev){
       if (menu.hidden) return;
+      if (Date.now() - openedAt < 400) return; /* খোলার ক্লিকটাই যেন বন্ধ না করে */
       var t = ev.target;
       if (t.closest && (t.closest("#headerAcctMenu") || t.closest("#authHeaderBtn"))) {
         if (t.closest(".headerAcctLink")) closeMenu();
@@ -13003,6 +13023,7 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
     {sel:"#searchModal",cls:"on"},
     {sel:"#tcSheetWrap",cls:"on"},
     {sel:"#hamDrawer",cls:"on"},
+    {sel:"#headerAcctMenu",cls:"on"},
     {sel:"#mainNav",cls:"open"}
   ];
   var stack=[]; /* {sel,cls,el,seq} — শেষেরটাই সবচেয়ে উপরের পর্দা */
@@ -13031,6 +13052,11 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
       if(e.sel==="#mainNav"){
         var b=document.getElementById("menuBtn");
         if(b) b.setAttribute("aria-expanded","false");
+      }
+      if(e.sel==="#headerAcctMenu"){
+        el.hidden=true;
+        var ab=document.getElementById("authHeaderBtn");
+        if(ab) ab.setAttribute("aria-expanded","false");
       }
     }
   }
@@ -13091,7 +13117,7 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
   });
   var obs=new MutationObserver(function(){ scan(); });
   function start(){
-    obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+    obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
     scan();
   }
   if(document.body) start();
@@ -13944,7 +13970,7 @@ function closeOverlays(){
     var el=document.getElementById(id);
     if(el){el.classList.remove("on");el.classList.remove("open");}
   });
-  ["tamtaChatBox","tamtaMsgDelSheet","tamtaReactBar"].forEach(function(id){
+  var hm=document.getElementById("headerAcctMenu"); if(hm){hm.hidden=true;hm.classList.remove("on");} ["tamtaChatBox","tamtaMsgDelSheet","tamtaReactBar"].forEach(function(id){
     var el=document.getElementById(id);
     if(el)el.remove();
   });
