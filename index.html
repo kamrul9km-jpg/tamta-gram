@@ -13109,8 +13109,8 @@ function isLoggedIn(){
 function userName(){
  var w=document.getElementById("authWho");
  var txt=w?(w.textContent||"").trim():"";
- txt=txt.replace(/\s+/g," ");
- if(txt&&txt.length<=60)return txt;
+ txt=txt.replace(/\s+/g," ").replace(/^লগইন করা আছে:\s*/,"").replace(/\s*\([^)]*\)\s*$/,"").trim();
+ if(txt&&txt.length<=60&&txt.indexOf("@")===-1)return txt;
  return "";
 }
 function build(){
