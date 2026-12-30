@@ -13700,5 +13700,90 @@ document.getElementById("tcForm").addEventListener("submit",function(ev){
 })();
 </script>
 
+<style>
+/* পোস্টে নামের পাশে ফলো বাটন */
+.tamtaFollowBtn{margin-left:8px;padding:2px 10px;border:0;border-radius:999px;background:#1877f2;color:#fff;font-size:12.5px;font-weight:700;line-height:1.6;cursor:pointer;vertical-align:middle;white-space:nowrap}
+.tamtaFollowBtn.following{background:transparent;color:#1877f2;box-shadow:inset 0 0 0 1px #1877f2}
+.tamtaFollowBtn:disabled{opacity:.6;cursor:default}
+html[data-theme="dark"] .tamtaFollowBtn.following{color:#4da3ff;box-shadow:inset 0 0 0 1px #4da3ff}
+</style>
+<script>
+(function(){
+"use strict";
+function T(){return window.__tamta||null;}
+function tx(bn,en){return document.documentElement.lang==="en"?en:bn;}
+var followed={},loadedFor=null,loading=false;
+function me(){var t=T();return t&&t.getUser?t.getUser():null;}
+function paint(){
+ document.querySelectorAll(".tamtaFollowBtn").forEach(function(b){
+  var id=b.getAttribute("data-tamta-follow");
+  var on=!!followed[id];
+  b.classList.toggle("following",on);
+  b.textContent=on?tx("ফলো করছেন","Following"):tx("ফলো করুন","Follow");
+  b.setAttribute("aria-pressed",on?"true":"false");
+ });
+}
+function loadFollows(){
+ var t=T(),m=me();
+ if(!t||!t.sb||!m){followed={};loadedFor=null;paint();return;}
+ if(loading||loadedFor===m.id)return;
+ loading=true;
+ t.sb.from("user_follows").select("following_id").eq("follower_id",m.id).limit(1000)
+  .then(function(res){
+   loading=false;
+   if(res.error)return;
+   followed={};(res.data||[]).forEach(function(r){followed[r.following_id]=true;});
+   loadedFor=m.id;paint();
+  }).catch(function(){loading=false;});
+}
+function inject(){
+ var m=me();
+ document.querySelectorAll(".chobiCard .chobiAuthorName").forEach(function(a){
+  var wrap=a.parentElement;if(!wrap)return;
+  if(wrap.querySelector(".tamtaFollowBtn"))return;
+  var href=a.getAttribute("href")||"";
+  var match=/id=([0-9a-f-]{36})/i.exec(href);
+  if(!match)return;
+  var id=match[1];
+  if(m&&m.id===id)return;
+  var btn=document.createElement("button");
+  btn.type="button";btn.className="tamtaFollowBtn";
+  btn.setAttribute("data-tamta-follow",id);
+  btn.textContent=tx("ফলো করুন","Follow");
+  var tick=wrap.querySelector(".verifiedTick,svg");
+  if(tick&&tick.parentElement===wrap)tick.insertAdjacentElement("afterend",btn);
+  else a.insertAdjacentElement("afterend",btn);
+ });
+ paint();loadFollows();
+}
+document.addEventListener("click",function(ev){
+ var btn=ev.target&&ev.target.closest?ev.target.closest(".tamtaFollowBtn"):null;
+ if(!btn)return;
+ ev.preventDefault();ev.stopPropagation();
+ var t=T(),m=me();
+ if(!m){location.hash="#/account";return;}
+ var id=btn.getAttribute("data-tamta-follow");
+ if(!id||id===m.id||btn.disabled)return;
+ btn.disabled=true;
+ var was=!!followed[id];
+ var req=was
+  ?t.sb.from("user_follows").delete().eq("follower_id",m.id).eq("following_id",id)
+  :t.sb.from("user_follows").insert({follower_id:m.id,following_id:id});
+ req.then(function(res){
+  btn.disabled=false;
+  if(res.error)return;
+  if(was)delete followed[id];else followed[id]=true;
+  paint();
+ }).catch(function(){btn.disabled=false;});
+},true);
+var timer=null;
+function schedule(){clearTimeout(timer);timer=setTimeout(inject,250);}
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",inject);
+setInterval(function(){var m=me();if(m&&loadedFor!==m.id){loadedFor=null;loadFollows();}inject();},4000);
+inject();
+})();
+</script>
+
 </body>
 </html>
