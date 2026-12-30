@@ -5589,6 +5589,7 @@ route();
       loadChobighor();
     }
     renderAccountSwitchers();
+    if (window.__tamtaAdminBadgeRefresh) window.__tamtaAdminBadgeRefresh();
     if (typeof loadBellCounts === "function") loadBellCounts();
     if (uidChanged && /^#\/profile/.test(location.hash || "")
         && typeof loadProfilePage === "function") {
@@ -8911,7 +8912,7 @@ route();
     esc: esc, bnNum: bnNum, bnRelative: bnRelative,
     verifiedTickHtml: verifiedTickHtml, avatarHtml: avatarHtml,
     uploadPhoto: uploadPhoto, photoFileError: photoFileError,
-    isReviewer: isReviewer, isSuperAdmin: isSuperAdmin, profileOf: profileOf,
+    isReviewer: isReviewer, isAdmin: isAdmin, isSuperAdmin: isSuperAdmin, profileOf: profileOf,
     fetchPublicProfiles: fetchPublicProfiles, loadChobighor: loadChobighor };
   loadBatch2Lists();
 
@@ -11561,10 +11562,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function paint(count){
     if(!fab)return;
     var T=window.__tamta,rev=T&&T.isReviewer&&T.isReviewer();
+    var adm=T&&T.isAdmin&&T.isAdmin();
     fab.classList.toggle("on",!!rev);
     var hb=document.getElementById("adminHeadBtn"),hbd=document.getElementById("adminHeadBadge");
-    if(hb)hb.style.display=rev?"inline-grid":"none";
-    if(hbd){hbd.textContent=count>99?"৯৯+":bn(count);hbd.classList.toggle("on",!!(rev&&count>0));}
+    if(hb)hb.style.display=adm?"inline-grid":"none";
+    if(hbd){hbd.textContent=count>99?"৯৯+":bn(count);hbd.classList.toggle("on",!!(adm&&count>0));}
     if(hb)hb.setAttribute("aria-label",count>0?"অ্যাডমিন প্যানেল, "+bn(count)+"টি যাচাই বাকি":"অ্যাডমিন প্যানেল");
     if(gate)gate.style.display=rev?"none":"";
     if(badge){
@@ -13504,7 +13506,7 @@ body{font-size:15px;line-height:1.5}
 h1{font-size:24px}h2{font-size:20px}h3{font-size:16px}
 small,.chobiAuthorMeta,.chobiMeta{font-size:13px}
 .utilbar{display:none!important}
-.topbar #langBtn,.topbar #adminHeadBtn,.topbar #themeBtn,.topbar #tamtaChatBtn{display:none!important}
+.topbar #langBtn,.topbar #themeBtn,.topbar #tamtaChatBtn{display:none!important}
 .brandTop,.brandTag{display:none!important}
 .brandMain{font-size:17px!important;white-space:nowrap}
 .topbar{gap:8px!important;padding:8px 0!important}
