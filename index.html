@@ -9586,6 +9586,7 @@ window.__tamtaOpenStoryByOwner=function(ownerId){
    if(ix>=0){openStory(ix);return true;}
    loadStories(); return false;
  };
+ window.__tamtaLoadStories=loadStories;
  window.__tamtaAddStory=function(){
    var b=$("storyAddBtn");
    if(b){b.click();return;}
@@ -12926,6 +12927,7 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
   var LAYERS=[
     {sel:"#tamtaMsgDelSheet",cls:"on"},
     {sel:"#tamtaChatBox",cls:null},
+    {sel:"#tamtaStoryEditor",cls:"on"},
     {sel:"#tamtaStoryViewer",cls:"on"},
     {sel:"#tamtaLightbox",cls:"on"},
     {sel:"#tamtaOnboard",cls:"open"},
@@ -13875,7 +13877,7 @@ function routeId(){
   return id;
 }
 function closeOverlays(){
-  ["modal","searchModal","lightbox","tamtaLightbox","tamtaStoryViewer","tamtaChatPanel","tamtaOnboard","tamtaLoginPrompt","tamtaInstallCard","tamtaPushCard","tcSheetWrap","hamDrawer","hamOverlay","mainNav"].forEach(function(id){
+  ["modal","searchModal","lightbox","tamtaLightbox","tamtaStoryViewer","tamtaStoryEditor","tamtaChatPanel","tamtaOnboard","tamtaLoginPrompt","tamtaInstallCard","tamtaPushCard","tcSheetWrap","hamDrawer","hamOverlay","mainNav"].forEach(function(id){
     var el=document.getElementById(id);
     if(el){el.classList.remove("on");el.classList.remove("open");}
   });
@@ -13908,5 +13910,546 @@ new MutationObserver(function(){
 }).observe(document.body,{attributes:true,subtree:true,attributeFilter:["class"]});
 })();
 </script>
+
+<!-- 2026-12-30: Facebook-ধাঁচের স্টোরি এডিটর — লেখা, রঙ, স্টিকার, ইফেক্ট, নিজের তৈরি সুর -->
+<style id="tamta-story-editor-style">
+#tamtaStoryEditor{position:fixed;inset:0;z-index:5800;display:none;background:#101114;color:#fff;font-family:inherit}
+#tamtaStoryEditor.on{display:flex;flex-direction:column}
+#tseStageWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;background:#101114}
+#tseStage{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,#d8d2d2,#6f6668 45%,#171114);box-shadow:0 18px 50px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none}
+#tseBgImg{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(26px) brightness(.72);transform:scale(1.08);pointer-events:none}
+#tseBgTint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 35%,rgba(0,0,0,.28))}
+#tseImg{position:absolute;max-width:none;transform-origin:center;cursor:grab;touch-action:none}
+#tseImg:active{cursor:grabbing}
+#tseTools{position:absolute;top:12px;left:12px;right:12px;z-index:20;display:flex;align-items:center;gap:9px}
+.tseTool{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:rgba(45,45,48,.88);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;font:inherit;font-size:19px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.tseTool svg{width:24px;height:24px}
+.tseTool.on{background:#1877F2}
+.tseTool:active{transform:scale(.94)}
+#tseTools .tseSpacer{flex:1}
+.tseOverlay{position:absolute;z-index:12;transform:translate(-50%,-50%);touch-action:none;cursor:grab;text-align:center}
+.tseOverlay.sel{outline:2px dashed rgba(255,255,255,.95);outline-offset:5px;border-radius:8px}
+#tseText{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:800;line-height:1.25;padding:7px 12px;border-radius:14px}
+.tseSticker{line-height:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+#tsePanel{position:absolute;left:10px;right:10px;bottom:82px;z-index:30;max-height:44dvh;overflow-y:auto;background:rgba(28,28,31,.96);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:14px;box-shadow:0 16px 44px rgba(0,0,0,.45);display:none}
+#tsePanel.on{display:block}
+#tsePanel h3{margin:0 0 10px;font-size:16px}
+.tseRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:9px 0}
+.tseChip{border:1px solid rgba(255,255,255,.28);background:#343438;color:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.tseChip.on{background:#1877F2;border-color:#1877F2}
+.tseSwatch{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.75);cursor:pointer;padding:0}
+.tseSwatch.on{outline:3px solid #1877F2;outline-offset:2px}
+#tseTextInput{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.28);background:#17181b;color:#fff;border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:vertical;min-height:58px}
+.tseRangeRow{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;margin:10px 0;font-size:14px;font-weight:700}
+.tseRangeRow input{width:100%}
+.tseEmojiGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.tseEmojiBtn{border:0;background:#343438;border-radius:13px;min-height:48px;font-size:27px;cursor:pointer;padding:3px}
+.tseEmojiBtn:active{transform:scale(.92)}
+.tseHint{font-size:13px;color:rgba(255,255,255,.78);line-height:1.5;margin:8px 0 0}
+#tseFoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#101114}
+.tseAudience{flex:1;min-width:0;border:0;border-radius:999px;background:#242528;color:#fff;padding:10px 14px;font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px}
+.tseAudience .tseDot{width:28px;height:28px;border-radius:50%;background:#31a24c;display:grid;place-items:center;flex:none}
+.tseAudience .tseDot svg{width:17px;height:17px}
+#tsePublish{flex:1.15}
+#tsePublishArrow{width:54px;height:54px;flex:none;border:0;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;cursor:pointer;padding:0}
+#tsePublishArrow svg{width:27px;height:27px}
+#tsePublish:disabled,#tsePublishArrow:disabled{opacity:.55}
+@media(max-width:430px){.tseTool{width:42px;height:42px}.tseEmojiGrid{grid-template-columns:repeat(6,1fr)}#tseTools{gap:6px}.tseAudience{font-size:14px;padding:9px 10px}}
+</style>
+<script>
+(function(){
+"use strict";
+function T(){return window.__tamta;}
+function en(){try{return localStorage.getItem("tamta-lang")==="en";}catch(e){return false;}}
+function tx(bn,enTxt){return en()?enTxt:bn;}
+function esc(s){var t=T();return t&&t.esc?t.esc(s):String(s==null?"":s);}
+function toast(m){if(window.toast)window.toast(m);}
+var COLORS=["#FFFFFF","#000000","#FFD60A","#FF5C8A","#E41E3F","#1877F2","#31A24C","#8A3FFC","#FF8A00"];
+var EMOJIS=["❤️","😍","😂","😮","😢","😡","👍","✌️","🔥","⭐","🎉","🌙","☀️","🌸","🌿","🕌","🤲","🇧🇩","📸","💚","💛","✨","👏","🙏","😎","🥰","🌧️","⚽"];
+var FILTERS=[
+ {id:"none",bn:"সাধারণ",en:"Normal",css:"none"},
+ {id:"vivid",bn:"উজ্জ্বল",en:"Vivid",css:"saturate(1.45) contrast(1.08)"},
+ {id:"warm",bn:"উষ্ণ",en:"Warm",css:"sepia(.32) saturate(1.25) hue-rotate(-8deg)"},
+ {id:"cool",bn:"ঠান্ডা",en:"Cool",css:"saturate(1.12) hue-rotate(14deg) brightness(1.03)"},
+ {id:"soft",bn:"নরম",en:"Soft",css:"brightness(1.08) contrast(.92) saturate(.88)"},
+ {id:"mono",bn:"সাদা-কালো",en:"Mono",css:"grayscale(1) contrast(1.08)"}
+];
+var BGS=[
+ {id:"photo",bn:"ছবির রঙ",en:"Photo",css:""},
+ {id:"sky",bn:"আকাশী",en:"Sky",css:"linear-gradient(180deg,#BFE3FF,#1877F2 58%,#0B2A5B)"},
+ {id:"sunset",bn:"সন্ধ্যা",en:"Sunset",css:"linear-gradient(180deg,#FFE3A3,#FF7A59 55%,#5B1B4D)"},
+ {id:"green",bn:"সবুজ",en:"Green",css:"linear-gradient(180deg,#D9F99D,#31A24C 58%,#123B24)"},
+ {id:"night",bn:"রাত",en:"Night",css:"linear-gradient(180deg,#2B2D5C,#111827 62%,#000000)"}
+];
+var MUSIC=[
+ {id:"none",bn:"সুর নেই",en:"No music",notes:[],step:500,type:"sine"},
+ {id:"calm",bn:"শান্ত সুর",en:"Calm tune",notes:[261.63,329.63,392,493.88,392,329.63],step:520,type:"sine"},
+ {id:"morning",bn:"সকালের সুর",en:"Morning tune",notes:[293.66,369.99,440,554.37,440,369.99],step:430,type:"triangle"},
+ {id:"festive",bn:"উৎসবের সুর",en:"Festive tune",notes:[261.63,329.63,392,523.25,440,392,329.63,392],step:300,type:"triangle"}
+];
+var root=document.createElement("div");
+root.id="tamtaStoryEditor";
+root.setAttribute("role","dialog");
+root.setAttribute("aria-label",tx("স্টোরি বানান","Create story"));
+root.innerHTML=
+ '<div id="tseStageWrap"><div id="tseStage">'
+ +'<img id="tseBgImg" alt=""><div id="tseBgTint"></div><img id="tseImg" alt="">'
+ +'<div id="tseOverlays"></div>'
+ +'<div id="tseTools">'
+ +'<button class="tseTool" type="button" data-tse-tool="back" aria-label="'+tx("পেছনে যান","Go back")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
+ +'<span class="tseSpacer"></span>'
+ +'<button class="tseTool" type="button" data-tse-tool="music" aria-label="'+tx("সুর","Music")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>'
+ +'<button class="tseTool" type="button" data-tse-tool="effects" aria-label="'+tx("ইফেক্ট","Effects")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>'
+ +'<button class="tseTool" type="button" data-tse-tool="sticker" aria-label="'+tx("স্টিকার ও ইমোজি","Stickers and emoji")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8 15c1.2 1.4 2.6 2 4 2s2.8-.6 4-2"/></svg></button>'
+ +'<button class="tseTool" type="button" data-tse-tool="text" aria-label="'+tx("লেখা","Text")+'">Aa</button>'
+ +'<button class="tseTool" type="button" data-tse-tool="photo" aria-label="'+tx("ছবি সাজান","Arrange photo")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M17 2l.7 1.8L19.5 4.5l-1.8.7L17 7l-.7-1.8L14.5 4.5l1.8-.7z"/></svg></button>'
+ +'<button class="tseTool" type="button" data-tse-tool="more" aria-label="'+tx("আরো","More")+'"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>'
+ +'</div></div></div>'
+ +'<div id="tsePanel"></div>'
+ +'<div id="tseFoot">'
+ +'<button class="tseAudience" type="button" id="tseAudience"><span class="tseDot"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span>'+tx("সবার জন্য","Everyone")+'</span></button>'
+ +'<button class="tseAudience" type="button" id="tsePublish"><span>'+tx("আপনার স্টোরি","Your story")+'</span></button>'
+ +'<button id="tsePublishArrow" type="button" aria-label="'+tx("স্টোরি প্রকাশ করুন","Publish story")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>'
+ +'</div>';
+document.body.appendChild(root);
+var stage=root.querySelector("#tseStage"),bgImg=root.querySelector("#tseBgImg"),
+ img=root.querySelector("#tseImg"),overlays=root.querySelector("#tseOverlays"),
+ panel=root.querySelector("#tsePanel");
+var state=null,currentPanel="",busy=false;
+function freshState(file,url){
+ return {file:file,url:url,text:"",color:"#FFFFFF",textBg:"shadow",textSize:54,
+  textX:.5,textY:.72,stickers:[],selected:"text",filter:"none",bg:"photo",
+  music:"none",imgMode:"fit",imgScale:1,imgRot:0,imgX:.5,imgY:.5};
+}
+function filterCss(id){var f=FILTERS.filter(function(x){return x.id===id;})[0];return f?f.css:"none";}
+function bgCss(id){var b=BGS.filter(function(x){return x.id===id;})[0];return b?b.css:"";}
+function fitStage(){
+ var wrap=root.querySelector("#tseStageWrap"),r=wrap.getBoundingClientRect();
+ var w=Math.min(r.width-16,(r.height-16)*9/16,430);
+ w=Math.max(220,w);
+ stage.style.width=w+"px";stage.style.height=(w*16/9)+"px";
+ paint();
+}
+function imageBox(W,H){
+ var nw=img.naturalWidth||720,nh=img.naturalHeight||1280,ratio=nw/nh;
+ var w,h;
+ if(state.imgMode==="fill"){
+   if(W/H>ratio){w=W;h=W/ratio;}else{h=H;w=H*ratio;}
+ }else{
+   if(W/H>ratio){h=H;w=H*ratio;}else{w=W;h=W/ratio;}
+ }
+ return {w:w*state.imgScale,h:h*state.imgScale,x:state.imgX*W,y:state.imgY*H};
+}
+function paint(){
+ if(!state)return;
+ var W=stage.clientWidth,H=stage.clientHeight;
+ if(!W||!H)return;
+ stage.style.background=bgCss(state.bg)||"linear-gradient(180deg,#d8d2d2,#6f6668 45%,#171114)";
+ bgImg.style.display=state.bg==="photo"?"":"none";
+ bgImg.style.filter="blur(26px) brightness(.72) "+(filterCss(state.filter)==="none"?"":filterCss(state.filter));
+ var b=imageBox(W,H);
+ img.style.width=b.w+"px";img.style.height=b.h+"px";
+ img.style.left=b.x+"px";img.style.top=b.y+"px";
+ img.style.transform="translate(-50%,-50%) rotate("+state.imgRot+"deg)";
+ img.style.filter=filterCss(state.filter);
+ overlays.innerHTML="";
+ if(state.text.trim()){
+   var txEl=document.createElement("div");
+   txEl.className="tseOverlay"+(state.selected==="text"?" sel":"");
+   txEl.id="tseText";txEl.textContent=state.text;
+   txEl.style.left=(state.textX*100)+"%";txEl.style.top=(state.textY*100)+"%";
+   txEl.style.fontSize=(state.textSize*W/720)+"px";
+   txEl.style.color=state.color;
+   if(state.textBg==="dark"){txEl.style.background="rgba(0,0,0,.68)";txEl.style.textShadow="none";}
+   else if(state.textBg==="light"){txEl.style.background="rgba(255,255,255,.92)";txEl.style.textShadow="none";}
+   else if(state.textBg==="color"){txEl.style.background=state.color;txEl.style.color=(state.color==="#FFFFFF"||state.color==="#FFD60A")?"#000":"#fff";txEl.style.textShadow="none";}
+   else{txEl.style.background="transparent";txEl.style.textShadow="0 2px 8px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9)";}
+   txEl.dataset.kind="text";
+   overlays.appendChild(txEl);
+ }
+ state.stickers.forEach(function(st,i){
+   var el=document.createElement("div");
+   el.className="tseOverlay tseSticker"+(state.selected===i?" sel":"");
+   el.textContent=st.emoji;
+   el.style.left=(st.x*100)+"%";el.style.top=(st.y*100)+"%";
+   el.style.fontSize=(st.size*W/720)+"px";
+   el.dataset.kind="sticker";el.dataset.index=i;
+   overlays.appendChild(el);
+ });
+ root.querySelectorAll("[data-tse-tool]").forEach(function(btn){
+   btn.classList.toggle("on",btn.getAttribute("data-tse-tool")===currentPanel);
+ });
+}
+function selectedSize(){
+ if(state.selected==="text")return state.textSize;
+ var st=state.stickers[state.selected];return st?st.size:84;
+}
+function setSelectedSize(v){
+ if(state.selected==="text")state.textSize=v;
+ else if(state.stickers[state.selected])state.stickers[state.selected].size=v;
+ paint();
+}
+function panelHtml(kind){
+ if(kind==="text"){
+   return "<h3>"+tx("লেখা যোগ করুন","Add text")+"</h3>"
+   +'<textarea id="tseTextInput" maxlength="120" placeholder="'+tx("এখানে লিখুন…","Write here…")+'">'+esc(state.text)+"</textarea>"
+   +'<div class="tseRow">'+COLORS.map(function(c){return '<button type="button" class="tseSwatch'+(state.color===c?" on":"")+'" data-tse-color="'+c+'" style="background:'+c+'" aria-label="'+tx("রঙ","Colour")+'"></button>';}).join("")+"</div>"
+   +'<div class="tseRow">'
+   +[["shadow",tx("ছায়া","Shadow")],["dark",tx("কালো বাক্স","Dark box")],["light",tx("সাদা বাক্স","Light box")],["color",tx("রঙিন বাক্স","Colour box")]].map(function(x){
+      return '<button type="button" class="tseChip'+(state.textBg===x[0]?" on":"")+'" data-tse-textbg="'+x[0]+'">'+x[1]+"</button>";}).join("")
+   +"</div>"
+   +'<label class="tseRangeRow"><span>'+tx("লেখার আকার","Text size")+'</span><input id="tseSizeRange" type="range" min="30" max="96" value="'+state.textSize+'"></label>'
+   +'<div class="tseRow">'+[["0.18",tx("উপরে","Top")],["0.5",tx("মাঝে","Middle")],["0.72",tx("নিচে","Bottom")]].map(function(x){
+      return '<button type="button" class="tseChip" data-tse-textpos="'+x[0]+'">'+x[1]+"</button>";}).join("")+"</div>"
+   +'<p class="tseHint">'+tx("লেখাটা আঙুল দিয়ে টেনে ছবির যেকোনো জায়গায় বসাতে পারবেন।","Drag the text anywhere on the photo.")+"</p>";
+ }
+ if(kind==="sticker"){
+   return "<h3>"+tx("স্টিকার ও ইমোজি","Stickers & emoji")+"</h3>"
+   +'<div class="tseEmojiGrid">'+EMOJIS.map(function(e){return '<button type="button" class="tseEmojiBtn" data-tse-emoji="'+e+'">'+e+"</button>";}).join("")+"</div>"
+   +'<label class="tseRangeRow"><span>'+tx("বেছে নেওয়ার আকার","Selected size")+'</span><input id="tseSizeRange" type="range" min="30" max="170" value="'+selectedSize()+'"></label>'
+   +'<div class="tseRow"><button type="button" class="tseChip" id="tseDeleteSticker">'+tx("বেছে নেওয়া স্টিকার মুছুন","Delete selected sticker")+"</button></div>"
+   +'<p class="tseHint">'+tx("স্টিকারে চাপ দিলে ছবিতে বসবে। টেনে সরাতে পারবেন, একাধিক স্টিকারও দেওয়া যাবে।","Tap a sticker to add it. Drag to move it; you can add more than one.")+"</p>";
+ }
+ if(kind==="effects"){
+   return "<h3>"+tx("ইফেক্ট ও পেছনের রঙ","Effects & background")+"</h3>"
+   +'<div class="tseRow">'+FILTERS.map(function(f){return '<button type="button" class="tseChip'+(state.filter===f.id?" on":"")+'" data-tse-filter="'+f.id+'">'+tx(f.bn,f.en)+"</button>";}).join("")+"</div>"
+   +'<div class="tseRow">'+BGS.map(function(b){return '<button type="button" class="tseChip'+(state.bg===b.id?" on":"")+'" data-tse-bg="'+b.id+'">'+tx(b.bn,b.en)+"</button>";}).join("")+"</div>";
+ }
+ if(kind==="music"){
+   return "<h3>"+tx("নিজের তৈরি সুর","Original tunes")+"</h3>"
+   +'<div class="tseRow">'+MUSIC.map(function(m){return '<button type="button" class="tseChip'+(state.music===m.id?" on":"")+'" data-tse-music="'+m.id+'">'+tx(m.bn,m.en)+"</button>";}).join("")+"</div>"
+   +'<p class="tseHint">'+tx("এগুলো ওয়েবসাইটের নিজের তৈরি ছোট সুর, কারো কপিরাইট করা গান নয়। স্টোরি খুললে সুর বাজবে।","These are short original tunes made for this website, not copyrighted songs. The tune plays when the story opens.")+"</p>";
+ }
+ if(kind==="photo"){
+   return "<h3>"+tx("ছবি সাজান","Arrange photo")+"</h3>"
+   +'<div class="tseRow">'
+   +'<button type="button" class="tseChip'+(state.imgMode==="fit"?" on":"")+'" data-tse-imgmode="fit">'+tx("পুরো ছবি","Fit photo")+"</button>"
+   +'<button type="button" class="tseChip'+(state.imgMode==="fill"?" on":"")+'" data-tse-imgmode="fill">'+tx("পর্দা ভরে","Fill screen")+"</button>"
+   +'<button type="button" class="tseChip" id="tseImgReset">'+tx("আগের জায়গায়","Reset")+"</button></div>"
+   +'<label class="tseRangeRow"><span>'+tx("বড়-ছোট","Zoom")+'</span><input id="tseZoomRange" type="range" min="55" max="220" value="'+Math.round(state.imgScale*100)+'"></label>'
+   +'<label class="tseRangeRow"><span>'+tx("ঘোরান","Rotate")+'</span><input id="tseRotateRange" type="range" min="-45" max="45" value="'+state.imgRot+'"></label>'
+   +'<p class="tseHint">'+tx("ছবিটা টেনে সরাতে পারবেন।","Drag the photo to move it.")+"</p>";
+ }
+ if(kind==="more"){
+   return "<h3>"+tx("আরো অপশন","More options")+"</h3>"
+   +'<div class="tseRow">'
+   +'<button type="button" class="tseChip" id="tseClearText">'+tx("লেখা মুছুন","Remove text")+"</button>"
+   +'<button type="button" class="tseChip" id="tseClearStickers">'+tx("সব স্টিকার মুছুন","Remove stickers")+"</button>"
+   +'<button type="button" class="tseChip" id="tseResetAll">'+tx("সব আগের মতো","Reset all")+"</button></div>";
+ }
+ return "";
+}
+function showPanel(kind){
+ currentPanel=(currentPanel===kind)?"":kind;
+ panel.classList.toggle("on",!!currentPanel);
+ panel.innerHTML=currentPanel?panelHtml(currentPanel):"";
+ paint();bindPanel();
+ if(currentPanel==="text"){
+   var input=panel.querySelector("#tseTextInput");
+   if(input)setTimeout(function(){input.focus();},60);
+ }
+}
+function refreshPanel(){
+ if(!currentPanel)return;
+ panel.innerHTML=panelHtml(currentPanel);bindPanel();
+}
+function bindPanel(){
+ var input=panel.querySelector("#tseTextInput");
+ if(input)input.oninput=function(){state.text=input.value;state.selected="text";paint();};
+ panel.querySelectorAll("[data-tse-color]").forEach(function(b){b.onclick=function(){state.color=b.getAttribute("data-tse-color");state.selected="text";paint();refreshPanel();};});
+ panel.querySelectorAll("[data-tse-textbg]").forEach(function(b){b.onclick=function(){state.textBg=b.getAttribute("data-tse-textbg");paint();refreshPanel();};});
+ panel.querySelectorAll("[data-tse-textpos]").forEach(function(b){b.onclick=function(){state.textY=parseFloat(b.getAttribute("data-tse-textpos"));state.textX=.5;state.selected="text";paint();};});
+ panel.querySelectorAll("[data-tse-emoji]").forEach(function(b){b.onclick=function(){
+   var n=state.stickers.length;
+   state.stickers.push({emoji:b.getAttribute("data-tse-emoji"),x:.5+((n%3)-1)*.14,y:.42+Math.floor(n/3)*.13,size:88});
+   state.selected=state.stickers.length-1;paint();refreshPanel();
+ };});
+ panel.querySelectorAll("[data-tse-filter]").forEach(function(b){b.onclick=function(){state.filter=b.getAttribute("data-tse-filter");paint();refreshPanel();};});
+ panel.querySelectorAll("[data-tse-bg]").forEach(function(b){b.onclick=function(){state.bg=b.getAttribute("data-tse-bg");paint();refreshPanel();};});
+ panel.querySelectorAll("[data-tse-music]").forEach(function(b){b.onclick=function(){
+   state.music=b.getAttribute("data-tse-music");refreshPanel();
+   if(state.music==="none")stopMusic();else playMusic(state.music);
+ };});
+ panel.querySelectorAll("[data-tse-imgmode]").forEach(function(b){b.onclick=function(){state.imgMode=b.getAttribute("data-tse-imgmode");paint();refreshPanel();};});
+ var size=panel.querySelector("#tseSizeRange");
+ if(size)size.oninput=function(){setSelectedSize(parseInt(size.value,10));};
+ var zoom=panel.querySelector("#tseZoomRange");
+ if(zoom)zoom.oninput=function(){state.imgScale=parseInt(zoom.value,10)/100;paint();};
+ var rot=panel.querySelector("#tseRotateRange");
+ if(rot)rot.oninput=function(){state.imgRot=parseInt(rot.value,10);paint();};
+ var del=panel.querySelector("#tseDeleteSticker");
+ if(del)del.onclick=function(){
+   if(typeof state.selected==="number"){state.stickers.splice(state.selected,1);state.selected="text";paint();refreshPanel();}
+   else toast(tx("আগে একটা স্টিকার বেছে নিন।","Select a sticker first."));
+ };
+ var reset=panel.querySelector("#tseImgReset");
+ if(reset)reset.onclick=function(){state.imgScale=1;state.imgRot=0;state.imgX=.5;state.imgY=.5;paint();refreshPanel();};
+ var ct=panel.querySelector("#tseClearText");
+ if(ct)ct.onclick=function(){state.text="";paint();};
+ var cs=panel.querySelector("#tseClearStickers");
+ if(cs)cs.onclick=function(){state.stickers=[];state.selected="text";paint();};
+ var ra=panel.querySelector("#tseResetAll");
+ if(ra)ra.onclick=function(){
+   var file=state.file,url=state.url;state=freshState(file,url);stopMusic();paint();refreshPanel();
+ };
+}
+/* টেনে সরানো: লেখা, স্টিকার ও ছবি */
+var drag=null;
+stage.addEventListener("pointerdown",function(ev){
+ if(ev.target.closest("#tseTools"))return;
+ var ov=ev.target.closest(".tseOverlay");
+ var r=stage.getBoundingClientRect();
+ if(ov){
+   state.selected=ov.dataset.kind==="text"?"text":parseInt(ov.dataset.index,10);
+   drag={kind:ov.dataset.kind,index:state.selected};
+ }else{
+   drag={kind:"image"};
+ }
+ drag.dx=ev.clientX-(drag.kind==="text"?state.textX*r.width:
+   drag.kind==="sticker"?state.stickers[drag.index].x*r.width:state.imgX*r.width);
+ drag.dy=ev.clientY-(drag.kind==="text"?state.textY*r.height:
+   drag.kind==="sticker"?state.stickers[drag.index].y*r.height:state.imgY*r.height);
+ stage.setPointerCapture(ev.pointerId);
+ paint();
+ ev.preventDefault();
+});
+stage.addEventListener("pointermove",function(ev){
+ if(!drag)return;
+ var r=stage.getBoundingClientRect();
+ var x=Math.min(.96,Math.max(.04,(ev.clientX-drag.dx)/r.width));
+ var y=Math.min(.96,Math.max(.04,(ev.clientY-drag.dy)/r.height));
+ if(drag.kind==="text"){state.textX=x;state.textY=y;}
+ else if(drag.kind==="sticker"&&state.stickers[drag.index]){state.stickers[drag.index].x=x;state.stickers[drag.index].y=y;}
+ else{state.imgX=x;state.imgY=y;}
+ paint();
+});
+["pointerup","pointercancel"].forEach(function(name){
+ stage.addEventListener(name,function(){drag=null;});
+});
+root.querySelectorAll("[data-tse-tool]").forEach(function(btn){
+ btn.onclick=function(){
+   var kind=btn.getAttribute("data-tse-tool");
+   if(kind==="back"){closeEditor();return;}
+   showPanel(kind);
+ };
+});
+function closeEditor(){
+ stopMusic();
+ root.classList.remove("on");
+ document.body.style.overflow="";
+ currentPanel="";panel.classList.remove("on");panel.innerHTML="";
+ if(state&&state.url)URL.revokeObjectURL(state.url);
+ state=null;busy=false;
+ root.querySelector("#tsePublish").disabled=false;
+ root.querySelector("#tsePublishArrow").disabled=false;
+}
+new MutationObserver(function(){
+ if(!root.classList.contains("on")&&state){
+   stopMusic();document.body.style.overflow="";
+   if(state.url)URL.revokeObjectURL(state.url);
+   state=null;currentPanel="";
+ }
+}).observe(root,{attributes:true,attributeFilter:["class"]});
+window.addEventListener("resize",function(){if(root.classList.contains("on"))fitStage();});
+function openEditor(file){
+ var url=URL.createObjectURL(file);
+ state=freshState(file,url);currentPanel="";
+ img.src=url;bgImg.src=url;
+ root.classList.add("on");
+ document.body.style.overflow="hidden";
+ img.onload=function(){fitStage();};
+ fitStage();
+}
+function pickStory(){
+ var t=T(),me=t&&t.getUser?t.getUser():null;
+ if(!me){location.hash="#/account";return;}
+ var inp=document.createElement("input");
+ inp.type="file";inp.accept="image/jpeg,image/png,image/webp";
+ inp.onchange=function(){
+   var f=inp.files&&inp.files[0];if(!f)return;
+   var err=t.photoFileError?t.photoFileError(f):"";
+   if(err){toast(err);return;}
+   openEditor(f);
+ };
+ inp.click();
+}
+document.addEventListener("click",function(ev){
+ var add=ev.target.closest?ev.target.closest("#storyAddBtn"):null;
+ if(!add)return;
+ ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+ pickStory();
+},true);
+/* নিজের তৈরি সুর: WebAudio দিয়ে বাজে, কোনো গানের ফাইল নয় */
+var audioCtx=null,musicTimer=null,musicNodes=[];
+function stopMusic(){
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+ musicNodes.forEach(function(n){try{n.stop();}catch(e){}});
+ musicNodes=[];
+}
+function playMusic(id){
+ stopMusic();
+ var m=MUSIC.filter(function(x){return x.id===id;})[0];
+ if(!m||!m.notes.length)return;
+ try{
+   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+   if(audioCtx.state==="suspended")audioCtx.resume();
+ }catch(e){return;}
+ var i=0;
+ function note(){
+   if(!audioCtx)return;
+   var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+   osc.type=m.type;osc.frequency.value=m.notes[i%m.notes.length];i++;
+   var now=audioCtx.currentTime;
+   gain.gain.setValueAtTime(0.0001,now);
+   gain.gain.exponentialRampToValueAtTime(0.045,now+0.04);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+m.step/1000*0.92);
+   osc.connect(gain);gain.connect(audioCtx.destination);
+   osc.start(now);osc.stop(now+m.step/1000);
+   musicNodes.push(osc);
+   osc.onended=function(){musicNodes=musicNodes.filter(function(n){return n!==osc;});};
+ }
+ note();musicTimer=setInterval(note,m.step);
+}
+document.addEventListener("pointerdown",function(){
+ if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+},true);
+/* স্টোরি দেখার সময় সুরের চিহ্ন পড়ে বাজানো, চিহ্নটা লুকানো */
+var viewerMusicId="";
+function scanViewerMusic(){
+ var v=document.getElementById("tamtaStoryViewer");
+ if(!v||!v.classList.contains("on")){
+   if(viewerMusicId){viewerMusicId="";stopMusic();}
+   return;
+ }
+ var cap=v.querySelector(".svCaption"),id="";
+ if(cap){
+   var m=/\[\[tamta-music:(calm|morning|festive)\]\]/.exec(cap.textContent||"");
+   if(m){id=m[1];cap.textContent=(cap.textContent||"").replace(m[0],"").trim();
+     if(!cap.textContent)cap.style.display="none";}
+ }
+ if(id!==viewerMusicId){
+   viewerMusicId=id;
+   if(id)playMusic(id);else if(!root.classList.contains("on"))stopMusic();
+ }
+}
+new MutationObserver(scanViewerMusic).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+/* ছবির উপর লেখা-স্টিকার বসিয়ে চূড়ান্ত ছবি বানানো */
+function wrapLines(ctx,text,maxW){
+ var out=[];
+ text.split("\n").forEach(function(part){
+   var words=part.split(/\s+/).filter(Boolean),line="";
+   if(!words.length){out.push("");return;}
+   words.forEach(function(word){
+     var test=line?line+" "+word:word;
+     if(ctx.measureText(test).width<=maxW||!line)line=test;
+     else{out.push(line);line=word;}
+   });
+   if(line)out.push(line);
+ });
+ return out;
+}
+function roundRect(ctx,x,y,w,h,r){
+ ctx.beginPath();
+ ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+ ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function renderStoryFile(){
+ return new Promise(function(resolve,reject){
+   var W=720,H=1280,cv=document.createElement("canvas");
+   cv.width=W;cv.height=H;
+   var ctx=cv.getContext("2d");
+   var bg=bgCss(state.bg);
+   if(bg){
+     var grad=ctx.createLinearGradient(0,0,0,H);
+     if(state.bg==="sky"){grad.addColorStop(0,"#BFE3FF");grad.addColorStop(.58,"#1877F2");grad.addColorStop(1,"#0B2A5B");}
+     else if(state.bg==="sunset"){grad.addColorStop(0,"#FFE3A3");grad.addColorStop(.55,"#FF7A59");grad.addColorStop(1,"#5B1B4D");}
+     else if(state.bg==="green"){grad.addColorStop(0,"#D9F99D");grad.addColorStop(.58,"#31A24C");grad.addColorStop(1,"#123B24");}
+     else{grad.addColorStop(0,"#2B2D5C");grad.addColorStop(.62,"#111827");grad.addColorStop(1,"#000000");}
+     ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+   }else{
+     ctx.save();
+     ctx.filter="blur(26px) brightness(.72) "+(filterCss(state.filter)==="none"?"":filterCss(state.filter));
+     var br=Math.max(W/img.naturalWidth,H/img.naturalHeight)*1.12;
+     ctx.drawImage(img,(W-img.naturalWidth*br)/2,(H-img.naturalHeight*br)/2,img.naturalWidth*br,img.naturalHeight*br);
+     ctx.restore();
+   }
+   var b=imageBox(W,H);
+   ctx.save();
+   ctx.translate(b.x,b.y);ctx.rotate(state.imgRot*Math.PI/180);
+   ctx.filter=filterCss(state.filter);
+   ctx.drawImage(img,-b.w/2,-b.h/2,b.w,b.h);
+   ctx.restore();
+   if(state.text.trim()){
+     ctx.save();
+     ctx.font='800 '+state.textSize+'px "Tiro Bangla",sans-serif';
+     ctx.textAlign="center";ctx.textBaseline="middle";
+     var lines=wrapLines(ctx,state.text.trim(),W*.84);
+     var lh=state.textSize*1.25,total=lh*lines.length;
+     var maxLine=Math.max.apply(null,lines.map(function(l){return ctx.measureText(l).width;}));
+     var cx=state.textX*W,cy=state.textY*H;
+     if(state.textBg!=="shadow"){
+       ctx.fillStyle=state.textBg==="dark"?"rgba(0,0,0,.68)":
+         state.textBg==="light"?"rgba(255,255,255,.92)":state.color;
+       roundRect(ctx,cx-maxLine/2-18,cy-total/2-12,maxLine+36,total+24,20);ctx.fill();
+     }else{
+       ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=10;ctx.shadowOffsetY=3;
+     }
+     ctx.fillStyle=state.textBg==="color"&&(state.color==="#FFFFFF"||state.color==="#FFD60A")?"#000000":state.color;
+     lines.forEach(function(line,i){ctx.fillText(line,cx,cy-total/2+lh*(i+.5));});
+     ctx.restore();
+   }
+   state.stickers.forEach(function(st){
+     ctx.save();
+     ctx.font=st.size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+     ctx.textAlign="center";ctx.textBaseline="middle";
+     ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=6;ctx.shadowOffsetY=3;
+     ctx.fillText(st.emoji,st.x*W,st.y*H);
+     ctx.restore();
+   });
+   cv.toBlob(function(blob){
+     if(!blob){reject(new Error("render failed"));return;}
+     resolve(new File([blob],"tamta-story.jpg",{type:"image/jpeg"}));
+   },"image/jpeg",0.9);
+ });
+}
+function publish(){
+ if(busy||!state)return;
+ var t=T(),me=t&&t.getUser?t.getUser():null;
+ if(!me){closeEditor();location.hash="#/account";return;}
+ busy=true;stopMusic();
+ var pub=root.querySelector("#tsePublish"),arrow=root.querySelector("#tsePublishArrow");
+ pub.disabled=true;arrow.disabled=true;
+ pub.querySelector("span").textContent=tx("প্রকাশ হচ্ছে…","Publishing…");
+ renderStoryFile().then(function(file){
+   return t.uploadPhoto(file,"story");
+ }).then(function(url){
+   if(!url)throw new Error("upload");
+   var caption=state.music!=="none"?"[[tamta-music:"+state.music+"]]":"";
+   return t.sb.from("stories").insert({owner_id:me.id,photo_url:url,caption:caption})
+     .select("id,status");
+ }).then(function(res){
+   if(res.error)throw res.error;
+   var approved=res.data&&res.data[0]&&res.data[0].status==="approved";
+   closeEditor();
+   toast(approved?tx("স্টোরি প্রকাশ হয়েছে, ২৪ ঘণ্টা থাকবে।","Story published for 24 hours.")
+     :tx("স্টোরি জমা হয়েছে, অনুমোদনের পর দেখা যাবে।","Story submitted; it will show after approval."));
+   if(window.__tamtaLoadStories)window.__tamtaLoadStories();
+ }).catch(function(err){
+   busy=false;pub.disabled=false;arrow.disabled=false;
+   pub.querySelector("span").textContent=tx("আপনার স্টোরি","Your story");
+   var msg=String((err&&err.message)||"");
+   toast(/does not exist|schema cache|PGRST20|42P01|42703/i.test(msg)
+     ?tx("স্টোরি চালু করতে সুপার অ্যাডমিনকে social-features-setup.sql ফাইলটি Supabase-এ একবার Run দিতে হবে।","The super admin needs to run social-features-setup.sql once in Supabase to enable stories.")
+     :tx("স্টোরি দেওয়া যায়নি। আবার চেষ্টা করুন।","Could not post story. Please try again."));
+ });
+}
+root.querySelector("#tsePublish").onclick=publish;
+root.querySelector("#tsePublishArrow").onclick=publish;
+root.querySelector("#tseAudience").onclick=function(){
+ toast(tx("স্টোরি সবার জন্য প্রকাশ হবে; সাধারণ সদস্যের স্টোরি অনুমোদনের পর দেখা যাবে।","Stories are for everyone; member stories show after approval."));
+};
+})();
+</script>
+
 </body>
 </html>
