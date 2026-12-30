@@ -1002,8 +1002,6 @@ html[data-theme="dark"] .svcCard{background:var(--surface);color:#F2EEE3;border-
 html[data-theme="dark"] .svcCard.alt{background:var(--surface2)}
 .svcCard svg{width:38px;height:38px}
 .svcCard.red svg{color:#D92626}
-.newsHead{display:flex;align-items:center;gap:12px}
-.newsHead h2{flex:1}
 .moreLink{font-weight:700;color:var(--gold2)}
 .folderTitle{margin:26px 0 10px;font-size:19px;color:var(--navy)}
 html[data-theme="dark"] .folderTitle{color:var(--gold)}
@@ -1546,9 +1544,6 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <div class="btns"><a class="btn btnGold" href="#/blood">সব অনুরোধ ও রক্তদাতা দেখুন</a></div>
 </div>
 
-<div class="secHead newsHead"><h2>সর্বশেষ খবর</h2><a class="moreLink" href="#/news">আরও দেখুন</a></div>
-<div style="display:grid;gap:16px" id="homeVillageNews"></div>
-<div style="display:grid;gap:16px;margin-top:16px" id="homeNews"></div>
 
 
 
@@ -1644,6 +1639,11 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <div class="notice" id="villageNewsMsg">গ্রামের খবর লোড হচ্ছে…</div>
 <div style="display:grid;gap:16px" id="villageNewsList"></div>
 <div style="height:18px"></div>
+<div class="secHead" style="margin-top:18px"><h2 style="font-size:clamp(20px,3vw,24px)">সর্বশেষ খবর</h2><p>যাচাই করা সংবাদ ও আপডেট।</p></div>
+<input class="search" id="newsSearch" type="search" placeholder="সংবাদ খুঁজুন…" aria-label="সংবাদ খুঁজুন">
+<div style="height:18px"></div>
+<div style="display:grid;gap:16px" id="newsList"></div>
+<div class="empty" id="newsEmpty" style="display:none">এই খোঁজে কোনো সংবাদ পাওয়া যায়নি।</div>
 <details class="card"><summary>গ্রামের খবর পাঠান</summary><div class="body">
 <p>খবর পাঠাতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। অনুমোদনের পর প্রকাশ হবে। সত্য তথ্যই পাঠান।</p>
 <label for="newsTitle">খবরের শিরোনাম *</label><input id="newsTitle">
@@ -1655,11 +1655,6 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <div class="formMsg" id="newsMsg"></div>
 <button class="btn btnGold" id="newsSubmit" type="button">খবর জমা দিন</button>
 </div></details>
-<div class="secHead"><h2 style="font-size:clamp(20px,3vw,24px)">যাচাই করা সংবাদ ও আপডেট</h2></div>
-<input class="search" id="newsSearch" type="search" placeholder="সংবাদ খুঁজুন…" aria-label="সংবাদ খুঁজুন">
-<div style="height:18px"></div>
-<div style="display:grid;gap:16px" id="newsList"></div>
-<div class="empty" id="newsEmpty" style="display:none">এই খোঁজে কোনো সংবাদ পাওয়া যায়নি।</div>
 <div class="secHead" id="clb-news"><h2>CLB News</h2></div>
 <div class="clbCard">
 <div class="clbLogo"><img src="data:image/webp;base64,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" alt="CLB News লোগো" loading="lazy" decoding="async" width="132" height="132"></div>
@@ -3118,7 +3113,6 @@ function renderNews(){
 }
 document.getElementById('newsSearch').addEventListener('input',renderNews);
 renderNews();
-document.getElementById('homeNews').innerHTML=NEWS.slice(0,2).map((n,i)=>newsCard(n,i)).join('');
 
 const GOVT=[
 ["<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='11' r='2'/><path d='M5.5 17c.7-1.6 6.3-1.6 7 0M14 9h4M14 13h4'/></svg>","জাতীয় পরিচয়পত্র (NID)","services.nidw.gov.bd — তথ্য দেখা, সংশোধন ও অনলাইন কপি","https://services.nidw.gov.bd/"],
@@ -6127,8 +6121,8 @@ route();
     if (btn) villageNewsDetail(btn.getAttribute("data-village-news"));
   });
   function loadVillageNews(){
-    var listBox = $("villageNewsList"), msg = $("villageNewsMsg"), homeBox = $("homeVillageNews");
-    if (!listBox && !homeBox) return;
+    var listBox = $("villageNewsList"), msg = $("villageNewsMsg");
+    if (!listBox) return;
     if (!sb) {
       if (msg) msg.textContent = DB_OFF_MSG;
       return;
@@ -6141,7 +6135,6 @@ route();
         if (res.error) {
           if (msg) msg.textContent = isMissingTable(res.error) ? SETUP_MSG : DB_OFF_MSG;
           if (listBox) listBox.innerHTML = "";
-          if (homeBox) homeBox.innerHTML = "";
           return;
         }
         var rows = res.data || [];
@@ -6150,12 +6143,10 @@ route();
         if (!rows.length) {
           if (msg) msg.textContent = "গ্রামের খবর এখনো প্রকাশ হয়নি। নিচের ফর্মে খবর পাঠান।";
           if (listBox) listBox.innerHTML = "";
-          if (homeBox) homeBox.innerHTML = "";
           return;
         }
         if (msg) msg.innerHTML = "<b>" + bnNum(rows.length) + "</b>টি গ্রামের খবর প্রকাশিত হয়েছে।";
         if (listBox) listBox.innerHTML = rows.map(villageNewsCard).join("");
-        if (homeBox) homeBox.innerHTML = rows.slice(0, 3).map(villageNewsCard).join("");
       }).catch(function(){
         if (msg) msg.textContent = DB_OFF_MSG;
       });
