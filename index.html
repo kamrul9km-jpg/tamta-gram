@@ -9880,7 +9880,7 @@ function renderNotificationsPage(){
           var prof=T.profileOf(n.actor_id)||{};
           var nm=prof.full_name||t("গ্রামের সদস্য","Village member");
           return '<button type="button" class="notifItem'+(n.is_read?"":" unread")+'" data-notif="'+esc(n.id)
-            +'" data-type="'+esc(n.type)+'" data-post="'+esc(n.post_id||"")+'" data-actor="'+esc(n.actor_id)+'">'
+            +'" data-type="'+esc(n.type)+'" data-post="'+esc(n.post_id||"")+'" data-comment="'+esc(n.comment_id||"")+'" data-actor="'+esc(n.actor_id)+'">'
             +T.avatarHtml(n.actor_id,nm,"avatar48")
             +"<span><span>"+esc(notifText(n,nm))+"</span>"+T.verifiedTickHtml(n.actor_id)
             +"<small>"+esc(T.bnRelative(n.created_at))+"</small></span></button>";
@@ -9889,11 +9889,12 @@ function renderNotificationsPage(){
         body.querySelectorAll("[data-notif]").forEach(function(b){
           b.onclick=function(){
             var id=b.getAttribute("data-notif"),type=b.getAttribute("data-type"),
-                post=b.getAttribute("data-post"),actor=b.getAttribute("data-actor");
+                post=b.getAttribute("data-post"),actor=b.getAttribute("data-actor"),comment=b.getAttribute("data-comment");
             sb.from("user_notifications").update({is_read:true}).eq("id",id).then(loadUnread);
             if(type==="story_reaction"){ location.hash="#/home"; setTimeout(function(){ var ix=stories.findIndex(function(x){return me&&x.owner_id===me.id;}); if(ix>=0) openStory(ix); },600); }
             else if(type==="follow") location.hash="#/profile?id="+actor;
             else if(type==="message") openThread(actor);
+            else if(post&&(type==="comment"||type==="reply"||type==="mention")){ location.hash="#/chobighor?post="+post; setTimeout(function(){ if(window.__tamtaOpenComments)window.__tamtaOpenComments(post,comment); },450); }
             else if(post) location.hash="#/chobighor?post="+post;
           };
         });
@@ -13477,6 +13478,225 @@ function queueScan(){clearTimeout(scanTimer);scanTimer=setTimeout(scan,120);}
 new MutationObserver(queueScan).observe(document.body,{childList:true,subtree:true});
 setInterval(scan,2500);
 scan();
+})();
+</script>
+
+<!-- 2026-12-30: ক্লিন ডিজাইন, আলাদা কমেন্ট বক্স, নোটিফিকেশন গন্তব্য -->
+<style id="tamta-clean-v1">
+:root{--tc-blue:#1877F2;--tc-red:#D92D20;--tc-radius:12px}
+body{font-size:15px;line-height:1.5}
+h1{font-size:24px}h2{font-size:20px}h3{font-size:16px}
+small,.chobiAuthorMeta,.chobiMeta{font-size:13px}
+.utilbar{display:none!important}
+.topbar #langBtn,.topbar #adminHeadBtn,.topbar #themeBtn,.topbar #tamtaChatBtn{display:none!important}
+.brandTop,.brandTag{display:none!important}
+.brandMain{font-size:17px!important;white-space:nowrap}
+.topbar{gap:8px!important;padding:8px 0!important}
+.topbar .iconBtn,.topbar .authHeaderBtn{min-width:40px;min-height:40px}
+.chobiCard,.card,.notifItem{border-radius:var(--tc-radius)!important}
+.chobiCard{box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
+.btn,.btnGold,.btnApprove{min-height:40px;border-radius:10px}
+.btnGold,.btnApprove{background:var(--tc-blue)!important;color:#fff!important;border-color:var(--tc-blue)!important}
+.notifItem.unread{border-color:var(--border)!important;background:var(--surface2)!important}
+#tamtaPushPageCard{display:none!important}
+.chobiComments{display:none!important}
+#tcSheetWrap{position:fixed;inset:0;z-index:5000;display:none}
+#tcSheetWrap.on{display:block}
+#tcSheetBg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#tcSheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);height:min(88dvh,760px);background:var(--surface,#fff);color:var(--text,#000);border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 32px rgba(0,0,0,.3)}
+@media(min-width:700px){#tcSheet{bottom:24px;border-radius:18px}}
+#tcHead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border,#ddd)}
+#tcHead b{font-size:16px;flex:1}
+#tcClose{width:40px;height:40px;border:0;border-radius:50%;background:var(--surface2,#f0f2f5);color:inherit;font-size:20px;cursor:pointer}
+#tcPost{padding:10px 14px;border-bottom:1px solid var(--border,#ddd);font-size:14px}
+#tcPost img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px}
+#tcList{flex:1;overflow-y:auto;padding:12px 14px}
+.tcComment{display:flex;gap:8px;margin:0 0 14px}
+.tcComment.tcReply{margin-left:44px}
+.tcBubble{background:var(--surface2,#f0f2f5);border-radius:14px;padding:8px 12px;max-width:100%}
+.tcBubble b{font-size:13px}
+.tcBubble p{margin:2px 0;font-size:15px;overflow-wrap:anywhere}
+.tcActions{display:flex;gap:14px;font-size:13px;color:var(--muted,#65676b);padding:3px 12px 0}
+.tcActions button{border:0;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:2px 0}
+.tcActions button.liked{color:var(--tc-red)}
+.tcHi .tcBubble{outline:2px solid var(--tc-blue);background:rgba(24,119,242,.12)}
+#tcForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border,#ddd);background:var(--surface,#fff)}
+#tcInput{flex:1;min-height:42px;border:1px solid var(--border,#ccd0d5);border-radius:999px;padding:9px 14px;font:inherit;background:var(--surface2,#f0f2f5);color:inherit}
+#tcSend{min-height:42px;border:0;border-radius:999px;padding:0 18px;background:var(--tc-blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#tcMsg{padding:0 14px 8px;font-size:13px;color:var(--tc-red)}
+.tcReplyTo{display:none;padding:8px 14px 0;font-size:13px;color:var(--muted,#65676b)}
+.tcReplyTo.on{display:block}
+.tcReplyTo button{border:0;background:none;color:var(--tc-blue);font:inherit;font-weight:700;cursor:pointer}
+</style>
+<script>
+(function(){
+"use strict";
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function T(){return window.__tamta;}
+function en(){try{return localStorage.getItem("tamta-lang")==="en";}catch(e){return false;}}
+function tx(bn,enTxt){return en()?enTxt:bn;}
+/* বাইরের লিংক নিরাপদে খুলবে */
+document.addEventListener("click",function(ev){
+ var a=ev.target.closest?ev.target.closest('a[target="_blank"]'):null;
+ if(a){a.rel="noopener noreferrer";}
+},true);
+/* নোটিফিকেশন পাতার অপ্রয়োজনীয় কার্ড সরানো */
+function cleanNotif(){
+ var c=document.getElementById("tamtaPushPageCard"); if(c)c.remove();
+}
+new MutationObserver(cleanNotif).observe(document.body,{childList:true,subtree:true});
+cleanNotif();
+
+var wrap=document.createElement("div"); wrap.id="tcSheetWrap";
+wrap.innerHTML='<div id="tcSheetBg"></div><div id="tcSheet" role="dialog" aria-modal="true" aria-label="মন্তব্য">'
+ +'<div id="tcHead"><b>'+tx("মন্তব্য","Comments")+'</b><button id="tcClose" type="button" aria-label="বন্ধ করুন">×</button></div>'
+ +'<div id="tcPost"></div><div id="tcList"></div>'
+ +'<div class="tcReplyTo" id="tcReplyTo"></div><div id="tcMsg" aria-live="polite"></div>'
+ +'<form id="tcForm"><input id="tcInput" maxlength="300" autocomplete="off" placeholder="'+tx("মন্তব্য লিখুন…","Write a comment…")+'" aria-label="মন্তব্য লিখুন">'
+ +'<button id="tcSend" type="submit">'+tx("পাঠান","Send")+'</button></form></div>';
+document.body.appendChild(wrap);
+var postId=null,parentId=null,highlightId=null,rows=[];
+function closeSheet(){wrap.classList.remove("on");document.body.style.overflow="";}
+document.getElementById("tcClose").onclick=closeSheet;
+document.getElementById("tcSheetBg").onclick=closeSheet;
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+
+function postSummary(id){
+ var card=document.getElementById("chobi-"+id)||document.getElementById("home-chobi-"+id);
+ var box=document.getElementById("tcPost");
+ if(!card){box.innerHTML="";return;}
+ var name=card.querySelector(".chobiAuthorName");
+ var cap=card.querySelector(".chobiCaption");
+ var img=card.querySelector(".chobiImg");
+ box.innerHTML=(name?'<b>'+esc(name.textContent)+'</b>':"")
+  +(cap?'<div>'+esc(cap.textContent)+'</div>':"")
+  +(img&&img.src?'<img src="'+esc(img.src)+'" alt="">':"");
+}
+function commentHtml(c,isReply){
+ var t=T(),prof=t&&t.profileOf?t.profileOf(c.owner_id):null;
+ var nm=(prof&&prof.full_name)||c.author_name||tx("গ্রামের সদস্য","Village member");
+ var me=t&&t.getUser?t.getUser():null;
+ var acts='<span>'+esc(t&&t.bnRelative?t.bnRelative(c.created_at):"")+'</span>'
+  +'<button type="button" data-tc-like="'+esc(c.id)+'" class="'+(c._liked?"liked":"")+'">'+tx("লাইক","Like")+(c._likes?" · "+esc(t.bnNum(c._likes)):"")+'</button>'
+  +'<button type="button" data-tc-reply="'+esc(c.id)+'" data-name="'+esc(nm)+'">'+tx("রিপ্লাই","Reply")+'</button>'
+  +(me&&c.owner_id===me.id?'<button type="button" data-tc-del="'+esc(c.id)+'">'+tx("মুছুন","Delete")+'</button>':"");
+ return '<div class="tcComment'+(isReply?" tcReply":"")+(highlightId===c.id?" tcHi":"")+'" id="tc-c-'+esc(c.id)+'">'
+  +(t&&t.avatarHtml?t.avatarHtml(c.owner_id,nm,isReply?"avatar28":"avatar36"):"")
+  +'<div style="min-width:0"><div class="tcBubble"><b>'+esc(nm)+'</b>'
+  +(t&&t.verifiedTickHtml?t.verifiedTickHtml(c.owner_id):"")
+  +'<p>'+esc(c.body)+'</p></div><div class="tcActions">'+acts+'</div></div></div>';
+}
+function render(){
+ var list=document.getElementById("tcList");
+ var byId={}; rows.forEach(function(c){byId[c.id]=c;});
+ var tops=rows.filter(function(c){return !c.parent_id||!byId[c.parent_id];});
+ var reps={};
+ rows.forEach(function(c){
+  if(c.parent_id&&byId[c.parent_id]){
+   var top=byId[c.parent_id].parent_id&&byId[byId[c.parent_id].parent_id]?byId[c.parent_id].parent_id:c.parent_id;
+   (reps[top]=reps[top]||[]).push(c);
+  }
+ });
+ list.innerHTML=tops.length?tops.map(function(c){
+   return commentHtml(c,false)+(reps[c.id]||[]).map(function(r){return commentHtml(r,true);}).join("");
+ }).join(""):'<p>'+tx("এখনো মন্তব্য নেই। প্রথম মন্তব্যটি আপনিই লিখুন।","No comments yet. Be the first to comment.")+'</p>';
+ if(highlightId){
+  var el=document.getElementById("tc-c-"+highlightId);
+  if(el)setTimeout(function(){el.scrollIntoView({block:"center",behavior:"smooth"});},80);
+ }
+}
+function load(){
+ var t=T(),list=document.getElementById("tcList");
+ if(!t||!t.sb){list.innerHTML="<p>"+tx("লোড করা যায়নি।","Could not load.")+"</p>";return;}
+ list.innerHTML="<p>"+tx("মন্তব্য লোড হচ্ছে…","Loading comments…")+"</p>";
+ function fetchC(withParent){
+  var cols="id,post_id,owner_id,author_name,body,is_hidden,created_at"+(withParent?",parent_id":"");
+  return t.sb.from("photo_comments").select(cols).eq("post_id",postId)
+   .order("created_at",{ascending:true}).limit(300);
+ }
+ fetchC(true).then(function(res){
+  if(res.error&&/parent_id|schema cache/i.test(String(res.error.message||"")))return fetchC(false);
+  return res;
+ }).then(function(res){
+  if(res.error){list.innerHTML="<p>"+tx("মন্তব্য লোড করা যায়নি।","Could not load comments.")+"</p>";return;}
+  var me=t.getUser?t.getUser():null;
+  rows=(res.data||[]).filter(function(c){
+   return !c.is_hidden||(t.isReviewer&&t.isReviewer())||(me&&c.owner_id===me.id);
+  });
+  var ids=rows.map(function(c){return c.id;});
+  var likes=ids.length?t.sb.from("photo_comment_likes").select("comment_id,user_id").in("comment_id",ids).limit(5000):Promise.resolve({data:[]});
+  return Promise.all([t.fetchPublicProfiles(rows.map(function(c){return c.owner_id;})),Promise.resolve(likes).catch(function(){return{data:[]};})])
+   .then(function(r){
+    var counts={},mine={};
+    ((r[1]&&r[1].data)||[]).forEach(function(l){counts[l.comment_id]=(counts[l.comment_id]||0)+1;if(me&&l.user_id===me.id)mine[l.comment_id]=true;});
+    rows.forEach(function(c){c._likes=counts[c.id]||0;c._liked=!!mine[c.id];});
+    render();
+   });
+ }).catch(function(){list.innerHTML="<p>"+tx("মন্তব্য লোড করা যায়নি।","Could not load comments.")+"</p>";});
+}
+function openComments(id,commentId){
+ postId=id;highlightId=commentId||null;parentId=null;
+ document.getElementById("tcReplyTo").className="tcReplyTo";
+ document.getElementById("tcMsg").textContent="";
+ wrap.classList.add("on");document.body.style.overflow="hidden";
+ postSummary(id);load();
+}
+window.__tamtaOpenComments=openComments;
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest?ev.target.closest("[data-chobi-comments]"):null;
+ if(b){ev.preventDefault();ev.stopPropagation();openComments(b.getAttribute("data-chobi-comments"),null);}
+},true);
+wrap.addEventListener("click",function(ev){
+ var t=T(),me=t&&t.getUser?t.getUser():null;
+ var like=ev.target.closest?ev.target.closest("[data-tc-like]"):null;
+ var reply=ev.target.closest?ev.target.closest("[data-tc-reply]"):null;
+ var del=ev.target.closest?ev.target.closest("[data-tc-del]"):null;
+ if(like){
+  if(!me){closeSheet();location.hash="#/account";return;}
+  var id=like.getAttribute("data-tc-like");
+  var c=rows.filter(function(x){return x.id===id;})[0];
+  var req=c&&c._liked
+   ?t.sb.from("photo_comment_likes").delete().eq("comment_id",id).eq("user_id",me.id)
+   :t.sb.from("photo_comment_likes").insert({comment_id:id,user_id:me.id});
+  req.then(function(res){if(!res.error)load();});
+ }
+ if(reply){
+  if(!me){closeSheet();location.hash="#/account";return;}
+  parentId=reply.getAttribute("data-tc-reply");
+  var box=document.getElementById("tcReplyTo");
+  box.className="tcReplyTo on";
+  box.innerHTML=esc(tx("রিপ্লাই দিচ্ছেন: ","Replying to: ")+reply.getAttribute("data-name"))
+   +' <button type="button" id="tcReplyCancel">'+tx("বাতিল","Cancel")+'</button>';
+  document.getElementById("tcReplyCancel").onclick=function(){parentId=null;box.className="tcReplyTo";};
+  document.getElementById("tcInput").focus();
+ }
+ if(del){
+  if(!window.confirm(tx("আপনার মন্তব্যটি মুছে ফেলবেন?","Delete your comment?")))return;
+  t.sb.from("photo_comments").delete().eq("id",del.getAttribute("data-tc-del"))
+   .then(function(res){if(!res.error){load();if(t.loadChobighor)t.loadChobighor();}});
+ }
+});
+document.getElementById("tcForm").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ var t=T(),me=t&&t.getUser?t.getUser():null;
+ var input=document.getElementById("tcInput"),msg=document.getElementById("tcMsg");
+ var body=input.value.trim();
+ if(!me){closeSheet();location.hash="#/account";return;}
+ if(body.length<2){msg.textContent=tx("মন্তব্য লিখুন।","Write a comment.");return;}
+ if(/(https?:\/\/|www\.)/i.test(body)){msg.textContent=tx("মন্তব্যে লিংক দেওয়া যাবে না।","Links are not allowed in comments.");return;}
+ if(body.replace(/[^0-9০-৯]/g,"").length>=9){msg.textContent=tx("মন্তব্যে ফোন নম্বর দেওয়া যাবে না।","Phone numbers are not allowed in comments.");return;}
+ var btn=document.getElementById("tcSend");btn.disabled=true;msg.textContent="";
+ var row={post_id:postId,owner_id:me.id,body:body};
+ if(parentId)row.parent_id=parentId;
+ t.sb.from("photo_comments").insert(row).select("id").then(function(res){
+  btn.disabled=false;
+  if(res.error){msg.textContent=tx("মন্তব্য পাঠানো যায়নি। আবার চেষ্টা করুন।","Could not send. Please try again.");return;}
+  input.value="";parentId=null;
+  document.getElementById("tcReplyTo").className="tcReplyTo";
+  highlightId=res.data&&res.data[0]?res.data[0].id:null;
+  load();if(t.loadChobighor)t.loadChobighor();
+ }).catch(function(){btn.disabled=false;msg.textContent=tx("মন্তব্য পাঠানো যায়নি।","Could not send.");});
+});
 })();
 </script>
 
