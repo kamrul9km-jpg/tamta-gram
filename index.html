@@ -13912,6 +13912,7 @@ new MutationObserver(function(){
 </script>
 
 <!-- 2026-12-30: Facebook-ধাঁচের স্টোরি এডিটর — লেখা, রঙ, স্টিকার, ইফেক্ট, নিজের তৈরি সুর -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Baloo+Da+2:wght@700;800&family=Galada&family=Hind+Siliguri:wght@600;700&family=Noto+Serif+Bengali:wght@700;800&family=Tiro+Bangla&display=swap">
 <style id="tamta-story-editor-style">
 #tamtaStoryEditor{position:fixed;inset:0;z-index:5800;display:none;background:#101114;color:#fff;font-family:inherit}
 #tamtaStoryEditor.on{display:flex;flex-direction:column}
@@ -13965,7 +13966,22 @@ function tx(bn,enTxt){return en()?enTxt:bn;}
 function esc(s){var t=T();return t&&t.esc?t.esc(s):String(s==null?"":s);}
 function toast(m){if(window.toast)window.toast(m);}
 var COLORS=["#FFFFFF","#000000","#FFD60A","#FF5C8A","#E41E3F","#1877F2","#31A24C","#8A3FFC","#FF8A00"];
-var EMOJIS=["❤️","😍","😂","😮","😢","😡","👍","✌️","🔥","⭐","🎉","🌙","☀️","🌸","🌿","🕌","🤲","🇧🇩","📸","💚","💛","✨","👏","🙏","😎","🥰","🌧️","⚽"];
+var EMOJI_CATS=[
+ {id:"faces",bn:"মুখ",en:"Faces",items:"😀 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 😇 🙂 🙃 😉 😌 😴 🤤 😷 🤒 🤕 🥳 😢 😭 😱 😡 🤬 😳 🥺 🤔 🤨 😐 🙄 😬 🤐 🤫 🫡 🫠 🥹 😤 😈 👻 💀 🤖 🎃"},
+ {id:"love",bn:"ভালোবাসা",en:"Love",items:"❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ♥️ 😻 💋 🌹 💐 🌸 🌺 🌻 🌼 🌷 🥀 🍫 🎁 💍 👑 ✨ ⭐ 🌟 💫 🔥 🎉 🎊 🎈"},
+ {id:"nature",bn:"প্রকৃতি",en:"Nature",items:"🌿 🍀 🌱 🌳 🌴 🌵 🌾 🍂 🍁 🌙 ☀️ ⛅ 🌧️ ⛈️ 🌩️ ❄️ ☃️ 🌈 🌊 🔥 💧 🌍 🌎 🌏 🐦 🦋 🐝 🐠 🐢 🐇 🐈 🐕 🐄 🐐 🐓 🦆 🦉 🦜 🌸 🌺 🌻"},
+ {id:"food",bn:"খাবার",en:"Food",items:"🍚 🍛 🍲 🥘 🍞 🥐 🍰 🎂 🍦 🍧 🍩 🍪 🍫 🍬 🍭 ☕ 🍵 🥤 🧃 🍎 🍌 🍇 🍉 🍊 🍋 🍍 🥭 🍓 🥥 🌽 🥕 🍅 🥒 🧅 🧄 🌶️ 🐟 🍗 🥚 🧀"},
+ {id:"life",bn:"জীবন",en:"Life",items:"🕌 🤲 📿 📖 📚 ✏️ 📝 🎓 🏫 🏠 🏡 🚗 🚌 🚲 🏍️ ✈️ 🚤 ⚽ 🏏 🏸 🎾 🏆 🥇 🎤 🎧 🎵 🎶 📸 📱 💻 ⌚ 💡 🔑 🛍️ 💰 💳 🧺 🌾 🚜 🏥 💊 ❤️‍🩹"},
+ {id:"symbols",bn:"চিহ্ন",en:"Symbols",items:"👍 👎 👏 🙏 🤲 💪 ✌️ 🤞 👌 🤏 👉 👈 👆 👇 ☝️ ✋ 🤚 🖐️ 👋 🤝 ✍️ 💯 ✅ ❌ ⚠️ ❓ ❗ 💤 💬 💭 🔔 📣 📌 📍 ⏰ 📅 ♻️ 🇧🇩 🏳️ 🚩 🎌"}
+];
+var FONTS=[
+ {id:"tiro",bn:"টাইরো বাংলা",en:"Tiro Bangla",family:"Tiro Bangla",weight:400},
+ {id:"hind",bn:"হিন্দ শিলিগুড়ি",en:"Hind Siliguri",family:"Hind Siliguri",weight:700},
+ {id:"noto",bn:"নোটো সেরিফ",en:"Noto Serif",family:"Noto Serif Bengali",weight:800},
+ {id:"baloo",bn:"বালু দা",en:"Baloo Da",family:"Baloo Da 2",weight:800},
+ {id:"galada",bn:"গালাদা",en:"Galada",family:"Galada",weight:400},
+ {id:"anek",bn:"অনেক বাংলা",en:"Anek Bangla",family:"Anek Bangla",weight:800}
+];
 var FILTERS=[
  {id:"none",bn:"সাধারণ",en:"Normal",css:"none"},
  {id:"vivid",bn:"উজ্জ্বল",en:"Vivid",css:"saturate(1.45) contrast(1.08)"},
@@ -14017,12 +14033,14 @@ var stage=root.querySelector("#tseStage"),bgImg=root.querySelector("#tseBgImg"),
  panel=root.querySelector("#tsePanel");
 var state=null,currentPanel="",busy=false;
 function freshState(file,url){
- return {file:file,url:url,text:"",color:"#FFFFFF",textBg:"shadow",textSize:54,
+ return {file:file,url:url,text:"",color:"#FFFFFF",textBg:"shadow",textSize:54,font:"tiro",emojiCat:"faces",
   textX:.5,textY:.72,stickers:[],selected:"text",filter:"none",bg:"photo",
   music:"none",imgMode:"fit",imgScale:1,imgRot:0,imgX:.5,imgY:.5};
 }
 function filterCss(id){var f=FILTERS.filter(function(x){return x.id===id;})[0];return f?f.css:"none";}
 function bgCss(id){var b=BGS.filter(function(x){return x.id===id;})[0];return b?b.css:"";}
+function fontById(id){return FONTS.filter(function(x){return x.id===id;})[0]||FONTS[0];}
+function emojiCatById(id){return EMOJI_CATS.filter(function(x){return x.id===id;})[0]||EMOJI_CATS[0];}
 function fitStage(){
  var wrap=root.querySelector("#tseStageWrap"),r=wrap.getBoundingClientRect();
  var w=Math.min(r.width-16,(r.height-16)*9/16,430);
@@ -14059,6 +14077,8 @@ function paint(){
    txEl.id="tseText";txEl.textContent=state.text;
    txEl.style.left=(state.textX*100)+"%";txEl.style.top=(state.textY*100)+"%";
    txEl.style.fontSize=(state.textSize*W/720)+"px";
+   txEl.style.fontFamily='"'+fontById(state.font).family+'",sans-serif';
+   txEl.style.fontWeight=fontById(state.font).weight;
    txEl.style.color=state.color;
    if(state.textBg==="dark"){txEl.style.background="rgba(0,0,0,.68)";txEl.style.textShadow="none";}
    else if(state.textBg==="light"){txEl.style.background="rgba(255,255,255,.92)";txEl.style.textShadow="none";}
@@ -14093,6 +14113,8 @@ function panelHtml(kind){
  if(kind==="text"){
    return "<h3>"+tx("লেখা যোগ করুন","Add text")+"</h3>"
    +'<textarea id="tseTextInput" maxlength="120" placeholder="'+tx("এখানে লিখুন…","Write here…")+'">'+esc(state.text)+"</textarea>"
+   +'<p class="tseHint"><strong>'+tx("ফন্ট বেছে নিন","Choose a font")+'</strong></p>'
+   +'<div class="tseRow">'+FONTS.map(function(f){return '<button type="button" class="tseChip'+(state.font===f.id?" on":"")+'" data-tse-font="'+f.id+'" style="font-family:\''+f.family+'\',sans-serif;font-weight:'+f.weight+'">'+tx(f.bn,f.en)+"</button>";}).join("")+"</div>"
    +'<div class="tseRow">'+COLORS.map(function(c){return '<button type="button" class="tseSwatch'+(state.color===c?" on":"")+'" data-tse-color="'+c+'" style="background:'+c+'" aria-label="'+tx("রঙ","Colour")+'"></button>';}).join("")+"</div>"
    +'<div class="tseRow">'
    +[["shadow",tx("ছায়া","Shadow")],["dark",tx("কালো বাক্স","Dark box")],["light",tx("সাদা বাক্স","Light box")],["color",tx("রঙিন বাক্স","Colour box")]].map(function(x){
@@ -14105,7 +14127,8 @@ function panelHtml(kind){
  }
  if(kind==="sticker"){
    return "<h3>"+tx("স্টিকার ও ইমোজি","Stickers & emoji")+"</h3>"
-   +'<div class="tseEmojiGrid">'+EMOJIS.map(function(e){return '<button type="button" class="tseEmojiBtn" data-tse-emoji="'+e+'">'+e+"</button>";}).join("")+"</div>"
+   +'<div class="tseRow">'+EMOJI_CATS.map(function(c){return '<button type="button" class="tseChip'+(state.emojiCat===c.id?" on":"")+'" data-tse-emojicat="'+c.id+'">'+tx(c.bn,c.en)+"</button>";}).join("")+"</div>"
+   +'<div class="tseEmojiGrid">'+emojiCatById(state.emojiCat).items.split(" ").map(function(e){return '<button type="button" class="tseEmojiBtn" data-tse-emoji="'+e+'">'+e+"</button>";}).join("")+"</div>"
    +'<label class="tseRangeRow"><span>'+tx("বেছে নেওয়ার আকার","Selected size")+'</span><input id="tseSizeRange" type="range" min="30" max="170" value="'+selectedSize()+'"></label>'
    +'<div class="tseRow"><button type="button" class="tseChip" id="tseDeleteSticker">'+tx("বেছে নেওয়া স্টিকার মুছুন","Delete selected sticker")+"</button></div>"
    +'<p class="tseHint">'+tx("স্টিকারে চাপ দিলে ছবিতে বসবে। টেনে সরাতে পারবেন, একাধিক স্টিকারও দেওয়া যাবে।","Tap a sticker to add it. Drag to move it; you can add more than one.")+"</p>";
@@ -14137,6 +14160,11 @@ function panelHtml(kind){
    +'<button type="button" class="tseChip" id="tseClearStickers">'+tx("সব স্টিকার মুছুন","Remove stickers")+"</button>"
    +'<button type="button" class="tseChip" id="tseResetAll">'+tx("সব আগের মতো","Reset all")+"</button></div>";
  }
+ if(kind==="audience"){
+   return "<h3>"+tx("কারা দেখতে পাবেন","Who can see it")+"</h3>"
+   +'<p class="tseHint">'+tx("স্টোরি সবার জন্য প্রকাশ হবে এবং ২৪ ঘণ্টা থাকবে। সাধারণ সদস্যের স্টোরি অনুমোদনের পর দেখা যাবে; অ্যাডমিন ও সুপার অ্যাডমিনের স্টোরি সরাসরি প্রকাশ হবে।","The story is for everyone and stays for 24 hours. Member stories show after approval; admin and super-admin stories publish directly.")+"</p>"
+   +'<div class="tseRow"><button type="button" class="tseChip on" id="tseAudienceOk">'+tx("বুঝেছি","Got it")+"</button></div>";
+ }
  return "";
 }
 function showPanel(kind){
@@ -14156,6 +14184,15 @@ function refreshPanel(){
 function bindPanel(){
  var input=panel.querySelector("#tseTextInput");
  if(input)input.oninput=function(){state.text=input.value;state.selected="text";paint();};
+ panel.querySelectorAll("[data-tse-font]").forEach(function(b){b.onclick=function(){
+   state.font=b.getAttribute("data-tse-font");state.selected="text";
+   var f=fontById(state.font);
+   if(document.fonts&&document.fonts.load)document.fonts.load(f.weight+' 54px "'+f.family+'"',state.text||"টামটা").then(paint).catch(paint);
+   paint();refreshPanel();
+ };});
+ panel.querySelectorAll("[data-tse-emojicat]").forEach(function(b){b.onclick=function(){state.emojiCat=b.getAttribute("data-tse-emojicat");refreshPanel();};});
+ var audienceOk=panel.querySelector("#tseAudienceOk");
+ if(audienceOk)audienceOk.onclick=function(){showPanel("audience");};
  panel.querySelectorAll("[data-tse-color]").forEach(function(b){b.onclick=function(){state.color=b.getAttribute("data-tse-color");state.selected="text";paint();refreshPanel();};});
  panel.querySelectorAll("[data-tse-textbg]").forEach(function(b){b.onclick=function(){state.textBg=b.getAttribute("data-tse-textbg");paint();refreshPanel();};});
  panel.querySelectorAll("[data-tse-textpos]").forEach(function(b){b.onclick=function(){state.textY=parseFloat(b.getAttribute("data-tse-textpos"));state.textX=.5;state.selected="text";paint();};});
@@ -14354,7 +14391,11 @@ function roundRect(ctx,x,y,w,h,r){
  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 function renderStoryFile(){
- return new Promise(function(resolve,reject){
+ var f=fontById(state.font);
+ var ready=(document.fonts&&document.fonts.load)
+   ?document.fonts.load(f.weight+' '+state.textSize+'px "'+f.family+'"',state.text||"টামটা").catch(function(){return[];})
+   :Promise.resolve();
+ return ready.then(function(){return new Promise(function(resolve,reject){
    var W=720,H=1280,cv=document.createElement("canvas");
    cv.width=W;cv.height=H;
    var ctx=cv.getContext("2d");
@@ -14381,7 +14422,7 @@ function renderStoryFile(){
    ctx.restore();
    if(state.text.trim()){
      ctx.save();
-     ctx.font='800 '+state.textSize+'px "Tiro Bangla",sans-serif';
+     ctx.font=f.weight+' '+state.textSize+'px "'+f.family+'",sans-serif';
      ctx.textAlign="center";ctx.textBaseline="middle";
      var lines=wrapLines(ctx,state.text.trim(),W*.84);
      var lh=state.textSize*1.25,total=lh*lines.length;
@@ -14410,7 +14451,7 @@ function renderStoryFile(){
      if(!blob){reject(new Error("render failed"));return;}
      resolve(new File([blob],"tamta-story.jpg",{type:"image/jpeg"}));
    },"image/jpeg",0.9);
- });
+ });});
 }
 function publish(){
  if(busy||!state)return;
@@ -14445,9 +14486,7 @@ function publish(){
 }
 root.querySelector("#tsePublish").onclick=publish;
 root.querySelector("#tsePublishArrow").onclick=publish;
-root.querySelector("#tseAudience").onclick=function(){
- toast(tx("স্টোরি সবার জন্য প্রকাশ হবে; সাধারণ সদস্যের স্টোরি অনুমোদনের পর দেখা যাবে।","Stories are for everyone; member stories show after approval."));
-};
+root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
 })();
 </script>
 
