@@ -13232,5 +13232,253 @@ window.addEventListener("hashchange",function(){if(drawer.classList.contains("on
 })();
 </script>
 
+
+<!-- পোস্ট রিয়্যাকশন (✌️ বিজয়সহ) ও লম্বা লেখায় আরো দেখুন -->
+<style id="tamta-reactions-style">
+#tamtaReactBar{position:fixed;z-index:9000;display:none;align-items:flex-end;gap:2px;padding:8px 10px;border-radius:999px;background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--border,rgba(127,127,127,.35));box-shadow:0 14px 38px rgba(0,0,0,.28)}
+#tamtaReactBar.on{display:flex}
+#tamtaReactBar button{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 5px;border-radius:14px;color:inherit;font:inherit}
+#tamtaReactBar button .rxEmoji{font-size:30px;line-height:1.15;transition:transform .15s}
+#tamtaReactBar button:hover .rxEmoji,#tamtaReactBar button:focus-visible .rxEmoji{transform:scale(1.28) translateY(-3px)}
+#tamtaReactBar button .rxName{font-size:10.5px;font-weight:700;opacity:.85;white-space:nowrap}
+#tamtaReactBar button.mine{background:rgba(24,119,242,.14)}
+.reactSummary{display:flex;align-items:center;gap:6px;padding:8px 2px 0;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;background:none;border:0;font-family:inherit;text-align:left}
+.reactSummary .rxTop{font-size:16px;letter-spacing:-3px;padding-right:3px}
+.igBtn .rxMine{font-size:23px;line-height:1}
+.seeMoreBtn{background:none;border:0;padding:0 0 0 4px;color:#1877F2;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+html[data-theme="dark"] .seeMoreBtn{color:#6CB2FF}
+.chobiCaption .seeMoreBtn{font-size:.95em}
+</style>
+<script id="tamta-reactions">
+(function(){
+"use strict";
+var REACTIONS=[
+ {key:"love",emoji:"\u2764\uFE0F",bn:"ভালোবাসা",en:"Love"},
+ {key:"victory",emoji:"\u270C\uFE0F",bn:"বিজয়",en:"Victory"},
+ {key:"haha",emoji:"\uD83D\uDE06",bn:"হাসি",en:"Haha"},
+ {key:"wow",emoji:"\uD83D\uDE2E",bn:"অবাক",en:"Wow"},
+ {key:"sad",emoji:"\uD83D\uDE22",bn:"দুঃখ",en:"Sad"},
+ {key:"angry",emoji:"\uD83D\uDE21",bn:"রাগ",en:"Angry"}
+];
+var BYKEY={};REACTIONS.forEach(function(r){BYKEY[r.key]=r;});
+function norm(k){return k==="like"?"victory":(BYKEY[k]?k:"love");}
+function lang(){try{return localStorage.getItem("tamta-lang")==="en"?"en":"bn";}catch(e){return "bn";}}
+function t(bn,en){return lang()==="en"?en:bn;}
+function bnNum(n){var T=window.__tamta;if(T&&T.bnNum)return T.bnNum(n);return String(n);}
+function T(){return window.__tamta||null;}
+function sb(){var x=T();return x?x.sb:null;}
+function me(){var x=T();return x&&x.getUser?x.getUser():null;}
+var state={},known={},pending={},lastUserId="__init__";
+var bar=document.createElement("div");bar.id="tamtaReactBar";bar.setAttribute("role","menu");
+bar.setAttribute("aria-label","রিয়্যাকশন বেছে নিন");document.body.appendChild(bar);
+var barPostId=null,suppressClickUntil=0,pressTimer=null,hoverTimer=null;
+function heartSvg(filled){
+ return "<svg viewBox='0 0 24 24' width='26' height='26' fill='"+(filled?"currentColor":"none")+"' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 20s-7-4.3-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 11C19 15.7 12 20 12 20z'/></svg>";
+}
+function st(id){if(!state[id])state[id]={counts:{},total:0,mine:null};return state[id];}
+function paintPost(id){
+ var s=st(id);
+ document.querySelectorAll('[data-chobi-like="'+id+'"]').forEach(function(b){
+  b.classList.toggle("liked",!!s.mine);
+  b.setAttribute("aria-pressed",s.mine?"true":"false");
+  var label=s.mine?t(BYKEY[s.mine].bn,BYKEY[s.mine].en):t("ভালোবাসা","Love");
+  b.setAttribute("aria-label",label);
+  b.title=t("চাপ দিলে ভালোবাসা, চাপ ধরে রাখলে সব রিয়্যাক্ট","Tap for Love, press and hold for all reactions");
+  b.innerHTML=(s.mine?'<span class="rxMine" aria-hidden="true">'+BYKEY[s.mine].emoji+"</span>":heartSvg(false))
+   +'<span class="igCount">'+bnNum(s.total)+"</span>";
+  var card=b.closest(".chobiCard");if(!card)return;
+  var actions=b.closest(".igActions");if(!actions)return;
+  var sum=card.querySelector('.reactSummary[data-rx-summary="'+id+'"]');
+  if(!s.total){if(sum)sum.remove();return;}
+  if(!sum){
+   sum=document.createElement("button");sum.type="button";sum.className="reactSummary";
+   sum.setAttribute("data-rx-summary",id);sum.setAttribute("data-no-i18n","");
+   actions.parentNode.insertBefore(sum,actions);
+  }
+  var top=REACTIONS.filter(function(r){return s.counts[r.key];})
+   .sort(function(a,b2){return s.counts[b2.key]-s.counts[a.key];}).slice(0,3);
+  if(sum.getAttribute("data-open")==="1"){
+   sum.innerHTML=REACTIONS.filter(function(r){return s.counts[r.key];})
+    .map(function(r){return r.emoji+" "+bnNum(s.counts[r.key]);}).join(" &nbsp;·&nbsp; ");
+  }else{
+   sum.innerHTML='<span class="rxTop">'+top.map(function(r){return r.emoji;}).join("")+"</span><span>"
+    +bnNum(s.total)+" "+t("টি রিয়্যাক্ট","reactions")+"</span>";
+  }
+ });
+}
+function paintAll(){Object.keys(state).forEach(paintPost);}
+function fetchIds(ids){
+ var db=sb();if(!db||!ids.length)return;
+ ids.forEach(function(id){pending[id]=true;});
+ function apply(rows){
+  ids.forEach(function(id){state[id]={counts:{},total:0,mine:null};known[id]=true;delete pending[id];});
+  var u=me();
+  (rows||[]).forEach(function(l){
+   var s=st(l.post_id),k=norm(l.reaction);
+   s.counts[k]=(s.counts[k]||0)+1;s.total++;
+   if(u&&l.user_id===u.id)s.mine=k;
+  });
+  ids.forEach(paintPost);
+ }
+ db.from("photo_likes").select("post_id,user_id,reaction").in("post_id",ids).limit(5000)
+ .then(function(res){
+  if(res.error){
+   return db.from("photo_likes").select("post_id,user_id").in("post_id",ids).limit(5000)
+    .then(function(r2){apply(r2.data||[]);});
+  }
+  apply(res.data||[]);
+ }).catch(function(){ids.forEach(function(id){delete pending[id];});});
+}
+function scan(){
+ var u=me(),uid=u?u.id:"";
+ if(uid!==lastUserId){lastUserId=uid;known={};state={};}
+ var ids=[];
+ document.querySelectorAll("[data-chobi-like]").forEach(function(b){
+  var id=b.getAttribute("data-chobi-like");
+  if(id&&!known[id]&&!pending[id]&&ids.indexOf(id)===-1)ids.push(id);
+  else if(id&&known[id])paintPost(id);
+ });
+ if(ids.length)fetchIds(ids.slice(0,60));
+ seeMoreScan();
+}
+/* ---- লম্বা লেখা: আরো দেখুন / See more ---- */
+var fullText=new WeakMap();
+function seeMoreScan(){
+ document.querySelectorAll(".chobiCard .chobiCaption:not([data-seemore]),.chobiCard .chobiTextPost>div:first-child:not([data-seemore])")
+ .forEach(function(el){
+  var txt=(el.textContent||"").trim();
+  el.setAttribute("data-seemore","1");
+  if(txt.length<=220&&(txt.match(/\n/g)||[]).length<5)return;
+  var cut=txt.slice(0,180),sp=cut.lastIndexOf(" ");
+  if(sp>120)cut=cut.slice(0,sp);
+  fullText.set(el,{full:txt,short:cut});
+  renderSeeMore(el,false);
+ });
+}
+function renderSeeMore(el,open){
+ var d=fullText.get(el);if(!d)return;
+ el.textContent=open?d.full:d.short+"\u2026";
+ var btn=document.createElement("button");
+ btn.type="button";btn.className="seeMoreBtn";btn.setAttribute("data-seemore-btn",open?"1":"0");
+ btn.setAttribute("data-no-i18n","");btn.setAttribute("aria-expanded",open?"true":"false");
+ btn.textContent=open?t("কম দেখুন","See less"):t("আরো দেখুন","See more");
+ el.appendChild(btn);
+}
+/* ---- রিয়্যাক্ট বার ---- */
+function openBar(btn,id){
+ barPostId=id;var s=st(id);
+ bar.innerHTML=REACTIONS.map(function(r){
+  return '<button type="button" role="menuitem" data-rx-pick="'+r.key+'" class="'+(s.mine===r.key?"mine":"")
+   +'" aria-label="'+t(r.bn,r.en)+'"><span class="rxEmoji">'+r.emoji+'</span><span class="rxName">'
+   +t(r.bn,r.en)+"</span></button>";
+ }).join("");
+ bar.classList.add("on");
+ var rect=btn.getBoundingClientRect();
+ var bw=bar.offsetWidth,bh=bar.offsetHeight;
+ var left=Math.max(8,Math.min(rect.left,window.innerWidth-bw-8));
+ var top=rect.top-bh-8;if(top<8)top=rect.bottom+8;
+ bar.style.left=left+"px";bar.style.top=top+"px";
+}
+function closeBar(){bar.classList.remove("on");barPostId=null;}
+function isVictoryBlocked(err){
+ return /check constraint|photo_likes_reaction_check|violates/i.test(String((err&&err.message)||""));
+}
+function writeReaction(id,key){
+ var db=sb(),u=me(),s=st(id);
+ if(!db||!u){location.hash="#/account";return Promise.resolve(false);}
+ var prev=s.mine;
+ function op(k){
+  if(key===null)return db.from("photo_likes").delete().eq("post_id",id).eq("user_id",u.id);
+  if(prev)return db.from("photo_likes").update({reaction:k}).eq("post_id",id).eq("user_id",u.id);
+  return db.from("photo_likes").insert({post_id:id,user_id:u.id,reaction:k});
+ }
+ return op(key).then(function(res){
+  if(res.error&&key==="victory"&&isVictoryBlocked(res.error)){
+   /* ডাটাবেসে victory মান এখনো যোগ হয়নি: like হিসেবে রেখে ✌️ দেখানো হয় */
+   return op("like");
+  }
+  return res;
+ }).then(function(res){
+  if(res&&res.error){
+   if(window.toast)toast(t("রিয়্যাক্ট দেওয়া যায়নি। আবার চেষ্টা করুন।","Could not react. Please try again."));
+   return false;
+  }
+  if(prev){s.counts[prev]=Math.max(0,(s.counts[prev]||1)-1);if(!s.counts[prev])delete s.counts[prev];s.total=Math.max(0,s.total-1);}
+  s.mine=key;
+  if(key){s.counts[key]=(s.counts[key]||0)+1;s.total++;}
+  known[id]=true;paintPost(id);return true;
+ }).catch(function(){
+  if(window.toast)toast(t("রিয়্যাক্ট দেওয়া যায়নি। আবার চেষ্টা করুন।","Could not react. Please try again."));
+  return false;
+ });
+}
+document.addEventListener("pointerdown",function(ev){
+ var b=ev.target.closest?ev.target.closest("[data-chobi-like]"):null;
+ if(!b)return;
+ clearTimeout(pressTimer);
+ pressTimer=setTimeout(function(){
+  suppressClickUntil=Date.now()+700;
+  openBar(b,b.getAttribute("data-chobi-like"));
+  if(navigator.vibrate)navigator.vibrate(15);
+ },450);
+},true);
+["pointerup","pointercancel","pointerleave"].forEach(function(name){
+ document.addEventListener(name,function(){clearTimeout(pressTimer);},true);
+});
+document.addEventListener("contextmenu",function(ev){
+ if(ev.target.closest&&ev.target.closest("[data-chobi-like]"))ev.preventDefault();
+},true);
+document.addEventListener("mouseover",function(ev){
+ var b=ev.target.closest?ev.target.closest("[data-chobi-like]"):null;
+ if(!b||window.matchMedia("(hover: none)").matches)return;
+ clearTimeout(hoverTimer);
+ hoverTimer=setTimeout(function(){openBar(b,b.getAttribute("data-chobi-like"));},650);
+},true);
+document.addEventListener("click",function(ev){
+ var tEl=ev.target;
+ if(!tEl.closest)return;
+ var sm=tEl.closest("[data-seemore-btn]");
+ if(sm){
+  ev.preventDefault();ev.stopPropagation();
+  renderSeeMore(sm.parentNode,sm.getAttribute("data-seemore-btn")!=="1");
+  return;
+ }
+ var pick=tEl.closest("[data-rx-pick]");
+ if(pick&&barPostId){
+  ev.preventDefault();ev.stopPropagation();
+  var id=barPostId,key=pick.getAttribute("data-rx-pick");
+  closeBar();
+  writeReaction(id,st(id).mine===key?null:key);
+  return;
+ }
+ var sum=tEl.closest("[data-rx-summary]");
+ if(sum){
+  ev.preventDefault();ev.stopPropagation();
+  sum.setAttribute("data-open",sum.getAttribute("data-open")==="1"?"0":"1");
+  paintPost(sum.getAttribute("data-rx-summary"));
+  return;
+ }
+ var like=tEl.closest("[data-chobi-like]");
+ if(like){
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+  if(Date.now()<suppressClickUntil)return;
+  closeBar();
+  var lid=like.getAttribute("data-chobi-like");
+  if(!me()){location.hash="#/account";return;}
+  writeReaction(lid,st(lid).mine?null:"love");
+  return;
+ }
+ if(!tEl.closest("#tamtaReactBar"))closeBar();
+},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeBar();});
+window.addEventListener("scroll",function(){if(bar.classList.contains("on"))closeBar();},{passive:true});
+var scanTimer=null;
+function queueScan(){clearTimeout(scanTimer);scanTimer=setTimeout(scan,120);}
+new MutationObserver(queueScan).observe(document.body,{childList:true,subtree:true});
+setInterval(scan,2500);
+scan();
+})();
+</script>
+
 </body>
 </html>
