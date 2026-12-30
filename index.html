@@ -9872,7 +9872,12 @@ function renderNotificationsPage(){
         body.innerHTML='<p class="notifPageEmpty">'+esc(isMissing(res.error)?setupMsg():t("লোড করা যায়নি।","Could not load."))+"</p>"+bellHtml();
         return;
       }
-      var rows=res.data||[];
+      var seenNotif={},rows=[];
+      (res.data||[]).forEach(function(n){
+        var k=[n.type,n.actor_id||"",n.post_id||"",n.comment_id||""].join("|");
+        if(seenNotif[k]){ seenNotif[k]._dup=(seenNotif[k]._dup||1)+1; return; }
+        seenNotif[k]=n; rows.push(n);
+      });
       T.fetchPublicProfiles(rows.map(function(n){return n.actor_id;})).then(function(){
         var h="";
         if(!rows.length) h+='<p class="notifPageEmpty">'+t("এখন নতুন কিছু নেই।","Nothing new yet.")+"</p>";
@@ -9883,7 +9888,7 @@ function renderNotificationsPage(){
             +'" data-type="'+esc(n.type)+'" data-post="'+esc(n.post_id||"")+'" data-comment="'+esc(n.comment_id||"")+'" data-actor="'+esc(n.actor_id)+'">'
             +T.avatarHtml(n.actor_id,nm,"avatar48")
             +"<span><span>"+esc(notifText(n,nm))+"</span>"+T.verifiedTickHtml(n.actor_id)
-            +"<small>"+esc(T.bnRelative(n.created_at))+"</small></span></button>";
+            +"<small>"+esc(T.bnRelative(n.created_at))+(n._dup>1?" · "+esc(T.bnNum(n._dup))+t("টি"," messages"):"")+"</small></span></button>";
         }).join("")+"</div>"+bellHtml();
         body.innerHTML=h;
         body.querySelectorAll("[data-notif]").forEach(function(b){
@@ -9892,10 +9897,11 @@ function renderNotificationsPage(){
                 post=b.getAttribute("data-post"),actor=b.getAttribute("data-actor"),comment=b.getAttribute("data-comment");
             sb.from("user_notifications").update({is_read:true}).eq("id",id).then(loadUnread);
             if(type==="story_reaction"){ location.hash="#/home"; setTimeout(function(){ var ix=stories.findIndex(function(x){return me&&x.owner_id===me.id;}); if(ix>=0) openStory(ix); },600); }
-            else if(type==="follow") location.hash="#/profile?id="+actor;
+            else if(type==="follow"||type==="friend_request") location.hash="#/profile?id="+actor;
             else if(type==="message") openThread(actor);
-            else if(post&&(type==="comment"||type==="reply"||type==="mention")){ location.hash="#/chobighor?post="+post; setTimeout(function(){ if(window.__tamtaOpenComments)window.__tamtaOpenComments(post,comment); },450); }
+            else if(post&&(type==="comment"||type==="reply"||type==="mention"||type==="comment_like")){ location.hash="#/chobighor?post="+post; setTimeout(function(){ if(window.__tamtaOpenComments)window.__tamtaOpenComments(post,comment); },450); }
             else if(post) location.hash="#/chobighor?post="+post;
+            else location.hash="#/notifications";
           };
         });
         sb.from("user_notifications").update({is_read:true})
@@ -12075,10 +12081,13 @@ footer.slimFoot .slimFootLinks a:hover{color:#fff;background:var(--accent,#0067B
     if (n.type === "message" && n.actor_id) {
       if (window.__tamtaOpenThread) window.__tamtaOpenThread(n.actor_id);
       else location.hash = "#/messages";
+    } else if (n.post_id && (n.type === "comment" || n.type === "reply" || n.type === "mention" || n.type === "comment_like")) {
+      location.hash = "#/chobighor?post=" + n.post_id;
+      setTimeout(function(){ if (window.__tamtaOpenComments) window.__tamtaOpenComments(n.post_id, n.comment_id); }, 450);
     } else if (n.post_id) {
       location.hash = "#/chobighor?post=" + n.post_id;
     } else if ((n.type === "follow" || n.type === "friend_request") && n.actor_id) {
-      location.hash = "#/people";
+      location.hash = "#/profile?id=" + n.actor_id;
     } else {
       location.hash = "#/notifications";
     }
@@ -12117,8 +12126,11 @@ footer.slimFoot .slimFootLinks a:hover{color:#fff;background:var(--accent,#0067B
           rows.forEach(function(n){ seen[n.id] = true; });
           baselineDone = true;
         } else {
+          var qKeys = {};
+          queue.forEach(function(q){ qKeys[[q.type,q.actor_id||"",q.post_id||"",q.comment_id||""].join("|")] = true; });
           rows.slice().reverse().forEach(function(n){
-            if (!seen[n.id]) { seen[n.id] = true; queue.push(n); }
+            var k = [n.type,n.actor_id||"",n.post_id||"",n.comment_id||""].join("|");
+            if (!seen[n.id]) { seen[n.id] = true; if (!qKeys[k]) { qKeys[k] = true; queue.push(n); } }
           });
           if (queue.length > 5) queue = queue.slice(queue.length - 5);
           showNext();
@@ -12922,6 +12934,8 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
     {sel:"#modal",cls:"on"},
     {sel:"#lightbox",cls:"on"},
     {sel:"#searchModal",cls:"on"},
+    {sel:"#tcSheetWrap",cls:"on"},
+    {sel:"#hamDrawer",cls:"on"},
     {sel:"#mainNav",cls:"open"}
   ];
   var stack=[]; /* {sel,cls,el,seq} — শেষেরটাই সবচেয়ে উপরের পর্দা */
@@ -12945,6 +12959,8 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
       window.closeStory();
     }else if(el&&e.cls){
       el.classList.remove(e.cls);
+      if(e.sel==="#tcSheetWrap"){ document.body.style.overflow=""; document.documentElement.style.overflow=""; }
+      if(e.sel==="#hamDrawer"){ var ov=document.getElementById("hamOverlay"); if(ov) ov.classList.remove("on"); document.body.style.overflow=""; }
       if(e.sel==="#mainNav"){
         var b=document.getElementById("menuBtn");
         if(b) b.setAttribute("aria-expanded","false");
@@ -13507,7 +13523,7 @@ small,.chobiAuthorMeta,.chobiMeta{font-size:13px}
 @media(min-width:700px){#tcSheet{bottom:24px;border-radius:18px}}
 #tcHead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border,#ddd)}
 #tcHead b{font-size:16px;flex:1}
-#tcClose{width:40px;height:40px;border:0;border-radius:50%;background:var(--surface2,#f0f2f5);color:inherit;font-size:20px;cursor:pointer}
+#tcBack,#tcClose{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--surface2,#f0f2f5);color:inherit;font-size:20px;cursor:pointer}
 #tcPost{padding:10px 14px;border-bottom:1px solid var(--border,#ddd);font-size:14px}
 #tcPost img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px}
 #tcList{flex:1;overflow-y:auto;padding:12px 14px}
@@ -13549,15 +13565,16 @@ cleanNotif();
 
 var wrap=document.createElement("div"); wrap.id="tcSheetWrap";
 wrap.innerHTML='<div id="tcSheetBg"></div><div id="tcSheet" role="dialog" aria-modal="true" aria-label="মন্তব্য">'
- +'<div id="tcHead"><b>'+tx("মন্তব্য","Comments")+'</b><button id="tcClose" type="button" aria-label="বন্ধ করুন">×</button></div>'
+ +'<div id="tcHead"><button id="tcBack" type="button" aria-label="'+tx("পেছনে যান","Go back")+'">&#8592;</button><b>'+tx("মন্তব্য","Comments")+'</b><button id="tcClose" type="button" aria-label="বন্ধ করুন">×</button></div>'
  +'<div id="tcPost"></div><div id="tcList"></div>'
  +'<div class="tcReplyTo" id="tcReplyTo"></div><div id="tcMsg" aria-live="polite"></div>'
  +'<form id="tcForm"><input id="tcInput" maxlength="300" autocomplete="off" placeholder="'+tx("মন্তব্য লিখুন…","Write a comment…")+'" aria-label="মন্তব্য লিখুন">'
  +'<button id="tcSend" type="submit">'+tx("পাঠান","Send")+'</button></form></div>';
 document.body.appendChild(wrap);
 var postId=null,parentId=null,highlightId=null,rows=[];
-function closeSheet(){wrap.classList.remove("on");document.body.style.overflow="";}
+function closeSheet(){wrap.classList.remove("on");document.body.style.overflow="";document.documentElement.style.overflow="";}
 document.getElementById("tcClose").onclick=closeSheet;
+document.getElementById("tcBack").onclick=closeSheet;
 document.getElementById("tcSheetBg").onclick=closeSheet;
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
 
@@ -13638,7 +13655,7 @@ function openComments(id,commentId){
  postId=id;highlightId=commentId||null;parentId=null;
  document.getElementById("tcReplyTo").className="tcReplyTo";
  document.getElementById("tcMsg").textContent="";
- wrap.classList.add("on");document.body.style.overflow="hidden";
+ wrap.classList.add("on");document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";
  postSummary(id);load();
 }
 window.__tamtaOpenComments=openComments;
@@ -13785,5 +13802,43 @@ inject();
 })();
 </script>
 
+
+<!-- 2026-12-30: ব্যাক বাটন, ডবল নোটিফিকেশন, স্ক্রল ওভারল্যাপ ঠিক -->
+<style id="tamta-fix-20261230">
+/* content-visibility-র ভুল উচ্চতায় কার্ড একটার উপর আরেকটা উঠত — বন্ধ */
+.chobiCard,.homeChobiItem,.notifItem,.card{content-visibility:visible!important;contain:none!important;position:relative}
+.notifList{display:grid;gap:10px}
+.notifItem{height:auto;min-height:0;overflow:visible;align-items:flex-start}
+.notifItem>span{min-width:0;overflow-wrap:anywhere}
+.chobiCard{height:auto;overflow:hidden}
+.chobiCaption,.chobiAuthorName{overflow-wrap:anywhere}
+/* কমেন্ট বক্স খোলা থাকলে পেছনের পাতা স্থির */
+#tcSheetWrap{overscroll-behavior:contain}
+#tcList{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#tcSheetBg{touch-action:none}
+.tcPostHi{outline:3px solid #1877F2!important;outline-offset:2px}
+</style>
+<script>
+(function(){
+"use strict";
+/* নোটিফিকেশন/লিংক থেকে নির্দিষ্ট পোস্টে এলে সেখানে স্ক্রল + হাইলাইট */
+var tries=0;
+function goPost(){
+  var m=/[?&]post=([0-9a-f-]{36})/i.exec(location.hash||"");
+  if(!m||location.hash.indexOf("#/chobighor")!==0)return;
+  var el=document.getElementById("chobi-"+m[1]);
+  if(el){
+    el.scrollIntoView({block:"center",behavior:"smooth"});
+    el.classList.add("tcPostHi");
+    setTimeout(function(){el.classList.remove("tcPostHi");},3500);
+    tries=0;
+  }else if(tries<12){
+    tries++;setTimeout(goPost,500);
+  }
+}
+window.addEventListener("hashchange",function(){tries=0;setTimeout(goPost,350);});
+setTimeout(goPost,600);
+})();
+</script>
 </body>
 </html>
