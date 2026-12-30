@@ -13840,5 +13840,71 @@ window.addEventListener("hashchange",function(){tries=0;setTimeout(goPost,350);}
 setTimeout(goPost,600);
 })();
 </script>
+
+<!-- 2026-12-30: একবারে একটাই পাতা, তালিকা সিরিয়ালে ফাঁক ছাড়া -->
+<style id="tamta-one-page-v1">
+.view:not(.on){display:none!important}
+body:not([data-route="home"]) footer{display:none!important}
+body:not([data-route="admin"]) .adminFab{display:none!important}
+main{min-height:70dvh}
+/* ফলোয়ার/ফলোয়িং/ফ্রেন্ড/সবার আইডি: সিরিয়াল তালিকা, মাঝে ফাঁক নয় */
+.peopleGrid{display:block!important}
+.peopleCard{flex-direction:row!important;align-items:center;gap:12px;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;padding:10px 2px;background:transparent!important}
+.peopleCard .fbCardPhotoWrap,.peopleCard .fbAvatarWrap{flex:none}
+.peoplePhoto{width:60px;height:60px;aspect-ratio:1/1;border-radius:50%;overflow:hidden}
+.peoplePhoto img{width:100%;height:100%;object-fit:cover}
+.peopleInitial{font-size:26px}
+.peopleBody{padding:0!important;gap:2px;min-width:0}
+.fbPersonRow{margin:0!important}
+.followListBox{display:block;margin-top:10px}
+.followRow{margin:0!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;padding:10px 2px!important;background:transparent!important}
+.notifList{gap:0!important}
+.notifItem{border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;background:transparent!important;padding:12px 2px!important}
+.notifItem.unread{background:var(--surface2)!important}
+.msgRow{border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;background:transparent!important}
+</style>
+<script>
+(function(){
+"use strict";
+function routeId(){
+  var id=(location.hash.replace("#/","").replace("#","")||"home").split("?")[0];
+  if(id==="gram")id="map";
+  if(!document.getElementById("view-"+id))id="home";
+  return id;
+}
+function closeOverlays(){
+  ["modal","searchModal","lightbox","tamtaLightbox","tamtaStoryViewer","tamtaChatPanel","tamtaOnboard","tamtaLoginPrompt","tamtaInstallCard","tamtaPushCard","tcSheetWrap","hamDrawer","hamOverlay","mainNav"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.classList.remove("on");el.classList.remove("open");}
+  });
+  ["tamtaChatBox","tamtaMsgDelSheet","tamtaReactBar"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.remove();
+  });
+  if(typeof window.closeStory==="function"){try{window.closeStory();}catch(e){}}
+  document.body.style.overflow="";
+  document.documentElement.style.overflow="";
+}
+function enforceOnePage(){
+  var id=routeId();
+  document.body.setAttribute("data-route",id);
+  document.querySelectorAll(".view").forEach(function(v){
+    v.classList.toggle("on",v.id==="view-"+id);
+  });
+}
+var lastHash=location.hash;
+window.addEventListener("hashchange",function(){
+  if(location.hash!==lastHash){closeOverlays();}
+  lastHash=location.hash;
+  enforceOnePage();
+});
+enforceOnePage();
+/* কোনো স্ক্রিপ্ট ভুলে দুটো পাতা চালু করলে সঙ্গে সঙ্গে ঠিক */
+new MutationObserver(function(){
+  var on=document.querySelectorAll(".view.on");
+  if(on.length!==1)enforceOnePage();
+}).observe(document.body,{attributes:true,subtree:true,attributeFilter:["class"]});
+})();
+</script>
 </body>
 </html>
