@@ -4942,13 +4942,22 @@ route();
     var card = btn.closest(".adminItem");
     if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
     if (msg) msg.textContent = word + " করা হচ্ছে…";
-    sb.from(table).update({
+    var doReview = function(payload){
+      return sb.from(table).update(payload).eq("id", id).select("id");
+    };
+    doReview({
       status: action,
       reviewed_by: currentUser.id,
       reviewed_at: new Date().toISOString()
-    }).eq("id", id).select("id").then(function(res){
+    }).then(function(res){
+      /* stories-এর মতো টেবিলে reviewed_by কলাম নেই — তখন শুধু status বদলেই অনুমোদন হবে */
+      if (res.error && /reviewed_by|reviewed_at|column|schema cache/i.test(String(res.error.message || ""))) {
+        return doReview({ status: action });
+      }
+      return res;
+    }).then(function(res){
       if (res.error || !res.data || !res.data.length) {
-        if (msg) msg.textContent = word + " হয়নি। আপনার ভূমিকা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+        if (msg) msg.textContent = word + " হয়নি। " + String((res.error && res.error.message) || "আপনার ভূমিকা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
         if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
         return;
       }
@@ -8912,7 +8921,8 @@ route();
     var rows = "";
     if (bellCounts.blood) rows += '<a class="notifRow" href="#/blood"><span>জরুরি রক্তের অনুরোধ</span><b>' + bnNum(bellCounts.blood) + "</b></a>";
     if (bellCounts.news) rows += '<a class="notifRow" href="#/news"><span>নতুন গ্রামের খবর</span><b>' + bnNum(bellCounts.news) + "</b></a>";
-    if (bellCounts.pending) rows += '<a class="notifRow" href="#/admin"><span>যাচাই বাকি তথ্য (অ্যাডমিন প্যানেল)</span><b>' + bnNum(bellCounts.pending) + "</b></a>";
+    var pendAll = bellCounts.pending || (isReviewer() ? (window.__tamtaPendingApproval || 0) : 0);
+    if (pendAll) rows += '<a class="notifRow" href="#/admin"><span>অনুমোদন বাকি (অ্যাডমিন প্যানেল)</span><b>' + bnNum(pendAll) + "</b></a>";
     if (bellCounts.requests) rows += '<a class="notifRow" href="#/admin"><span>অনুমোদনের অনুরোধ বাকি</span><b>' + bnNum(bellCounts.requests) + "</b></a>";
     try { localStorage.setItem("tamta-news-seen", new Date().toISOString()); } catch (e) {}
     bellCounts.news = 0;
@@ -9937,7 +9947,8 @@ function loadUnread(){
       if(res.error) return;
       unreadCount=res.count||0;
       var badge=$("mnNotifBadge");
-      if(badge&&unreadCount){ badge.textContent=unreadCount>99?"৯৯+":T.bnNum(unreadCount); badge.style.display=""; }
+      var tot=unreadCount+(window.__tamtaPendingApproval||0);
+      if(badge&&tot){ badge.textContent=tot>99?"৯৯+":T.bnNum(tot); badge.style.display=""; }
     }).catch(function(){});
 }
 /* নোটিফিকেশন আলাদা পাতায় (#/notifications) খুলবে, মডাল নয় */
@@ -11619,7 +11630,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    সামনে ভাসমান বাটনে যাচাই-বাকির আসল সংখ্যার লাল ব্যাজ।
    ব্যাজ হালকা count দিয়ে নিজে নিজে হালনাগাদ হয় — চেক করতে হয় না। */
 (function(){
-  var TABLES=["blood_donors","blood_requests","expatriates","residents","professionals","businesses","jobs","volunteers","lost_found","help_requests","submissions","news_posts","gallery_photos","photo_posts","photo_reports"];
+  var TABLES=["blood_donors","blood_requests","expatriates","residents","professionals","businesses","jobs","volunteers","lost_found","help_requests","submissions","news_posts","gallery_photos","photo_posts","photo_reports","stories"];
   var home=document.getElementById("adminPanelHome");
   var panel=document.getElementById("adminPanel");
   if(home&&panel)home.appendChild(panel);
@@ -11647,7 +11658,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var fab=document.getElementById("adminFab"),badge=document.getElementById("adminFabBadge"),gate=document.getElementById("adminGateMsg");
   var lastAt=0,busy=false;
   function bn(n){var T=window.__tamta;if(T&&T.bnNum)return T.bnNum(n);return String(n);}
+  var lastPendingCount=null;
   function paint(count){
+    var prevPending=lastPendingCount; lastPendingCount=count;
+    window.__tamtaPendingApproval=count||0;
+    if(prevPending!==null&&count>prevPending&&window.toast){
+      window.toast("অনুমোদন বাকি আছে — মোট "+bn(count)+"টি যাচাই বাকি। অ্যাডমিন প্যানেলে দেখুন।");
+    }
+    if(window.__tamtaCheckNotifications)window.__tamtaCheckNotifications();
     if(!fab)return;
     var T=window.__tamta,rev=T&&T.isReviewer&&T.isReviewer();
     var adm=T&&T.isAdmin&&T.isAdmin();
@@ -12206,11 +12224,11 @@ footer.slimFoot .slimFootLinks a:hover{color:#fff;background:var(--accent,#0067B
       var notif = res[0], msg = res[1];
       if (!notif.error) {
         var rows = notif.data || [];
-        setBadge("mnNotifBadge", rows.length >= 20 ? 20 : rows.length);
+        setBadge("mnNotifBadge", (rows.length >= 20 ? 20 : rows.length) + (window.__tamtaPendingApproval || 0));
         /* আসল মোট সংখ্যার জন্য আলাদা হিসাব */
         t.sb.from("user_notifications").select("id", { count: "exact", head: true })
           .eq("user_id", uid).eq("is_read", false)
-          .then(function(r){ if (!r.error && uid === meId) setBadge("mnNotifBadge", r.count || 0); })
+          .then(function(r){ if (!r.error && uid === meId) setBadge("mnNotifBadge", (r.count || 0) + (window.__tamtaPendingApproval || 0)); })
           .catch(function(){});
         if (!baselineDone) {
           rows.forEach(function(n){ seen[n.id] = true; });
