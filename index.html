@@ -1760,7 +1760,8 @@ html[data-theme="dark"] .mmMapCard path.mmDist{stroke:#0d1f15}
 <div class="secHead" style="margin-top:10px"><h2 style="font-size:clamp(20px,3vw,24px)">জরুরি রক্তের অনুরোধ</h2><p>অনুমোদিত অনুরোধগুলো এখানে আছে — কারও নম্বর প্রকাশ্যে নেই। নিজের বা পরিচিতের জন্য নিচের ফর্মে অনুরোধ জমা দিন, অ্যাডমিনের কাছে অটোমেটিক পৌঁছে যাবে।</p></div>
 <div class="notice" id="bloodReqMsg">অনুরোধের তালিকা লোড হচ্ছে…</div>
 <div class="urgentGrid" id="bloodRequestList"></div>
-<div class="secHead"><h2 style="font-size:clamp(20px,3vw,24px)">রক্তদাতা খুঁজুন</h2><p>রক্তের গ্রুপ বেছে নিন, চাইলে নাম বা পাড়া লিখে খুঁজুন।</p></div>
+<div id="bloodArchiveWrap"></div>
+<div class="secHead"><h2 style="font-size:clamp(20px,3vw,24px)">রক্তদাতা খুঁজুন</h2><p>রোগীর রক্তের গ্রুপ বেছে নিন — ওই গ্রুপের পাশাপাশি যেসব গ্রুপের রক্ত রোগীকে দেওয়া যায়, সেই দাতারাও দেখা যাবে। চাইলে নাম বা পাড়া লিখে খুঁজুন।</p></div>
 <div class="chips" id="bloodChips"></div>
 <input class="search" id="donorSearch" type="search" placeholder="দাতার নাম বা পাড়া লিখে খুঁজুন…" aria-label="রক্তদাতা খুঁজুন">
 <div class="notice" id="bloodMsg">তালিকা লোড হচ্ছে… জরুরি রক্ত লাগলে জাতীয় জরুরি নম্বর <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।</div>
@@ -3431,6 +3432,36 @@ route();
 
   // ---------- রক্তদাতা তালিকা ----------
   var currentGroup = null;
+  // রোগী কোন কোন গ্রুপের রক্ত নিতে পারবেন (compatibility)
+  var BLOOD_COMPAT = {
+    "O-": ["O-"],
+    "O+": ["O-", "O+"],
+    "A-": ["O-", "A-"],
+    "A+": ["O-", "O+", "A-", "A+"],
+    "B-": ["O-", "B-"],
+    "B+": ["O-", "O+", "B-", "B+"],
+    "AB-": ["O-", "A-", "B-", "AB-"],
+    "AB+": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"]
+  };
+  function compatibleGroups(recipient){
+    return BLOOD_COMPAT[String(recipient || "").trim().toUpperCase()] || [];
+  }
+  function canDonateTo(donorGroup, recipientGroup){
+    if (!recipientGroup) return true;
+    return compatibleGroups(recipientGroup).indexOf(
+      String(donorGroup || "").trim().toUpperCase()) >= 0;
+  }
+  function sortDonorsForRecipient(rows, recipientGroup){
+    return (rows || []).slice().sort(function(a, b){
+      var ea = a.blood_group === recipientGroup ? 0 : 1;
+      var eb = b.blood_group === recipientGroup ? 0 : 1;
+      if (ea !== eb) return ea - eb;
+      var ra = a.is_available === false ? 1 : 0;
+      var rb = b.is_available === false ? 1 : 0;
+      if (ra !== rb) return ra - rb;
+      return String(a.full_name || "").localeCompare(String(b.full_name || ""), "bn");
+    });
+  }
   function donorCard(d){
     var last = d.last_donation_date
       ? "<p>শেষ রক্তদান: " + esc(d.last_donation_date) + "</p>" : "";
@@ -3454,6 +3485,9 @@ route();
         + esc(String(d.full_name || "ট").trim().charAt(0) || "ট") + "</span>";
     return '<div class="dbCard" data-donor-search="' + esc(((d.full_name || "") + " " + (d.para || "") + " " + (d.blood_group || "")).toLowerCase()) + '"><div class="dbCardHead">' + photoHtml
       + '<div><span class="dbTag">' + esc(d.blood_group) + '</span>'
+      + (currentGroup && d.blood_group !== currentGroup
+          ? ' <span class="dbTag" style="background:#e8f5e9;color:#1b5e20">'
+            + esc(currentGroup) + ' রোগীকে দিতে পারবেন</span>' : '')
       + "<h3>" + esc(d.full_name) + "</h3></div></div>"
       + (d.para ? "<p>পাড়া / এলাকা: " + esc(d.para) + "</p>" : "")
       + last + avail
@@ -3506,32 +3540,44 @@ route();
           .select("owner_id,full_name,blood_group,para,last_donation_date,is_available,photo_url")
           .eq("status", "approved")
           .order("created_at", { ascending: false }).limit(200);
-        if (qGroup) q = q.eq("blood_group", group);
+        if (qGroup) q = q.eq("blood_group", qGroup);
         return q.then(function(r2){
           if (r2.error && isMissingPhotoColumn(r2.error)) {
             var q2 = sb.from("blood_donors")
               .select("owner_id,full_name,blood_group,para,last_donation_date,is_available")
               .eq("status", "approved")
               .order("created_at", { ascending: false }).limit(200);
-            if (qGroup) q2 = q2.eq("blood_group", group);
+            if (qGroup) q2 = q2.eq("blood_group", qGroup);
             return q2;
           }
           return r2;
         });
       });
     }
-    donorQuery().then(function(res){
+    donorQuery(null).then(function(res){
       if (res.error) { msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
-      var rows = res.data || [];
+      var allRows = res.data || [];
+      bloodStatsCache = allRows;
+      var rows = sortDonorsForRecipient(
+        allRows.filter(function(d){ return canDonateTo(d.blood_group, group); }), group);
       if (!rows.length) {
-        msg.innerHTML = (group ? "<b>" + esc(group) + "</b> গ্রুপের " : "")
+        msg.innerHTML = (group ? "<b>" + esc(group) + "</b> রোগীকে রক্ত দিতে পারবেন এমন " : "")
           + "অনুমোদিত রক্তদাতা এখনো তালিকায় নেই। জরুরি রক্ত লাগলে "
           + '<a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন, আর নিচে দাতা হিসেবে নাম লেখান।';
         box.innerHTML = "";
+        renderBloodStats(allRows);
         return;
       }
-      msg.innerHTML = (group ? "<b>" + esc(group) + "</b> গ্রুপে " : "সব গ্রুপে ")
-        + rows.length + " জন অনুমোদিত রক্তদাতা পাওয়া গেছে। নম্বর অ্যাডমিনের কাছে গোপন — রক্ত লাগলে অনুরোধ জমা দিন।";
+      var exactCount = rows.filter(function(d){ return d.blood_group === group; }).length;
+      msg.innerHTML = group
+        ? "<b>" + esc(group) + "</b> রোগীর জন্য মোট <b>" + bnNum(rows.length) + "</b> জন দাতা পাওয়া গেছে"
+          + " (একই গ্রুপ " + bnNum(exactCount) + " জন"
+          + (rows.length > exactCount
+              ? ", মিলে যাওয়া অন্য গ্রুপ " + bnNum(rows.length - exactCount) + " জন — যেমন "
+                + esc(compatibleGroups(group).filter(function(g){ return g !== group; }).join(", "))
+              : "")
+          + ")। নম্বর অ্যাডমিনের কাছে গোপন — রক্ত লাগলে অনুরোধ জমা দিন।"
+        : "সব গ্রুপে <b>" + bnNum(rows.length) + "</b> জন অনুমোদিত রক্তদাতা পাওয়া গেছে। নম্বর অ্যাডমিনের কাছে গোপন — রক্ত লাগলে অনুরোধ জমা দিন।";
       // প্রোফাইল ছবি আনা; ব্যর্থ হলেও তালিকা দেখাবে (নামের অক্ষরসহ)
       var ownerIds = rows.map(function(r){ return r.owner_id; }).filter(Boolean);
       var profReady = (typeof fetchPublicProfiles === "function" && ownerIds.length)
@@ -3548,16 +3594,7 @@ route();
         });
         box.innerHTML = shown.length ? shown.map(donorCard).join("")
           : '<p style="color:var(--muted)">এই শর্তে এখন দিতে পারবেন এমন দাতা পাওয়া যায়নি। অনুরোধ জমা দিন, অ্যাডমিন খুঁজে দেবেন।</p>';
-        renderBloodStats(group ? (bloodStatsCache || rows) : rows);
-        if (!group) bloodStatsCache = rows;
-        else if (!bloodStatsCache) {
-          donorQuery(null).then(function(r3){
-            if (!r3.error && r3.data && r3.data.length) {
-              bloodStatsCache = r3.data;
-              renderBloodStats(bloodStatsCache);
-            }
-          }).catch(function(){});
-        }
+        renderBloodStats(bloodStatsCache || allRows);
       });
     }).catch(function(){ msg.textContent = DB_OFF_MSG; box.innerHTML = ""; });
   }
@@ -6234,26 +6271,55 @@ route();
   }
 
   // ----- জরুরি রক্তের অনুরোধ তালিকা -----
+  function dhakaToday(){
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka",
+        year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  // মেয়াদ শেষ: কবে লাগবে তারিখ পেরিয়ে গেলে; তারিখ না থাকলে জমার ১৪ দিন পর
+  function bloodRequestExpired(r){
+    if (!r || r.is_fulfilled) return false;
+    if (r.is_archived) return true;
+    if (r.needed_by) return String(r.needed_by).slice(0, 10) < dhakaToday();
+    if (r.created_at) {
+      var t = new Date(r.created_at).getTime();
+      return !isNaN(t) && (Date.now() - t) > 14 * 24 * 60 * 60 * 1000;
+    }
+    return false;
+  }
   function bloodRequestCard(r){
     var urg = r.urgency || "normal";
     var done = !!r.is_fulfilled;
+    var archived = bloodRequestExpired(r);
     var mine = !!r.is_mine;
-    var canMark = !done && r.id && (mine || (window.__tamta && window.__tamta.isReviewer && window.__tamta.isReviewer()));
-    return '<div class="urgentCard"' + (done ? ' style="opacity:.82;border:2px solid #31a24c"' : "") + '>'
+    var canMark = !done && !archived && r.id && (mine || (window.__tamta && window.__tamta.isReviewer && window.__tamta.isReviewer()));
+    var canEdit = r.id && (mine || (window.__tamta && window.__tamta.isReviewer && window.__tamta.isReviewer()));
+    return '<div class="urgentCard"' + (done ? ' style="opacity:.82;border:2px solid #31a24c"'
+        : archived ? ' style="opacity:.75;border:2px dashed #9aa0a6"' : "") + '>'
       + '<span class="bloodTag">' + esc(r.blood_group) + '</span> '
       + (done
           ? '<span class="urgencyTag" style="background:#31a24c;color:#fff">✅ রক্ত পাওয়া গেছে</span>'
-          : '<span class="urgencyTag ' + esc(urg) + '">' + esc(URGENCY_BN[urg] || urg) + "</span>")
-      + "<h3>" + esc(r.blood_group) + (done ? " রক্তের ব্যবস্থা হয়েছে" : " রক্ত লাগবে — " + bnNum(r.bags_needed || 1) + " ব্যাগ") + "</h3>"
+          : archived
+            ? '<span class="urgencyTag" style="background:#5f6368;color:#fff">মেয়াদ শেষ — আর্কাইভ</span>'
+            : '<span class="urgencyTag ' + esc(urg) + '">' + esc(URGENCY_BN[urg] || urg) + "</span>")
+      + "<h3>" + esc(r.blood_group) + (done ? " রক্তের ব্যবস্থা হয়েছে"
+          : archived ? " রক্তের অনুরোধের মেয়াদ শেষ"
+          : " রক্ত লাগবে — " + bnNum(r.bags_needed || 1) + " ব্যাগ") + "</h3>"
       + "<p>হাসপাতাল / জায়গা: " + esc(r.hospital || "") + (r.location ? ", " + esc(r.location) : "") + "</p>"
       + (r.needed_by ? "<p>কবে লাগবে: " + esc(bnDate(r.needed_by)) + "</p>" : "")
       + (done
           ? "<p><b>আলহামদুলিল্লাহ, রক্ত পাওয়া গেছে / ব্যবস্থা হয়েছে।</b> আর রক্ত লাগবে না।</p>"
-          : "<p>যোগাযোগের নম্বর অ্যাডমিনের কাছে গোপন।</p>"
+          : archived
+            ? "<p><b>এই অনুরোধের মেয়াদ শেষ হয়ে আর্কাইভে গেছে।</b> এখনো রক্ত লাগলে নতুন অনুরোধ জমা দিন"
+              + (canEdit ? ", অথবা এডিট করে নতুন তারিখ বসান।" : "।") + "</p>"
+            : "<p>যোগাযোগের নম্বর অ্যাডমিনের কাছে গোপন।</p>"
             + '<button class="btn btnGold" type="button" data-donor-request="1" data-donor-name="" data-donor-group="' + esc(r.blood_group || "") + '" data-donor-para="' + esc(r.location || "") + '">অনুরোধ পাঠান</button>')
       + (canMark
           ? ' <button class="btn" type="button" data-tamta-edit="blood_requests:' + esc(r.id) + '">এডিট</button> <button class="btn" type="button" style="background:#31a24c;color:#fff" data-blood-fulfilled="' + esc(r.id) + '">✅ রক্ত পেয়েছি / ব্যবস্থা হয়েছে</button>'
-          : "")
+          : (archived && canEdit
+              ? ' <button class="btn" type="button" data-tamta-edit="blood_requests:' + esc(r.id) + '">এডিট করে নতুন তারিখ দিন</button>'
+              : ""))
       + "</div>";
   }
   function loadBloodRequests(){
@@ -6292,26 +6358,40 @@ route();
         }
         var rank = { critical: 0, urgent: 1, normal: 2 };
         var rows = (res.data || []).slice().sort(function(a, b){
+          var aa = bloodRequestExpired(a), ab = bloodRequestExpired(b);
+          if (aa !== ab) return aa ? 1 : -1;
           if (!!a.is_fulfilled !== !!b.is_fulfilled) return a.is_fulfilled ? 1 : -1;
           var d = (rank[a.urgency] == null ? 2 : rank[a.urgency])
                 - (rank[b.urgency] == null ? 2 : rank[b.urgency]);
           if (d) return d;
           return String(b.created_at || "").localeCompare(String(a.created_at || ""));
         });
-        if (!rows.length) {
-          if (msg) msg.innerHTML = "এখন কোনো অনুমোদিত জরুরি রক্তের অনুরোধ নেই। প্রয়োজন হলে নিচের ফর্মে অনুরোধ জমা দিন, আর খুব জরুরি হলে "
-            + '<a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।';
+        var archiveBox = $("bloodArchiveWrap");
+        var archivedRows = rows.filter(bloodRequestExpired);
+        var currentRows = rows.filter(function(x){ return !bloodRequestExpired(x); });
+        if (!currentRows.length) {
+          if (msg) msg.innerHTML = "এখন কোনো চলমান জরুরি রক্তের অনুরোধ নেই। প্রয়োজন হলে নিচের ফর্মে অনুরোধ জমা দিন, আর খুব জরুরি হলে "
+            + '<a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।'
+            + (archivedRows.length ? " মেয়াদ শেষ " + bnNum(archivedRows.length) + "টি অনুরোধ আর্কাইভে আছে।" : "");
           if (listBox) listBox.innerHTML = "";
           if (homeWrap) homeWrap.style.display = "none";
-          return;
+        } else {
+          var activeRows = currentRows.filter(function(x){ return !x.is_fulfilled; });
+          if (msg) msg.innerHTML = "<b>" + bnNum(activeRows.length) + "</b>টি জরুরি রক্তের অনুরোধ আছে — নম্বর অ্যাডমিনের কাছে গোপন।"
+            + (currentRows.length > activeRows.length ? " রক্ত পাওয়া গেছে এমন অনুরোধে সবুজ চিহ্ন দেওয়া আছে।" : "")
+            + (archivedRows.length ? " মেয়াদ শেষ " + bnNum(archivedRows.length) + "টি আর্কাইভে।" : "");
+          if (listBox) listBox.innerHTML = currentRows.map(bloodRequestCard).join("");
+          if (homeBox && homeWrap) {
+            homeBox.innerHTML = currentRows.slice(0, 4).map(bloodRequestCard).join("");
+            homeWrap.style.display = "";
+          }
         }
-        var activeRows = rows.filter(function(x){ return !x.is_fulfilled; });
-        if (msg) msg.innerHTML = "<b>" + bnNum(activeRows.length) + "</b>টি জরুরি রক্তের অনুরোধ আছে — নম্বর অ্যাডমিনের কাছে গোপন।"
-          + (rows.length > activeRows.length ? " রক্ত পাওয়া গেছে এমন অনুরোধে সবুজ চিহ্ন দেওয়া আছে।" : "");
-        if (listBox) listBox.innerHTML = rows.map(bloodRequestCard).join("");
-        if (homeBox && homeWrap) {
-          homeBox.innerHTML = rows.slice(0, 4).map(bloodRequestCard).join("");
-          homeWrap.style.display = "";
+        if (archiveBox) {
+          archiveBox.innerHTML = archivedRows.length
+            ? '<details class="card bloodOption" style="margin-top:14px"><summary>মেয়াদ শেষ অনুরোধ — আর্কাইভ (' + bnNum(archivedRows.length) + 'টি)</summary>'
+              + '<div class="body"><p class="bloodNote">কবে লাগবে তারিখ পেরিয়ে যাওয়া অনুরোধ এখানে থাকে, চলমান তালিকায় নয়। এখনো লাগলে নতুন অনুরোধ জমা দিন।</p>'
+              + '<div class="urgentGrid">' + archivedRows.map(bloodRequestCard).join("") + "</div></div></details>"
+            : "";
         }
       }).catch(function(){
         if (msg) msg.textContent = DB_OFF_MSG;
@@ -6328,25 +6408,25 @@ route();
     var box = $("reqDonorMentions"); if (!box || !sb) return;
     var group = $("needGroup") ? $("needGroup").value : "";
     box.textContent = "দাতা খোঁজা হচ্ছে…";
-    sb.rpc("public_blood_donors", { p_group: group || null }).then(function(res){
+    sb.rpc("public_blood_donors", { p_group: null }).then(function(res){
       if (!res.error) return res;
       var q = sb.from("blood_donors")
         .select("owner_id,full_name,blood_group,para,last_donation_date,is_available")
         .eq("status","approved").order("created_at",{ascending:false}).limit(200);
-      if (group) q = q.eq("blood_group", group);
       return q;
     }).then(function(res){
-      var rows = ((res && res.data) || []).filter(function(d){
+      var rows = sortDonorsForRecipient(((res && res.data) || []).filter(function(d){
+        if (!canDonateTo(d.blood_group, group)) return false;
         if (!d.owner_id || (currentUser && d.owner_id === currentUser.id)) return false;
         if (d.is_available === false) return false;
         if (!d.last_donation_date) return true;
         var t = new Date(d.last_donation_date).getTime();
         return isNaN(t) || (Date.now()-t) >= 120*24*60*60*1000;
-      }).slice(0,10);
+      }), group).slice(0,10);
       reqMentionDonors = rows;
       box.innerHTML = rows.length ? rows.map(function(d){
-        return '<label class="reqDonorMention"><input type="checkbox" checked data-req-mention-id="'+esc(d.owner_id)+'" data-req-mention-name="'+esc(d.full_name||"")+'"><span>@'+esc(d.full_name||"")+(d.para?" · "+esc(d.para):"")+'</span></label>';
-      }).join("") : "এই গ্রুপে এখন প্রস্তাব করার মতো অনুমোদিত দাতা পাওয়া যায়নি। বিস্তারিত ঘরে @ লিখে কাউকে মেনশন করতে পারবেন।";
+        return '<label class="reqDonorMention"><input type="checkbox" checked data-req-mention-id="'+esc(d.owner_id)+'" data-req-mention-name="'+esc(d.full_name||"")+'"><span>@'+esc(d.full_name||"")+' ('+esc(d.blood_group||"")+')'+(group && d.blood_group !== group ? ' — '+esc(group)+' রোগীকে দিতে পারবেন' : '')+(d.para?" · "+esc(d.para):"")+'</span></label>';
+      }).join("") : "এই রোগীকে রক্ত দিতে পারবেন এমন প্রস্তাবযোগ্য অনুমোদিত দাতা এখন পাওয়া যায়নি। বিস্তারিত ঘরে @ লিখে কাউকে মেনশন করতে পারবেন।";
     }).catch(function(){ box.textContent = "দাতা খোঁজা যায়নি। বিস্তারিত ঘরে @ লিখে মেনশন করতে পারবেন।"; });
   }
   if ($("needGroup")) $("needGroup").addEventListener("change", loadReqDonorMentions);
@@ -6478,6 +6558,10 @@ route();
     }
     if (!$("reqConsent").checked) {
       $("needErr").textContent = "সম্মতির ঘরে টিক দিন।";
+      return;
+    }
+    if ($("reqDate").value && $("reqDate").value < dhakaToday()) {
+      $("needErr").textContent = "কবে লাগবে তারিখটি পেরিয়ে গেছে — আজ বা আগামী তারিখ বেছে নিন।";
       return;
     }
     var payload = {
