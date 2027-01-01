@@ -16838,5 +16838,184 @@ html[data-theme="dark"] .locPill,html[data-theme="dark"] .folderIcon{background:
   window.addEventListener("hashchange",function(){ setTimeout(start,400); });
 })();
 </script>
+
+<script id="tamta-audit-log">
+/* অডিট লগ: কে কখন কী বদলেছে — শুধু সুপার অ্যাডমিন দেখবেন।
+   SQL (audit-log-setup.sql) না চললে তালিকা আসবে না, সেটাই জানিয়ে দেবে। */
+(function(){
+  "use strict";
+  var offset=0, PAGE=50, loading=false, shown=false;
+  var LABELS={profiles:"প্রোফাইল",user_roles:"ভূমিকা",blood_donors:"রক্তদাতা",
+    blood_requests:"জরুরি রক্ত",expatriates:"প্রবাসী",businesses:"ব্যবসা/দোকান",
+    shop_products:"দোকানের পণ্য",shop_orders:"অর্ডার",ecommerce_sites:"অনলাইন ই-কমার্স",
+    jobs:"চাকরি",lost_found:"হারানো-পাওয়া",help_requests:"সহায়তা",news_posts:"গ্রামের খবর",
+    gallery_photos:"গ্যালারি",photo_posts:"ছবিঘর পোস্ট",photo_comments:"কমেন্ট",
+    stories:"স্টোরি",emergency_numbers:"জরুরি নম্বর",submissions:"যোগাযোগ/মতামত",
+    janaza_notices:"জানাজা সংবাদ",site_settings:"সাইট সেটিংস",site_sections:"সেকশন নিয়ন্ত্রণ",
+    change_requests:"অনুমোদনের অনুরোধ",verification_requests:"ব্যাজ আবেদন",
+    residents:"বাসিন্দা",professionals:"পেশাজীবী",volunteers:"স্বেচ্ছাসেবী"};
+  var ACTIONS={INSERT:"যোগ করেছেন",UPDATE:"বদলেছেন",DELETE:"মুছে ফেলেছেন"};
+  function T(){ return window.__tamta||null; }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function bn(n){ try{ return Number(n).toLocaleString("bn-BD"); }catch(e){ return String(n); } }
+  function when(iso){
+    try{ return new Date(iso).toLocaleString("bn-BD",
+      {timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric",
+       hour:"numeric",minute:"2-digit"}); }
+    catch(e){ return String(iso||""); }
+  }
+  function val(v){
+    if(v==null) return "—";
+    if(typeof v==="boolean") return v?"হ্যাঁ":"না";
+    var s=typeof v==="object"?JSON.stringify(v):String(v);
+    return s.length>160?s.slice(0,160)+"…":s;
+  }
+  function ensureDom(){
+    var panel=document.getElementById("adminPanel");
+    var tabs=document.getElementById("adminTabs");
+    if(!panel||!tabs) return false;
+    if(!document.getElementById("adminAuditTab")){
+      var btn=document.createElement("button");
+      btn.className="adminTabBtn"; btn.type="button"; btn.id="adminAuditTab";
+      btn.setAttribute("role","tab"); btn.setAttribute("aria-selected","false");
+      btn.setAttribute("data-admin-section","audit_log");
+      btn.textContent="অডিট লগ";
+      tabs.appendChild(btn);
+    }
+    if(!document.getElementById("adminSectionAudit")){
+      var sec=document.createElement("div");
+      sec.id="adminSectionAudit"; sec.style.display="none";
+      sec.innerHTML='<h4 class="adminSectionTitle">অডিট লগ</h4>'
+        +'<p class="adminSectionHint">কে কখন কী যোগ, বদল বা মুছে ফেলেছেন — শুধু সুপার অ্যাডমিন দেখতে পারবেন। '
+        +'ফোন নম্বরসহ গোপন তথ্য এখানে রাখা হয় না।</p>'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
+        +'<input id="auditSearch" type="search" placeholder="নাম, বিষয় বা শিরোনাম লিখে খুঁজুন" '
+        +'aria-label="অডিট লগে খুঁজুন" style="flex:1 1 200px;min-height:44px">'
+        +'<select id="auditAction" aria-label="কাজ অনুযায়ী দেখুন" style="min-height:44px">'
+        +'<option value="">সব কাজ</option><option value="INSERT">যোগ</option>'
+        +'<option value="UPDATE">বদল</option><option value="DELETE">মোছা</option></select>'
+        +'<button class="btn btnNavy" type="button" id="auditRefresh">আবার লোড করুন</button></div>'
+        +'<div class="dbList" id="auditList"><p style="color:var(--muted)">হিসাব লোড হচ্ছে…</p></div>'
+        +'<p style="margin:12px 0 0"><button class="btn" type="button" id="auditMore" '
+        +'style="display:none">আগের হিসাব আরও দেখুন</button></p>';
+      panel.appendChild(sec);
+      document.getElementById("auditRefresh").onclick=function(){ load(true); };
+      document.getElementById("auditMore").onclick=function(){ load(false); };
+      document.getElementById("auditAction").onchange=function(){ load(true); };
+      var timer=null;
+      document.getElementById("auditSearch").oninput=function(){
+        clearTimeout(timer); timer=setTimeout(function(){ load(true); },400);
+      };
+    }
+    return true;
+  }
+  function syncVisibility(){
+    var t=T(), tab=document.getElementById("adminAuditTab");
+    if(!tab) return;
+    var ok=!!(t&&t.isSuperAdmin&&t.isSuperAdmin());
+    tab.style.display=ok?"":"none";
+    if(!ok&&shown) hide();
+  }
+  function hide(){
+    shown=false;
+    var sec=document.getElementById("adminSectionAudit");
+    if(sec) sec.style.display="none";
+    var tab=document.getElementById("adminAuditTab");
+    if(tab){ tab.classList.remove("active"); tab.setAttribute("aria-selected","false"); }
+  }
+  function show(){
+    if(!ensureDom()) return;
+    shown=true;
+    ["adminSectionSummary","adminSectionList","adminSectionNameHistory",
+     "adminSectionSections","adminSectionTheme","adminSectionRequests",
+     "adminSectionEmergency","adminSectionUsers"].forEach(function(id){
+      var el=document.getElementById(id); if(el) el.style.display="none";
+    });
+    var sw=document.getElementById("adminSearchWrap"); if(sw) sw.style.display="none";
+    var fl=document.getElementById("adminFilters"); if(fl) fl.style.display="none";
+    document.querySelectorAll("[data-admin-section]").forEach(function(b){
+      var on=b.getAttribute("data-admin-section")==="audit_log";
+      b.classList.toggle("active",on);
+      b.setAttribute("aria-selected",on?"true":"false");
+    });
+    document.getElementById("adminSectionAudit").style.display="";
+    load(true);
+  }
+  function rowHtml(r){
+    var who=r.actor_name||r.actor_email||"সিস্টেম";
+    var what=(LABELS[r.table_name]||r.table_name)+" "
+      +(ACTIONS[r.action]||r.action);
+    var fields=(r.changed_fields||[]).filter(function(f){
+      return ["updated_at","created_at"].indexOf(f)<0; });
+    var detail="";
+    if(r.action==="UPDATE"&&fields.length){
+      detail='<details style="margin-top:6px"><summary>কী বদলেছে দেখুন</summary>'
+        +fields.map(function(f){
+          return '<p style="margin:6px 0"><b>'+esc(f)+':</b> '
+            +esc(val(r.old_data?r.old_data[f]:null))+" → "
+            +esc(val(r.new_data?r.new_data[f]:null))+"</p>";
+        }).join("")+"</details>";
+    }
+    return '<div class="dbItem" style="padding:12px 0;border-bottom:1px solid var(--border)">'
+      +'<p style="margin:0"><b>'+esc(who)+'</b> — '+esc(what)
+      +(r.record_title?' : '+esc(r.record_title):"")+'</p>'
+      +'<p style="margin:4px 0;color:var(--muted)">'+esc(when(r.created_at))
+      +(fields.length?' · বদলানো ঘর: '+esc(fields.join(", ")):"")+'</p>'
+      +detail+"</div>";
+  }
+  function load(reset){
+    var t=T(), list=document.getElementById("auditList");
+    if(!list||loading) return;
+    if(reset) offset=0;
+    if(!t||!t.sb){ list.innerHTML='<p style="color:var(--muted)">সংযোগ পাওয়া যাচ্ছে না।</p>'; return; }
+    loading=true;
+    if(reset) list.innerHTML='<p style="color:var(--muted)">হিসাব লোড হচ্ছে…</p>';
+    var q=t.sb.from("audit_log")
+      .select("id,actor_name,actor_email,table_name,action,record_id,record_title,changed_fields,old_data,new_data,created_at")
+      .order("created_at",{ascending:false})
+      .range(offset,offset+PAGE-1);
+    var act=document.getElementById("auditAction");
+    if(act&&act.value) q=q.eq("action",act.value);
+    var term=(document.getElementById("auditSearch")||{}).value||"";
+    term=term.trim().replace(/[%_,()]/g," ");
+    if(term) q=q.or("actor_name.ilike.%"+term+"%,actor_email.ilike.%"+term
+      +"%,record_title.ilike.%"+term+"%,table_name.ilike.%"+term+"%");
+    q.then(function(res){
+      loading=false;
+      var more=document.getElementById("auditMore");
+      if(res.error){
+        list.innerHTML='<p style="color:var(--muted)">অডিট লগ এখনো চালু হয়নি। '
+          +'পরিচালক audit-log-setup.sql ফাইলটি Supabase-এ Run করলেই হিসাব আসা শুরু হবে।</p>';
+        if(more) more.style.display="none";
+        return;
+      }
+      var rows=res.data||[];
+      var html=rows.map(rowHtml).join("");
+      if(reset) list.innerHTML=html||'<p style="color:var(--muted)">এখনো কোনো হিসাব নেই। SQL চালানোর পর থেকে যোগ, বদল ও মোছার হিসাব এখানে আসবে।</p>';
+      else list.insertAdjacentHTML("beforeend",html);
+      offset+=rows.length;
+      if(more) more.style.display=rows.length===PAGE?"":"none";
+    }).catch(function(){
+      loading=false;
+      list.innerHTML='<p style="color:var(--muted)">হিসাব লোড হয়নি, আবার চেষ্টা করুন।</p>';
+    });
+  }
+  document.addEventListener("click",function(ev){
+    var btn=ev.target.closest?ev.target.closest("[data-admin-section]"):null;
+    if(!btn) return;
+    if(btn.getAttribute("data-admin-section")==="audit_log"){
+      ev.preventDefault(); ev.stopPropagation(); show();
+    }else if(shown){ hide(); }
+  },true);
+  function boot(){ ensureDom(); syncVisibility(); }
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",function(){ setTimeout(boot,600); });
+  else setTimeout(boot,600);
+  setInterval(function(){ ensureDom(); syncVisibility(); },3000);
+  window.addEventListener("hashchange",function(){ setTimeout(boot,300); });
+})();
+</script>
+
 </body>
 </html>
