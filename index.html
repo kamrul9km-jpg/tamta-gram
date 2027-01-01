@@ -6443,40 +6443,55 @@ route();
   }
   if ($("needGroup")) $("needGroup").addEventListener("change", loadReqDonorMentions);
   function bloodPhotocardFile(payload, mentions){
+    /* স্থায়ী পরিচয় ডিজাইন: ছবিতে মেনশন নাম নয়, নম্বর নয় */
     return new Promise(function(resolve){
       try{
         var c=document.createElement("canvas"); c.width=1080; c.height=1080;
         var x=c.getContext("2d");
-        x.fillStyle="#FFF7ED"; x.fillRect(0,0,1080,1080);
-        x.fillStyle="#C8102E"; x.fillRect(0,0,1080,210);
-        x.fillStyle="#fff"; x.textAlign="center";
-        x.font="700 64px 'Tiro Bangla',sans-serif"; x.fillText("জরুরি রক্ত লাগবে",540,95);
-        x.font="700 44px 'Tiro Bangla',sans-serif"; x.fillText("আমাদের ডিজিটাল টামটা গ্রাম",540,165);
-        x.fillStyle="#C8102E"; x.beginPath(); x.arc(540,390,150,0,Math.PI*2); x.fill();
-        x.fillStyle="#fff"; x.font="800 110px sans-serif"; x.fillText(payload.blood_group,540,435);
-        x.fillStyle="#1F2937"; x.font="700 52px 'Tiro Bangla',sans-serif";
-        var lines=[bnNum(payload.bags_needed)+" ব্যাগ রক্ত লাগবে",
-          "হাসপাতাল: "+payload.hospital,
-          payload.location?"এলাকা: "+payload.location:"",
-          payload.needed_by?"কবে লাগবে: "+bnDate(payload.needed_by):"",
-          "জরুরি মাত্রা: "+(URGENCY_BN[payload.urgency]||payload.urgency)];
-        var y=640;
-        lines.filter(Boolean).forEach(function(line){
-          var t=line; while(x.measureText(t).width>940 && t.length>4) t=t.slice(0,-2);
-          x.fillText(t,540,y); y+=72;
-        });
-        if(mentions.length){
-          x.fillStyle="#C8102E"; x.font="700 40px 'Tiro Bangla',sans-serif";
-          var mt="প্রস্তাবিত দাতা: "+mentions.map(function(m){return "@"+m.name;}).join("  ");
-          var words=mt.split("  "), cur="";
-          words.forEach(function(w){
-            if(x.measureText(cur+"  "+w).width>940 && cur){ x.fillText(cur,540,y); y+=54; cur=w; }
-            else cur=cur?cur+"  "+w:w;
-          });
-          if(cur && y<1010) x.fillText(cur,540,y);
+        var NAVY="#0B2A5B",RED="#C8102E",CREAM="#FFF8F0",GOLD="#D4A020",INK="#141C2D",MUT="#5A6478";
+        function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+        function fit(t,max){t=String(t||"");while(x.measureText(t).width>max&&t.length>4)t=t.slice(0,-2);return t;}
+        x.fillStyle=CREAM; x.fillRect(0,0,1080,1080);
+        x.fillStyle=NAVY; x.fillRect(0,0,1080,190);
+        x.fillStyle=GOLD; x.fillRect(0,182,1080,8);
+        var logo=document.querySelector(".logo img");
+        if(logo&&logo.complete&&logo.naturalWidth){
+          x.save();x.beginPath();x.arc(110,95,66,0,Math.PI*2);x.clip();
+          x.drawImage(logo,44,29,132,132);x.restore();
+          x.strokeStyle="#fff";x.lineWidth=4;x.beginPath();x.arc(110,95,66,0,Math.PI*2);x.stroke();
         }
-        x.fillStyle="#374151"; x.font="600 34px 'Tiro Bangla',sans-serif";
-        x.fillText("যোগাযোগ অ্যাডমিনের মাধ্যমে · নম্বর গোপন",540,1040);
+        x.textAlign="left";x.fillStyle="#fff";
+        x.font="700 52px 'Tiro Bangla',sans-serif";x.fillText("আমাদের ডিজিটাল টামটা গ্রাম",205,92);
+        x.fillStyle="#FFDC96";x.font="600 34px 'Tiro Bangla',sans-serif";
+        x.fillText("রক্তের বন্ধন  •  মানবিক সেবা",207,142);
+        x.textAlign="center";x.fillStyle=RED;
+        x.font="700 76px 'Tiro Bangla',sans-serif";x.fillText("জরুরি রক্ত লাগবে",540,272);
+        x.fillStyle=RED;x.beginPath();x.arc(540,470,128,0,Math.PI*2);x.fill();
+        x.strokeStyle="#fff";x.lineWidth=8;x.beginPath();x.arc(540,470,128,0,Math.PI*2);x.stroke();
+        x.fillStyle="#fff";x.font="800 104px sans-serif";x.fillText(payload.blood_group,540,500);
+        x.fillStyle="#FFDCDC";x.font="600 30px 'Tiro Bangla',sans-serif";x.fillText("রক্তের গ্রুপ",540,552);
+        x.fillStyle="#fff";rr(70,650,940,290,36);x.fill();
+        x.strokeStyle="#E8DCCD";x.lineWidth=3;rr(70,650,940,290,36);x.stroke();
+        var rows=[
+          ["কার জন্য",payload.patient_name||"একজন রোগীর জন্য"],
+          ["কোথায়",payload.hospital+(payload.location?", "+payload.location:"")],
+          ["কবে লাগবে",payload.needed_by?bnDate(payload.needed_by):"যত তাড়াতাড়ি সম্ভব"],
+          ["কত ব্যাগ",bnNum(payload.bags_needed)+" ব্যাগ"],
+          ["জরুরি মাত্রা",URGENCY_BN[payload.urgency]||payload.urgency]
+        ];
+        var y=688;
+        rows.forEach(function(row,i){
+          x.fillStyle=RED;x.beginPath();x.arc(125,y-4,13,0,Math.PI*2);x.fill();
+          x.textAlign="left";x.fillStyle=MUT;x.font="700 36px 'Tiro Bangla',sans-serif";
+          x.fillText(row[0],162,y+10);
+          x.fillStyle=INK;x.font="700 40px 'Tiro Bangla',sans-serif";
+          x.fillText(fit(row[1],520),430,y+10);
+          if(i<4){x.strokeStyle="#F0E8DC";x.lineWidth=2;x.beginPath();x.moveTo(112,y+28);x.lineTo(968,y+28);x.stroke();}
+          y+=56;
+        });
+        x.fillStyle=NAVY;rr(70,962,940,76,38);x.fill();
+        x.textAlign="center";x.fillStyle="#fff";x.font="700 36px 'Tiro Bangla',sans-serif";
+        x.fillText("যোগাযোগ অ্যাডমিনের মাধ্যমে  •  নম্বর গোপন",540,1012);
         c.toBlob(function(blob){
           resolve(blob?new File([blob],"blood-request-card.jpg",{type:"image/jpeg"}):null);
         },"image/jpeg",0.92);
@@ -15567,10 +15582,7 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
         + '<a class="btn btnNavy" target="_blank" rel="noopener" href="https://wa.me/' + clean.replace("+","") + '?text=' + encodeURIComponent("আসসালামু আলাইকুম, আমার রক্ত দরকার।") + '">অ্যাডমিনের WhatsApp</a></span>';
     }
     showHotline(DEFAULT_HOTLINE);
-    sb.rpc("admin_hotline").then(function(res){
-      var num = (!res.error && res.data) ? String(res.data).trim() : "";
-      if (num) showHotline(num);
-    }).catch(function(){});
+    /* হাসান মাহমুদের নির্দেশিত নম্বরই হটলাইন; ডাটাবেসে পুরোনো ভিন্ন নম্বর থাকলে তা দেখানো হবে না */
   }
   function adminHotlineBox(){
     var panel = $("adminPanel"); if (!panel || $("adminHotlineSet")) return;
@@ -15584,7 +15596,7 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
       + '<button class="btn btnGold" id="adminHotlineSave" type="button">হটলাইন নম্বর বসান</button>';
     panel.insertBefore(div, panel.firstChild);
     if (sb) sb.rpc("admin_hotline").then(function(res){
-      if ($("adminHotlineInput")) $("adminHotlineInput").value = (!res.error && res.data) ? res.data : "+966577493645";
+      if ($("adminHotlineInput")) $("adminHotlineInput").value = "+966577493645";
     }).catch(function(){});
     $("adminHotlineSave").onclick = function(){
       var v = $("adminHotlineInput").value.trim(), msg = $("adminHotlineMsg");
@@ -15739,7 +15751,7 @@ var BD_DISTRICTS=[{"bn":"কক্সবাজার","en":"Coxsbazar","div":"�
     if($("mmActiveBar")) $("mmActiveBar").style.width=(active/64*100)+"%";
     if($("mmTotalMembers")) $("mmTotalMembers").textContent=bn(total);
     if($("mmUnknownMembers")) $("mmUnknownMembers").textContent=bn(unknown);
-    if($("mmSetupNote")) $("mmSetupNote").style.display=countsError?"":"none";
+    if($("mmSetupNote")){ if(countsError){$("mmSetupNote").style.display="";} else if(unknown>0){$("mmSetupNote").style.display="";$("mmSetupNote").innerHTML=bn(unknown)+" জন সদস্যের জেলা এখনো দেওয়া নেই, তাই মানচিত্রে তাঁদের সংখ্যা দেখা যাচ্ছে না। <a href=\"#/profile\"><b>প্রোফাইলে জেলা-উপজেলা-গ্রাম দিন</b></a>";} else $("mmSetupNote").style.display="none"; }
   }
   function renderAll(){ renderMap(); renderLists(); renderStats(); if(selected) openDistrict(selected,false); }
   window.loadMembersMap=function(){
@@ -16343,5 +16355,15 @@ window.__tamtaOpenEdit=openEdit;
 window.__tamtaOpenEditCenter=openCenter;
 })();
 </script>
+<style>
+/* 2027-01-01 অডিট: রাতের মোডে হালকা পেছনে সাদা লেখা নয় */
+html[data-theme="dark"] #view-blood,html[data-theme="dark"] .bloodApp{background:var(--surface,#111)}
+html[data-theme="dark"] .bloodApp input,html[data-theme="dark"] .bloodApp select,html[data-theme="dark"] .bloodApp textarea,
+html[data-theme="dark"] .bloodGroupBtn,html[data-theme="dark"] .bloodToggle,html[data-theme="dark"] .bloodChoice,
+html[data-theme="dark"] .bloodSwitchRow{background:var(--surface2,#222);color:var(--text,#fff);border-color:var(--border,#444)}
+html[data-theme="dark"] .bloodChoice.selected{background:#4a1420;color:#fff}
+html[data-theme="dark"] .svcCard,html[data-theme="dark"] .emgCard,html[data-theme="dark"] .adminTodo,
+html[data-theme="dark"] .locPill,html[data-theme="dark"] .folderIcon{background:var(--surface2,#222);color:var(--text,#fff);border-color:var(--border,#444)}
+</style>
 </body>
 </html>
