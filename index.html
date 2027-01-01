@@ -1915,12 +1915,12 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 
 <section class="view" id="view-business">
 
-<div class="secHead"><h2>ব্যবসা ও দোকানের তালিকা</h2><p>টামটা ও আশপাশের দোকান-ব্যবসার অনুমোদিত তালিকা। নিজের ব্যবসার নাম লেখাতে নিচের ফর্মটি পূরণ করুন।</p></div>
+<div class="secHead"><h2>দোকানসমূহ</h2><p>অনুমোদিত দোকানের তালিকা। দোকানে ঢুকে পণ্য দেখুন ও অর্ডার পাঠান। ওয়েবসাইটে টাকা লেনদেন হয় না — অগ্রিম টাকা পাঠাবেন না, পণ্য হাতে পেয়ে বা দোকানে গিয়ে টাকা দিন।</p><p><a class="btn btnGold" href="#/shop">আমার অর্ডার ও আমার দোকান</a></p></div>
 <input class="search" id="bizSearch" type="search" placeholder="দোকানের নাম, বিভাগ বা পাড়া লিখে খুঁজুন…" aria-label="ব্যবসা খুঁজুন">
 <div class="formMsg" id="bizMsg" aria-live="polite"></div>
 <div class="listGrid" id="bizList"></div>
 <div class="card">
-<h3>আপনার ব্যবসার নাম লেখান</h3>
+<h3>আমার দোকান খুলুন</h3>
 <p style="color:var(--muted)">আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। অনুমোদনের পর তালিকায় উঠবে।</p>
 <label for="bizName">ব্যবসার নাম *</label><input id="bizName">
 <label for="bizOwner">মালিকের নাম</label><input id="bizOwner">
@@ -1935,7 +1935,46 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <label class="consentRow"><input type="checkbox" id="bizConsent"><span>আমার ব্যবসার তথ্য ও মোবাইল নম্বর ওয়েবসাইটে প্রকাশে সম্মতি দিচ্ছি।</span></label>
 <div class="err" id="bizErr"></div>
 <div class="formMsg" id="bizFormMsg" aria-live="polite"></div>
-<button class="btn btnGold" id="bizSubmit" type="button">নাম লেখান</button>
+<button class="btn btnGold" id="bizSubmit" type="button">দোকান খোলার আবেদন পাঠান</button>
+</div>
+</section>
+
+
+<section class="view" id="view-shop">
+<div class="secHead"><h2 id="shopTitle">দোকান</h2><p><a href="#/business">← সব দোকান</a></p><div id="shopHead"></div></div>
+<div class="formMsg" id="shopMsg" aria-live="polite"></div>
+<div id="shopAll"></div>
+<h3>পণ্যসমূহ</h3>
+<div class="shopGrid" id="shopProducts"></div>
+<div class="card" id="shopProductForm" style="display:none">
+<h3>পণ্য যোগ করুন</h3>
+<p style="color:var(--muted)">পণ্য যাচাইয়ের পর প্রকাশ হবে। নিজের পণ্য এডিট করলে আবার যাচাই বাকি হবে।</p>
+<label for="spName">পণ্যের নাম *</label><input id="spName" maxlength="120">
+<label for="spPrice">দাম (টাকা)</label><input id="spPrice" inputmode="decimal" placeholder="দাম লিখুন">
+<label for="spUnit">একক</label><input id="spUnit" maxlength="30" placeholder="কেজি / লিটার / পিস">
+<label for="spDetails">বিবরণ</label><textarea id="spDetails" rows="3" maxlength="1000"></textarea>
+<label for="spPhoto">পণ্যের ছবি (ঐচ্ছিক)</label>
+<div class="photoPick"><div class="photoHint"><input type="file" id="spPhoto" accept="image/jpeg,image/png,image/webp"></div></div>
+<label class="consentRow"><input type="checkbox" id="spAvailable" checked><span>পণ্যটি এখন আছে</span></label>
+<div class="err" id="spErr"></div><div class="formMsg" id="spMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="spSubmit" type="button">পণ্য জমা দিন</button>
+</div>
+<div class="card" id="shopOrderForm" style="display:none">
+<h3>অর্ডার করুন</h3>
+<p id="soProductName"></p>
+<label for="soQty">পরিমাণ *</label><input id="soQty" maxlength="60" placeholder="পরিমাণ লিখুন">
+<label for="soName">আপনার নাম *</label><input id="soName" maxlength="80">
+<label for="soPhone">মোবাইল নম্বর *</label><input id="soPhone" inputmode="tel" maxlength="20">
+<label for="soAddress">ঠিকানা / পাড়া</label><input id="soAddress" maxlength="300">
+<label for="soNote">নোট</label><textarea id="soNote" rows="2" maxlength="500"></textarea>
+<div class="shopWarn"><b>সতর্কতা: অগ্রিম টাকা পাঠাবেন না।</b><br>পণ্য হাতে পেয়ে / দোকানে গিয়ে টাকা দিন। ওয়েবসাইটে টাকা লেনদেন হয় না। আপনার মোবাইল নম্বর শুধু আপনি ও এই দোকানদার দেখবেন।</div>
+<div class="err" id="soErr"></div><div class="formMsg" id="soMsg" aria-live="polite"></div>
+<button class="btn btnGold" id="soSubmit" type="button">অর্ডার পাঠান</button>
+<button class="btn" id="soCancel" type="button">বাতিল</button>
+</div>
+<div id="shopOrdersWrap">
+<h3>আমার অর্ডার</h3><div id="shopMyOrders"></div>
+<h3>আমার দোকানে আসা অর্ডার</h3><div id="shopSellerOrders"></div>
 </div>
 </section>
 
@@ -2433,7 +2472,7 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <h3 id="adminPanelTitle">অ্যাডমিন প্যানেল</h3>
 <p style="color:var(--muted)" id="adminPanelIntro">সবকিছু আলাদা আলাদা সেকশনে সাজানো — উপরের ট্যাবে চাপ দিলেই ওই সেকশন খুলবে, যেমন প্রবাসীরা প্রবাসী সেকশনে, রক্তদাতারা রক্তদাতা সেকশনে। প্রতিটি ট্যাবে মোট ও যাচাই-বাকি সংখ্যা দেখা যাবে। অনুমোদন দিলে তথ্য প্রকাশ্য তালিকায় উঠবে (ফোন নম্বর প্রকাশে সম্মতি থাকলে), বাতিল করলে প্রকাশ হবে না। সম্পাদনা ও মোছাও যাবে। ফোন নম্বর শুধু এই প্যানেলেই দেখা যায়।</p>
 <div class="adminTodo" id="adminTodoBox"><h4>বাকি কাজ</h4><p style="color:var(--muted);margin:0" id="adminTodoText">হিসাব লোড হচ্ছে…</p><div class="adminTodoList" id="adminTodoList"></div></div>
-<nav class="adminTabs" id="adminTabs" role="tablist" aria-label="অ্যাডমিন সেকশন"><button class="adminTabBtn active" type="button" role="tab" aria-selected="true" data-admin-section="summary">সারসংক্ষেপ<span class="adminTabBadge" data-admin-badge="summary">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="users" id="adminUsersTab" style="display:none">ব্যবহারকারী ও ভূমিকা<span class="adminTabBadge" data-admin-badge="users">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="requests" id="adminRequestsTab">অনুমোদনের অনুরোধ<span class="adminTabBadge" data-admin-badge="requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_donors">রক্তদাতা<span class="adminTabBadge" data-admin-badge="blood_donors">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_requests">জরুরি রক্ত<span class="adminTabBadge" data-admin-badge="blood_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="expatriates">প্রবাসী<span class="adminTabBadge" data-admin-badge="expatriates">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="news_posts">গ্রামের খবর<span class="adminTabBadge" data-admin-badge="news_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="businesses">ব্যবসা<span class="adminTabBadge" data-admin-badge="businesses">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="jobs">চাকরি<span class="adminTabBadge" data-admin-badge="jobs">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="lost_found">হারানো-পাওয়া<span class="adminTabBadge" data-admin-badge="lost_found">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="help_requests">সহায়তা<span class="adminTabBadge" data-admin-badge="help_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="gallery_photos">গ্যালারি<span class="adminTabBadge" data-admin-badge="gallery_photos">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="photo_posts">গ্রামের ছবিঘর<span class="adminTabBadge" data-admin-badge="photo_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="photo_reports">ছবিঘরের রিপোর্ট<span class="adminTabBadge" data-admin-badge="photo_reports">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="emergency">জরুরি নম্বর<span class="adminTabBadge" data-admin-badge="emergency">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="submissions">যোগাযোগ/মতামত<span class="adminTabBadge" data-admin-badge="submissions">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="residents">বাসিন্দা<span class="adminTabBadge" data-admin-badge="residents">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="professionals">পেশাজীবী<span class="adminTabBadge" data-admin-badge="professionals">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="volunteers">স্বেচ্ছাসেবী<span class="adminTabBadge" data-admin-badge="volunteers">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="name_history" id="adminNameHistoryTab">নাম বদলের হিসাব<span class="adminTabBadge" data-admin-badge="name_history">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="theme">ওয়েবসাইটের থিম</button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="sections">সব সেকশন নিয়ন্ত্রণ<span class="adminTabBadge" data-admin-badge="sections">২৮</span></button></nav>
+<nav class="adminTabs" id="adminTabs" role="tablist" aria-label="অ্যাডমিন সেকশন"><button class="adminTabBtn active" type="button" role="tab" aria-selected="true" data-admin-section="summary">সারসংক্ষেপ<span class="adminTabBadge" data-admin-badge="summary">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="users" id="adminUsersTab" style="display:none">ব্যবহারকারী ও ভূমিকা<span class="adminTabBadge" data-admin-badge="users">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="requests" id="adminRequestsTab">অনুমোদনের অনুরোধ<span class="adminTabBadge" data-admin-badge="requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_donors">রক্তদাতা<span class="adminTabBadge" data-admin-badge="blood_donors">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="blood_requests">জরুরি রক্ত<span class="adminTabBadge" data-admin-badge="blood_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="expatriates">প্রবাসী<span class="adminTabBadge" data-admin-badge="expatriates">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="news_posts">গ্রামের খবর<span class="adminTabBadge" data-admin-badge="news_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="businesses">ব্যবসা<span class="adminTabBadge" data-admin-badge="businesses">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="shop_products">দোকানের পণ্য<span class="adminTabBadge" data-admin-badge="shop_products">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="jobs">চাকরি<span class="adminTabBadge" data-admin-badge="jobs">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="lost_found">হারানো-পাওয়া<span class="adminTabBadge" data-admin-badge="lost_found">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="help_requests">সহায়তা<span class="adminTabBadge" data-admin-badge="help_requests">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="gallery_photos">গ্যালারি<span class="adminTabBadge" data-admin-badge="gallery_photos">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="photo_posts">গ্রামের ছবিঘর<span class="adminTabBadge" data-admin-badge="photo_posts">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="photo_reports">ছবিঘরের রিপোর্ট<span class="adminTabBadge" data-admin-badge="photo_reports">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="emergency">জরুরি নম্বর<span class="adminTabBadge" data-admin-badge="emergency">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="submissions">যোগাযোগ/মতামত<span class="adminTabBadge" data-admin-badge="submissions">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="residents">বাসিন্দা<span class="adminTabBadge" data-admin-badge="residents">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="professionals">পেশাজীবী<span class="adminTabBadge" data-admin-badge="professionals">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="volunteers">স্বেচ্ছাসেবী<span class="adminTabBadge" data-admin-badge="volunteers">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="name_history" id="adminNameHistoryTab">নাম বদলের হিসাব<span class="adminTabBadge" data-admin-badge="name_history">…</span></button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="theme">ওয়েবসাইটের থিম</button><button class="adminTabBtn" type="button" role="tab" aria-selected="false" data-admin-section="sections">সব সেকশন নিয়ন্ত্রণ<span class="adminTabBadge" data-admin-badge="sections">২৮</span></button></nav>
 <div class="adminToolbar" id="adminToolbar">
 <div class="adminSearchWrap" id="adminSearchWrap"><input id="adminSearch" type="search" placeholder="নাম, ফোন নম্বর বা পরিচয় লিখে খুঁজুন" aria-label="অ্যাডমিন প্যানেলে খুঁজুন"></div>
 <button class="btn btnNavy" id="adminRefreshBtn" type="button">তালিকা আবার লোড করুন</button>
@@ -3968,6 +4007,7 @@ route();
     { table: "residents",       label: "বাসিন্দা",             title: ["full_name"] },
     { table: "professionals",   label: "পেশাজীবী",            title: ["full_name", "profession"] },
     { table: "businesses",      label: "ব্যবসা",               title: ["business_name"] },
+    { table: "shop_products",   label: "দোকানের পণ্য",         title: ["name"] },
     { table: "jobs",            label: "চাকরি",                title: ["title", "employer"] },
     { table: "volunteers",      label: "স্বেচ্ছাসেবী",          title: ["full_name"] },
     { table: "lost_found",      label: "হারানো-পাওয়া",        title: ["item_name"] },
@@ -4361,6 +4401,7 @@ route();
     { key: "expatriates", label: "প্রবাসী" },
     { key: "news_posts", label: "গ্রামের খবর" },
     { key: "businesses", label: "ব্যবসা" },
+    { key: "shop_products", label: "দোকানের পণ্য" },
     { key: "jobs", label: "চাকরি" },
     { key: "lost_found", label: "হারানো-পাওয়া" },
     { key: "help_requests", label: "সহায়তা" },
@@ -6682,12 +6723,13 @@ route();
       + cardPhoto(r.photo_url, title)
       + tag + "<h3>" + esc(title) + "</h3>" + lines
       + (r.consent_phone_public ? telBtn(r.phone) : "")
+      + (cfg.extra ? cfg.extra(r) : "")
       + "</div>";
   }
   var LIST_CONFIGS = {
     businesses: {
       box: "bizList", msg: "bizMsg", search: "bizSearch",
-      select: "business_name,owner_name,category,address,para,opening_hours,phone,details,consent_phone_public,photo_url",
+      select: "id,owner_id,business_name,owner_name,category,address,para,opening_hours,phone,details,consent_phone_public,photo_url",
       empty: "অনুমোদিত ব্যবসার নাম এখনো তালিকায় যোগ হয়নি। নিচে আপনার ব্যবসার নাম লেখান।",
       title: "business_name",
       tag: function(r){ return r.category ? '<span class="dbTag">' + esc(r.category) + "</span>" : ""; },
@@ -6697,7 +6739,8 @@ route();
         function(r){ return r.opening_hours ? "খোলার সময়: " + esc(bnDigits(r.opening_hours)) : ""; },
         function(r){ return r.details ? esc(r.details) : ""; }
       ],
-      search: function(r){ return [r.business_name, r.category, r.para, r.address, r.owner_name].join(" "); }
+      search: function(r){ return [r.business_name, r.category, r.para, r.address, r.owner_name].join(" "); },
+      extra: function(r){ return r.id ? '<p><a class="btn btnGold" href="#/shop?id=' + esc(r.id) + '">দোকান ও পণ্য দেখুন</a></p>' : ""; }
     },
     jobs: {
       box: "jobList", msg: "jobMsg", search: "jobSearch",
@@ -11621,7 +11664,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    সামনে ভাসমান বাটনে যাচাই-বাকির আসল সংখ্যার লাল ব্যাজ।
    ব্যাজ হালকা count দিয়ে নিজে নিজে হালনাগাদ হয় — চেক করতে হয় না। */
 (function(){
-  var TABLES=["blood_donors","blood_requests","expatriates","residents","professionals","businesses","jobs","volunteers","lost_found","help_requests","submissions","news_posts","gallery_photos","photo_posts","photo_reports","stories"];
+  var TABLES=["blood_donors","blood_requests","expatriates","residents","professionals","businesses","shop_products","jobs","volunteers","lost_found","help_requests","submissions","news_posts","gallery_photos","photo_posts","photo_reports","stories"];
   var home=document.getElementById("adminPanelHome");
   var panel=document.getElementById("adminPanel");
   if(home&&panel)home.appendChild(panel);
@@ -14715,5 +14758,249 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
 .chobiCarouselTrack{align-items:flex-start!important}
 .chobiCarousel{overflow:hidden}
 </style>
+
+<style>
+/* দোকান ব্যবস্থা 2027-01-01: থিমের রঙই ব্যবহার, দিনে/রাতে কনট্রাস্ট ঠিক থাকে */
+.shopGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:14px 0}
+.shopCard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow);overflow:hidden}
+.shopCard img{width:calc(100% + 32px);max-width:none;height:170px;object-fit:cover;margin:-16px -16px 12px;display:block;background:var(--surface2)}
+.shopCard h3{margin:4px 0;color:var(--text)}
+.shopCard p{color:var(--muted);margin:4px 0;overflow-wrap:anywhere}
+.shopPrice{font-weight:800;color:var(--text)!important}
+.shopWarn{background:var(--surface2);border:1px solid var(--border);border-left:5px solid #C62828;border-radius:12px;padding:14px;margin:14px 0;color:var(--text)}
+.shopOrder{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:12px 0}
+.shopOrder p{margin:4px 0;color:var(--muted);overflow-wrap:anywhere}
+.shopBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:640px){.shopGrid{grid-template-columns:1fr 1fr;gap:10px}.shopCard{padding:12px}.shopCard img{width:calc(100% + 24px);height:120px;margin:-12px -12px 10px}}
+</style>
+
+<script>
+/* দোকান ব্যবস্থা: দোকান (businesses, অ্যাডমিন অনুমোদন) -> পণ্য (shop_products,
+   যাচাইয়ের পর প্রকাশ) -> অর্ডার (shop_orders, শুধু বার্তা, টাকা লেনদেন নয়) */
+(function(){
+  "use strict";
+  var T = window.__tamta || {};
+  var sb = T.sb, esc = T.esc || function(x){return String(x==null?"":x);};
+  var bnNum = T.bnNum || function(x){return String(x);};
+  function $(id){ return document.getElementById(id); }
+  function user(){ return T.getUser ? T.getUser() : null; }
+  var shop = null, products = [], orderProduct = null;
+  var STATUS = {new:"নতুন",accepted:"দোকানদার নিয়েছেন",ready:"তৈরি",completed:"সম্পন্ন",cancelled:"বাতিল"};
+  var PSTATUS = {pending:"যাচাই বাকি",approved:"প্রকাশিত",rejected:"বাতিল",hidden:"লুকানো"};
+  function missing(err){ return err && /shop_products|shop_orders|PGRST205|42P01|schema cache/i.test(String(err.message||err.code||"")); }
+  function setupMsg(){ return "দোকান ব্যবস্থার ডাটাবেস সেটআপ এখনো বাকি আছে। সেটআপ শেষ হলেই পণ্য ও অর্ডার চালু হবে।"; }
+  function price(p){
+    if (p.price_taka == null || p.price_taka === "") return "দাম দোকানে জিজ্ঞেস করুন";
+    return "৳" + bnNum(p.price_taka) + (p.unit ? " / " + esc(p.unit) : "");
+  }
+  function shopId(){
+    var m = /[?&]id=([^&]+)/.exec(location.hash || "");
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function renderProducts(){
+    var box = $("shopProducts"); if (!box) return;
+    if (!products.length) { box.innerHTML = '<p style="color:var(--muted)">এই দোকানে এখনো প্রকাশিত পণ্য নেই।</p>'; return; }
+    var me = user();
+    box.innerHTML = products.map(function(p){
+      var own = me && shop && shop.owner_id === me.id;
+      return '<div class="shopCard">'
+        + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.style.display=\'none\'">' : "")
+        + "<h3>" + esc(p.name) + "</h3>"
+        + '<p class="shopPrice">' + price(p) + "</p>"
+        + (p.details ? "<p>" + esc(p.details) + "</p>" : "")
+        + "<p>" + (p.is_available ? "আছে" : "এখন নেই")
+        + (own && p.status !== "approved" ? " · " + esc(PSTATUS[p.status] || p.status) : "") + "</p>"
+        + '<div class="shopBtns">'
+        + (p.is_available && p.status === "approved" && !(me && shop && shop.owner_id === me.id)
+            ? '<button class="btn btnGold" type="button" data-shop-order="' + esc(p.id) + '">অর্ডার</button>' : "")
+        + (own ? '<button class="btn" type="button" data-shop-toggle="' + esc(p.id) + '">' + (p.is_available ? "নেই করুন" : "আছে করুন") + "</button>"
+               + '<button class="btn" type="button" data-shop-del="' + esc(p.id) + '">মুছুন</button>' : "")
+        + "</div></div>";
+    }).join("");
+    box.querySelectorAll("[data-shop-order]").forEach(function(b){
+      b.onclick = function(){ openOrder(b.getAttribute("data-shop-order")); };
+    });
+    box.querySelectorAll("[data-shop-toggle]").forEach(function(b){
+      b.onclick = function(){
+        var p = products.filter(function(x){ return x.id === b.getAttribute("data-shop-toggle"); })[0];
+        if (!p) return;
+        sb.from("shop_products").update({is_available: !p.is_available}).eq("id", p.id).then(function(res){
+          if (res.error) { $("shopMsg").textContent = "বদল হয়নি। আবার চেষ্টা করুন।"; return; }
+          loadShop();
+        });
+      };
+    });
+    box.querySelectorAll("[data-shop-del]").forEach(function(b){
+      b.onclick = function(){
+        if (!window.confirm("এই পণ্যটি মুছে ফেলবেন?")) return;
+        sb.from("shop_products").delete().eq("id", b.getAttribute("data-shop-del")).then(function(res){
+          if (res.error) { $("shopMsg").textContent = "মোছা হয়নি। আবার চেষ্টা করুন।"; return; }
+          loadShop();
+        });
+      };
+    });
+  }
+  function openOrder(pid){
+    orderProduct = products.filter(function(x){ return x.id === pid; })[0] || null;
+    if (!orderProduct) return;
+    if (!user()) { $("shopMsg").innerHTML = 'অর্ডার করতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন।'; window.scrollTo(0,0); return; }
+    $("soProductName").textContent = orderProduct.name + " — " + (shop ? shop.business_name : "");
+    $("shopOrderForm").style.display = "";
+    $("shopOrderForm").scrollIntoView({behavior:"smooth"});
+  }
+  function orderHtml(o, seller){
+    var btns = "";
+    if (seller && o.status === "new") btns += '<button class="btn btnGold" type="button" data-order-status="accepted" data-order-id="' + esc(o.id) + '">অর্ডার নিন</button>';
+    if (seller && o.status === "accepted") btns += '<button class="btn btnGold" type="button" data-order-status="ready" data-order-id="' + esc(o.id) + '">তৈরি হয়েছে</button>';
+    if (seller && (o.status === "accepted" || o.status === "ready")) btns += '<button class="btn" type="button" data-order-status="completed" data-order-id="' + esc(o.id) + '">সম্পন্ন</button>';
+    if (!seller && (o.status === "new" || o.status === "accepted")) btns += '<button class="btn" type="button" data-order-status="cancelled" data-order-id="' + esc(o.id) + '">বাতিল করুন</button>';
+    return '<div class="shopOrder"><p><b>' + esc(o.product_name) + "</b> · পরিমাণ: " + esc(o.quantity) + "</p>"
+      + "<p>অবস্থা: " + esc(STATUS[o.status] || o.status) + "</p>"
+      + (seller ? "<p>ক্রেতা: " + esc(o.buyer_name) + ' · <a href="tel:' + esc(o.buyer_phone) + '">' + esc(o.buyer_phone) + "</a>"
+          + (o.buyer_address ? " · " + esc(o.buyer_address) : "") + "</p>" : "")
+      + (o.note ? "<p>নোট: " + esc(o.note) + "</p>" : "")
+      + (btns ? '<div class="shopBtns">' + btns + "</div>" : "") + "</div>";
+  }
+  function bindOrderBtns(box){
+    if (!box) return;
+    box.querySelectorAll("[data-order-status]").forEach(function(b){
+      b.onclick = function(){
+        sb.from("shop_orders").update({status: b.getAttribute("data-order-status")})
+          .eq("id", b.getAttribute("data-order-id")).then(function(res){
+            if (res.error) { $("shopMsg").textContent = "অবস্থা বদল হয়নি। আবার চেষ্টা করুন।"; return; }
+            loadOrders();
+          });
+      };
+    });
+  }
+  function loadOrders(){
+    var me = user(), mine = $("shopMyOrders"), sell = $("shopSellerOrders");
+    if (!mine || !sell) return;
+    if (!sb || !me) {
+      mine.innerHTML = '<p style="color:var(--muted)">অর্ডার দেখতে <a href="#/account"><b>লগইন</b></a> করুন।</p>';
+      sell.innerHTML = "";
+      return;
+    }
+    sb.from("shop_orders").select("*").eq("buyer_id", me.id)
+      .order("created_at", {ascending:false}).limit(50).then(function(res){
+        if (res.error) { mine.innerHTML = '<p style="color:var(--muted)">' + (missing(res.error) ? setupMsg() : "অর্ডার লোড হয়নি।") + "</p>"; return; }
+        mine.innerHTML = (res.data && res.data.length)
+          ? res.data.map(function(o){ return orderHtml(o, false); }).join("")
+          : '<p style="color:var(--muted)">আপনার কোনো অর্ডার নেই।</p>';
+        bindOrderBtns(mine);
+      });
+    sb.from("shop_orders").select("*").eq("seller_id", me.id)
+      .order("created_at", {ascending:false}).limit(50).then(function(res){
+        if (res.error) { sell.innerHTML = ""; return; }
+        sell.innerHTML = (res.data && res.data.length)
+          ? res.data.map(function(o){ return orderHtml(o, true); }).join("")
+          : '<p style="color:var(--muted)">আপনার দোকানে এখনো কোনো অর্ডার আসেনি।</p>';
+        bindOrderBtns(sell);
+      });
+  }
+  function loadShop(){
+    if (!sb || !document.getElementById("view-shop")) return;
+    var id = shopId(), msg = $("shopMsg");
+    loadOrders();
+    if (!id) {
+      shop = null; products = [];
+      $("shopTitle").textContent = "আমার অর্ডার ও আমার দোকান";
+      $("shopHead").innerHTML = '<p style="color:var(--muted)">পণ্য দেখতে ও অর্ডার করতে <a href="#/business"><b>দোকানসমূহ</b></a> থেকে একটি দোকানে ঢুকুন। দাম দোকানদারের দেওয়া; ওয়েবসাইট দামের গ্যারান্টি দেয় না।</p>';
+      $("shopProducts").innerHTML = "";
+      $("shopProductForm").style.display = "none";
+      $("shopOrderForm").style.display = "none";
+      return;
+    }
+    msg.textContent = "দোকান লোড হচ্ছে…";
+    sb.from("businesses")
+      .select("id,owner_id,business_name,owner_name,category,address,para,opening_hours,phone,details,consent_phone_public,photo_url,status")
+      .eq("id", id).eq("status", "approved").maybeSingle().then(function(res){
+        if (res.error || !res.data) {
+          msg.textContent = "এই দোকানটি পাওয়া যায়নি বা এখনো অনুমোদিত নয়।";
+          $("shopHead").innerHTML = ""; $("shopProducts").innerHTML = "";
+          return;
+        }
+        shop = res.data;
+        $("shopTitle").textContent = shop.business_name;
+        $("shopHead").innerHTML =
+          (shop.photo_url ? '<p><img src="' + esc(shop.photo_url) + '" alt="' + esc(shop.business_name) + '" style="width:100%;max-height:260px;object-fit:cover;border-radius:16px" onerror="this.style.display=\'none\'"></p>' : "")
+          + "<p>" + esc([shop.category, shop.address, shop.para].filter(Boolean).join(" · ")) + "</p>"
+          + (shop.opening_hours ? "<p>খোলার সময়: " + esc(shop.opening_hours) + "</p>" : "")
+          + (shop.details ? "<p>" + esc(shop.details) + "</p>" : "")
+          + '<p style="color:var(--muted)">দাম দোকানদারের দেওয়া; ওয়েবসাইট দামের গ্যারান্টি দেয় না। অগ্রিম টাকা পাঠাবেন না।</p>'
+          + (shop.consent_phone_public && shop.phone
+              ? '<p><a class="btn btnGold" href="tel:' + esc(shop.phone) + '">কল করুন</a></p>' : "");
+        var me = user();
+        $("shopProductForm").style.display = (me && shop.owner_id === me.id) ? "" : "none";
+        return sb.from("shop_products").select("*").eq("business_id", id)
+          .order("created_at", {ascending:false}).limit(200).then(function(pr){
+            if (pr.error) {
+              products = [];
+              msg.textContent = missing(pr.error) ? setupMsg() : "পণ্য লোড হয়নি। কিছুক্ষণ পরে আবার দেখুন।";
+              renderProducts();
+              return;
+            }
+            msg.textContent = "";
+            products = pr.data || [];
+            renderProducts();
+          });
+      }).catch(function(){ msg.textContent = "দোকান লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার দেখুন।"; });
+  }
+  function val(id){ var e = $(id); return e ? e.value.trim() : ""; }
+  if ($("spSubmit")) $("spSubmit").onclick = function(){
+    var err = $("spErr"), msg = $("spMsg"), btn = $("spSubmit");
+    err.textContent = ""; msg.textContent = "";
+    if (!user() || !shop) { err.textContent = "আগে লগইন করুন।"; return; }
+    if (val("spName").length < 2) { err.textContent = "পণ্যের নাম লিখুন।"; return; }
+    var price = val("spPrice") ? Number(val("spPrice").replace(/[০-৯]/g, function(d){ return "০১২৩৪৫৬৭৮৯".indexOf(d); })) : null;
+    if (price != null && (isNaN(price) || price < 0)) { err.textContent = "দাম ঠিক করে লিখুন।"; return; }
+    var file = $("spPhoto").files && $("spPhoto").files[0];
+    if (file && T.photoFileError && T.photoFileError(file)) { err.textContent = T.photoFileError(file); return; }
+    btn.disabled = true;
+    (file && T.uploadPhoto ? T.uploadPhoto(file, "shop_products") : Promise.resolve(null)).then(function(url){
+      return sb.from("shop_products").insert({
+        business_id: shop.id, owner_id: user().id, name: val("spName"),
+        price_taka: price, unit: val("spUnit") || null,
+        details: val("spDetails") || null, photo_url: url || null,
+        is_available: $("spAvailable").checked, status: "pending"
+      });
+    }).then(function(res){
+      btn.disabled = false;
+      if (res.error) { msg.textContent = missing(res.error) ? setupMsg() : "পণ্য জমা হয়নি। আবার চেষ্টা করুন।"; return; }
+      msg.textContent = "ধন্যবাদ, পণ্য জমা হয়েছে। যাচাইয়ের পর প্রকাশ হবে।";
+      ["spName","spPrice","spUnit","spDetails","spPhoto"].forEach(function(i){ $(i).value = ""; });
+      loadShop();
+    }).catch(function(){ btn.disabled = false; msg.textContent = "পণ্য জমা হয়নি। আবার চেষ্টা করুন।"; });
+  };
+  if ($("soCancel")) $("soCancel").onclick = function(){ $("shopOrderForm").style.display = "none"; };
+  if ($("soSubmit")) $("soSubmit").onclick = function(){
+    var err = $("soErr"), msg = $("soMsg"), btn = $("soSubmit");
+    err.textContent = ""; msg.textContent = "";
+    if (!user() || !shop || !orderProduct) { err.textContent = "আগে লগইন করে পণ্য বাছুন।"; return; }
+    if (!val("soQty") || val("soName").length < 2 || val("soPhone").length < 6) {
+      err.textContent = "পরিমাণ, আপনার নাম ও সঠিক মোবাইল নম্বর লিখুন।"; return;
+    }
+    btn.disabled = true;
+    sb.from("shop_orders").insert({
+      business_id: shop.id, product_id: orderProduct.id, seller_id: shop.owner_id,
+      buyer_id: user().id, product_name: orderProduct.name, quantity: val("soQty"),
+      buyer_name: val("soName"), buyer_phone: val("soPhone"),
+      buyer_address: val("soAddress") || null, note: val("soNote") || null, status: "new"
+    }).then(function(res){
+      btn.disabled = false;
+      if (res.error) { msg.textContent = missing(res.error) ? setupMsg() : "অর্ডার পাঠানো হয়নি। আবার চেষ্টা করুন।"; return; }
+      msg.textContent = "অর্ডার পাঠানো হয়েছে। দোকানদার যোগাযোগ করবেন। অগ্রিম টাকা পাঠাবেন না।";
+      ["soQty","soAddress","soNote"].forEach(function(i){ $(i).value = ""; });
+      loadOrders();
+    }).catch(function(){ btn.disabled = false; msg.textContent = "অর্ডার পাঠানো হয়নি। আবার চেষ্টা করুন।"; });
+  };
+  window.addEventListener("hashchange", function(){
+    if ((location.hash || "").indexOf("#/shop") === 0) loadShop();
+  });
+  if ((location.hash || "").indexOf("#/shop") === 0) loadShop();
+  window.loadShopPage = loadShop;
+})();
+</script>
+
 </body>
 </html>
