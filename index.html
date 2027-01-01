@@ -17017,5 +17017,170 @@ html[data-theme="dark"] .locPill,html[data-theme="dark"] .folderIcon{background:
 })();
 </script>
 
+<!-- নিজের অ্যাকাউন্ট মোছা: সেটিংসে, নিশ্চিতকরণসহ।
+     সুপার অ্যাডমিনের মূল অ্যাকাউন্টে বাটন নেই; ডাটাবেসও আটকে দেয়
+     (account-delete-setup.sql)। SQL না চললে মোছা হবে না, সেটাই জানাবে। -->
+<style id="tamta-account-delete-style">
+#tamtaDelOverlay{position:fixed;inset:0;z-index:7000;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#tamtaDelOverlay.open{display:flex}
+.tamtaDelCard{background:var(--surface,#fff);color:var(--text,#111);width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:640px){#tamtaDelOverlay{align-items:center}.tamtaDelCard{border-radius:20px}}
+.tamtaDelCard h3{margin:0 0 10px;font-size:21px;color:#B91C1C}
+html[data-theme="dark"] .tamtaDelCard h3{color:#FCA5A5}
+.tamtaDelCard p{margin:0 0 12px;line-height:1.7;color:var(--text,#111)}
+.tamtaDelCard label{display:block;font-weight:700;margin:14px 0 6px;color:var(--text,#111)}
+.tamtaDelCard input[type="password"],.tamtaDelCard input[type="text"]{width:100%;box-sizing:border-box;padding:13px 14px;border:2px solid var(--border,#d9e2ea);border-radius:12px;background:var(--surface,#fff);color:var(--text,#111);font-size:16px}
+.tamtaDelCheck{display:flex;gap:10px;align-items:flex-start;font-weight:600;line-height:1.6}
+.tamtaDelCheck input{width:22px;height:22px;flex:none;margin-top:2px}
+.tamtaDelMsg{min-height:24px;margin-top:12px;font-weight:700;color:#B91C1C;line-height:1.6}
+html[data-theme="dark"] .tamtaDelMsg{color:#FCA5A5}
+.tamtaDelBtns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.tamtaDelBtns button{width:100%;padding:15px;border-radius:12px;border:0;font-size:16px;font-weight:800;cursor:pointer}
+.tamtaDelGo{background:#B91C1C;color:#fff}
+.tamtaDelGo:disabled{opacity:.45;cursor:not-allowed}
+.tamtaDelCancel{background:var(--surface2,#eef2f6);color:var(--text,#111);border:2px solid var(--border,#d9e2ea)}
+</style>
+<div id="tamtaDelOverlay" role="dialog" aria-modal="true" aria-labelledby="tamtaDelTitle"></div>
+<script id="tamta-account-delete">
+(function(){
+  "use strict";
+  var U=window.__tamtaUtil;
+  var t=U.t, esc=U.esc;
+  var sig="";
+  function T(){ return window.__tamta||null; }
+  function me(){ var x=T(); return x&&x.getUser?x.getUser():null; }
+  function isSuper(){ var x=T(); return !!(x&&x.isSuperAdmin&&x.isSuperAdmin()); }
+  function ensure(){
+    var box=document.getElementById("settingsBox");
+    if(!box) return;
+    var user=me();
+    var cur=user?(user.id+"|"+(isSuper()?"super":"member")+"|"+U.lang()):"out";
+    var old=document.getElementById("tamtaDeleteAccountGroup");
+    if(cur===sig&&old) return;
+    sig=cur;
+    if(old) old.remove();
+    if(!user) return;
+    var wrap=document.createElement("div");
+    wrap.id="tamtaDeleteAccountGroup";
+    if(isSuper()){
+      wrap.innerHTML='<div class="setGroup">'+esc(t("অ্যাকাউন্ট মোছা","Delete account"))+'</div>'
+        +'<div class="setList"><div class="setRow"><span class="setTxt"><b>'
+        +esc(t("সুপার অ্যাডমিনের মূল অ্যাকাউন্ট মোছা যাবে না","The super admin main account cannot be deleted"))
+        +'</b><small>'+esc(t("এই অ্যাকাউন্টটি ওয়েবসাইটের মূল মালিকের, তাই সুরক্ষিত রাখা হয়েছে।","This account belongs to the site owner and is protected."))
+        +'</small></span></div></div>';
+    }else{
+      wrap.innerHTML='<div class="setGroup">'+esc(t("অ্যাকাউন্ট মোছা","Delete account"))+'</div>'
+        +'<div class="setList"><button type="button" class="setRow setDanger" id="tamtaDeleteAccountBtn">'
+        +'<span class="setTxt"><b>'+esc(t("আমার অ্যাকাউন্ট মুছে ফেলুন","Delete my account"))+'</b>'
+        +'<small>'+esc(t("মুছলে ফিরিয়ে আনা যাবে না","This cannot be undone"))+'</small></span>'
+        +'<span class="setChev" aria-hidden="true">›</span></button></div>';
+    }
+    box.appendChild(wrap);
+    var btn=document.getElementById("tamtaDeleteAccountBtn");
+    if(btn) btn.onclick=openModal;
+  }
+  function closeModal(){
+    var o=document.getElementById("tamtaDelOverlay");
+    o.classList.remove("open"); o.innerHTML="";
+    document.body.style.overflow="";
+  }
+  function openModal(){
+    var user=me();
+    if(!user) return;
+    if(isSuper()){
+      if(window.toast) window.toast(t("সুপার অ্যাডমিনের মূল অ্যাকাউন্ট মোছা যাবে না।","The super admin main account cannot be deleted."));
+      return;
+    }
+    var o=document.getElementById("tamtaDelOverlay");
+    o.innerHTML='<div class="tamtaDelCard">'
+      +'<h3 id="tamtaDelTitle">'+esc(t("অ্যাকাউন্ট মুছে ফেলবেন?","Delete your account?"))+'</h3>'
+      +'<p>'+esc(t("আপনার অ্যাকাউন্ট, প্রোফাইল ও নিজের তথ্য মুছে যাবে এবং এই জিমেইল/নাম্বার দিয়ে আর লগইন করা যাবে না। কিছু প্রকাশিত তথ্য নাম ছাড়া থেকে যেতে পারে।","Your account, profile and personal details will be deleted and you will no longer be able to log in with this Gmail/number. Some published content may remain without your name."))+'</p>'
+      +'<p><b>'+esc(t("মুছে ফেললে ফিরিয়ে আনা যাবে না।","Once deleted, it cannot be restored."))+'</b></p>'
+      +'<label for="tamtaDelPass">'+esc(t("নিশ্চিত করতে আপনার পাসওয়ার্ড দিন","Enter your password to confirm"))+'</label>'
+      +'<input type="password" id="tamtaDelPass" autocomplete="current-password">'
+      +'<label for="tamtaDelWord">'+esc(t("নিচের ঘরে “মুছুন” লিখুন","Type “মুছুন” in the box below"))+'</label>'
+      +'<input type="text" id="tamtaDelWord" autocomplete="off">'
+      +'<label class="tamtaDelCheck"><input type="checkbox" id="tamtaDelCheck"><span>'
+      +esc(t("আমি বুঝেছি, আমার অ্যাকাউন্ট স্থায়ীভাবে মুছে যাবে।","I understand my account will be permanently deleted."))+'</span></label>'
+      +'<div class="tamtaDelMsg" id="tamtaDelMsg" role="alert"></div>'
+      +'<div class="tamtaDelBtns">'
+      +'<button type="button" class="tamtaDelGo" id="tamtaDelGo" disabled>'+esc(t("স্থায়ীভাবে অ্যাকাউন্ট মুছুন","Permanently delete my account"))+'</button>'
+      +'<button type="button" class="tamtaDelCancel" id="tamtaDelCancel">'+esc(t("বাতিল করুন — অ্যাকাউন্ট থাকুক","Cancel — keep my account"))+'</button>'
+      +'</div></div>';
+    o.classList.add("open");
+    document.body.style.overflow="hidden";
+    var pass=document.getElementById("tamtaDelPass"),
+        word=document.getElementById("tamtaDelWord"),
+        check=document.getElementById("tamtaDelCheck"),
+        go=document.getElementById("tamtaDelGo"),
+        msg=document.getElementById("tamtaDelMsg");
+    function sync(){
+      go.disabled=!(pass.value&&word.value.trim()==="মুছুন"&&check.checked);
+    }
+    pass.oninput=sync; word.oninput=sync; check.onchange=sync;
+    document.getElementById("tamtaDelCancel").onclick=closeModal;
+    o.onclick=function(ev){ if(ev.target===o) closeModal(); };
+    go.onclick=function(){
+      var x=T(), uid=user.id;
+      if(!x||!x.sb){ msg.textContent=t("সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।","No connection. Please try again."); return; }
+      go.disabled=true;
+      msg.textContent=t("পাসওয়ার্ড যাচাই হচ্ছে…","Checking your password…");
+      x.sb.auth.signInWithPassword({email:user.email,password:pass.value})
+      .then(function(res){
+        if(res.error||!res.data||!res.data.user||res.data.user.id!==uid){
+          msg.textContent=t("পাসওয়ার্ড ঠিক হয়নি। অ্যাকাউন্ট মোছা হয়নি।","The password was not correct. Your account was not deleted.");
+          sync(); return null;
+        }
+        msg.textContent=t("অ্যাকাউন্ট মোছা হচ্ছে…","Deleting your account…");
+        return x.sb.rpc("delete_my_account",{p_confirm:"মুছুন"});
+      })
+      .then(function(res){
+        if(!res) return;
+        if(res.error){
+          var m=String(res.error.message||"");
+          if(/সুপার অ্যাডমিনের মূল অ্যাকাউন্ট/.test(m))
+            msg.textContent=t("সুপার অ্যাডমিনের মূল অ্যাকাউন্ট মোছা যাবে না।","The super admin main account cannot be deleted.");
+          else if(/delete_my_account|function|schema cache|PGRST/i.test(m+" "+(res.error.code||"")))
+            msg.textContent=t("অ্যাকাউন্ট মোছা এখনো চালু হয়নি। পরিচালক account-delete-setup.sql ফাইলটি Supabase-এ Run করলেই চালু হবে। আপনার অ্যাকাউন্ট মোছা হয়নি।","Account deletion is not active yet. It will work once the admin runs account-delete-setup.sql in Supabase. Your account was not deleted.");
+          else
+            msg.textContent=t("অ্যাকাউন্ট মোছা যায়নি। আবার চেষ্টা করুন; তবু না হলে পরিচালককে জানান।","Your account could not be deleted. Please try again, or tell the admin.");
+          sync(); return;
+        }
+        /* এই ফোনে রাখা অ্যাকাউন্টের তালিকা থেকেও সরিয়ে দেওয়া */
+        try{
+          var arr=JSON.parse(localStorage.getItem("tamta-accounts-v1")||"[]");
+          if(Array.isArray(arr))
+            localStorage.setItem("tamta-accounts-v1",
+              JSON.stringify(arr.filter(function(a){return a&&a.id!==uid;})));
+          localStorage.removeItem("tamta-onboard-done-"+uid);
+        }catch(e){}
+        if(x.sb.auth.signOut) x.sb.auth.signOut({scope:"local"}).catch(function(){});
+        o.innerHTML='<div class="tamtaDelCard"><h3 style="color:var(--text,#111)">'
+          +esc(t("অ্যাকাউন্ট মুছে গেছে","Your account has been deleted"))+'</h3>'
+          +'<p>'+esc(t("আপনার অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলা হয়েছে।","Your account has been permanently deleted."))+'</p>'
+          +'<div class="tamtaDelBtns"><button type="button" class="tamtaDelCancel" id="tamtaDelDone">'
+          +esc(t("ঠিক আছে","OK"))+'</button></div></div>';
+        document.getElementById("tamtaDelDone").onclick=function(){
+          closeModal(); location.hash="#/home"; location.reload();
+        };
+      })
+      .catch(function(){
+        msg.textContent=t("অ্যাকাউন্ট মোছা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।","Your account could not be deleted. Check your connection and try again.");
+        sync();
+      });
+    };
+    setTimeout(function(){ pass.focus(); },80);
+  }
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape") closeModal();
+  });
+  window.addEventListener("hashchange",function(){ sig=""; setTimeout(ensure,120); });
+  setInterval(ensure,1500);
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",function(){ setTimeout(ensure,400); });
+  else setTimeout(ensure,400);
+})();
+</script>
+
 </body>
 </html>
