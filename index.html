@@ -1750,8 +1750,27 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 
 <section class="view" id="view-blood">
 
-<div class="secHead"><h2>রক্তের বন্ধন — রক্তদাতা খুঁজুন</h2><p>রক্তের গ্রুপ বেছে নিন।</p></div>
-<div class="secHead" style="margin-top:10px"><h2 style="font-size:clamp(20px,3vw,24px)">জরুরি রক্তের অনুরোধ</h2><p>অনুমোদিত অনুরোধগুলো এখানে আছে — গ্রুপ মিললে সরাসরি কল করুন। নিজের বা পরিচিতের জন্য নিচের ফর্মে অনুরোধ জমা দিন।</p></div>
+<div class="secHead"><h2>রক্তের বন্ধন — রক্তদাতা খুঁজুন</h2><p>রক্তদাতাদের মোবাইল নম্বর কেউ পাবেন না — নম্বর শুধু অ্যাডমিনের কাছে গোপন থাকবে। রক্ত লাগলে অনুরোধ জমা দিন, অ্যাডমিন দাতার সঙ্গে যোগাযোগ করিয়ে দেবেন।</p><p id="adminHotlineBox"></p></div>
+
+<div class="bloodPreview" aria-label="রক্তদাতা ব্যবস্থা কীভাবে কাজ করে">
+<div class="bloodPhone"><span class="bloodPhoneBar"></span><b>কাছের দাতা আগে</b><p>গ্রুপ আর পাড়া বেছে নিন। কে এখন দিতে পারবেন, তালিকায় দেখুন — নম্বর নয়।</p><span class="bloodChip">গ্রুপ</span><span class="bloodChip">পাড়া</span><span class="bloodChip">এখন পারবেন</span></div>
+<div class="bloodPhone"><span class="bloodPhoneBar"></span><b>এক অনুরোধেই খবর</b><p>অনুরোধ জমা দিলেই অ্যাডমিনের কাছে অটোমেটিক যাবে। যাচাইয়ের পর মিল থাকা দাতাদেরও জানানো হবে।</p><span class="bloodChip">অ্যাডমিন হটলাইন</span></div>
+<div class="bloodPhone"><span class="bloodPhoneBar"></span><b>যোগাযোগ অ্যাডমিনের মাধ্যমে</b><p>দাতা বা রোগীর নম্বর কেউ দেখবেন না। অ্যাডমিন দুই পক্ষকে যোগাযোগ করিয়ে দেবেন।</p><span class="bloodChip">নম্বর গোপন</span></div>
+<div class="bloodPhone"><span class="bloodPhoneBar"></span><b>আবার কবে দিতে পারবেন</b><p>শেষ রক্তদানের তারিখ থাকলে সম্ভাব্য সময় তালিকায় দেখা যাবে।</p><span class="bloodChip">৩–৪ মাস</span></div>
+</div>
+<div class="card bloodRules">
+<h3>আপনার তথ্য আমানত</h3>
+<ul>
+<li>রক্তদাতা, রোগী ও অনুরোধকারীর মোবাইল নম্বর প্রকাশ্যে নয় — শুধু অ্যাডমিনের কাছে গোপন।</li>
+<li>তথ্য বিক্রি করা হয় না, বিজ্ঞাপনের জন্য কাউকে দেওয়া হয় না।</li>
+<li>রক্তের বিনিময়ে টাকা চাওয়া বা দেওয়া সম্পূর্ণ নিষেধ। কেউ টাকা চাইলে অ্যাডমিনকে জানান।</li>
+<li>নিজের তথ্য মুছতে চাইলে অ্যাডমিনকে জানান, যাচাই করে মুছে দেওয়া হবে।</li>
+<li>ভুয়া অনুরোধ বা হয়রানি হলে অ্যাডমিন তথ্য বাতিল করতে পারবেন।</li>
+</ul>
+</div>
+<div id="bloodAreaCounts" class="notice" aria-live="polite"></div>
+<label class="consentRow"><input type="checkbox" id="donorReadyOnly"><span>শুধু এখন রক্ত দিতে পারবেন এমন দাতা দেখান</span></label>
+<div class="secHead" style="margin-top:10px"><h2 style="font-size:clamp(20px,3vw,24px)">জরুরি রক্তের অনুরোধ</h2><p>অনুমোদিত অনুরোধগুলো এখানে আছে — কারও নম্বর প্রকাশ্যে নেই। নিজের বা পরিচিতের জন্য নিচের ফর্মে অনুরোধ জমা দিন, অ্যাডমিনের কাছে অটোমেটিক পৌঁছে যাবে।</p></div>
 <div class="notice" id="bloodReqMsg">অনুরোধের তালিকা লোড হচ্ছে…</div>
 <div class="urgentGrid" id="bloodRequestList"></div>
 <div class="secHead"><h2 style="font-size:clamp(20px,3vw,24px)">রক্তদাতা খুঁজুন</h2><p>রক্তের গ্রুপ বেছে নিন, চাইলে নাম বা পাড়া লিখে খুঁজুন।</p></div>
@@ -1769,7 +1788,7 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <label for="donLast">শেষ রক্তদানের তারিখ (জানা থাকলে)</label><input id="donLast" type="date">
 <label for="donPhoto">আপনার ছবি (ঐচ্ছিক)</label>
 <div class="photoPick"><img id="donPhotoPreview" alt="বেছে নেওয়া ছবির প্রিভিউ" style="display:none"><div class="photoHint"><input type="file" id="donPhoto" accept="image/jpeg,image/png,image/webp"></div></div>
-<label class="consentRow"><input type="checkbox" id="donConsent"><span>আমি সম্মতি দিচ্ছি — অনুমোদনের পর আমার নাম ও ফোন নম্বর রক্তদাতা তালিকায় প্রকাশ করা যাবে, যাতে প্রয়োজনে মানুষ কল করতে পারে। *</span></label>
+<label class="consentRow"><input type="checkbox" id="donConsent"><span>আমি সম্মতি দিচ্ছি — অনুমোদনের পর আমার নাম, গ্রুপ ও পাড়া তালিকায় দেখা যাবে। আমার মোবাইল নম্বর প্রকাশ্যে যাবে না, শুধু অ্যাডমিনের কাছে গোপন থাকবে। *</span></label>
 <div class="err" id="donErr"></div>
 <div class="formMsg" id="donMsg"></div>
 <button class="btn btnGold" id="donSubmit" type="button">রক্তদাতা হিসেবে জমা দিন</button>
@@ -1777,7 +1796,7 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <button class="btn btnNavy" onclick="copyOut('donOut')"> লেখা কপি করুন</button>
 </div></details>
 <details class="card"><summary>জরুরি রক্তের অনুরোধ জমা দিন</summary><div class="body">
-<p>অনুরোধ জমা দিতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। অনুমোদনের পর অনুরোধটি এখানে ও প্রথম পাতায় দেখা যাবে। খুব জরুরি হলে পাশাপাশি <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।</p>
+<p>অনুরোধ জমা দিতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন। অনুরোধটি অটোমেটিক অ্যাডমিনের কাছে পৌঁছাবে; অনুমোদনের পর গ্রুপ, ব্যাগ ও হাসপাতালের তথ্য এখানে দেখা যাবে, নম্বর নয়। খুব জরুরি হলে পাশাপাশি <a href="tel:999"><b>৯৯৯</b></a>-এ কল করুন।</p>
 <label for="reqName">আপনার নাম (অনুরোধকারী) *</label><input id="reqName">
 <label for="reqPatient">রোগীর নাম (ঐচ্ছিক)</label><input id="reqPatient">
 <label for="needGroup">রক্তের গ্রুপ</label><select id="needGroup"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
@@ -1788,7 +1807,7 @@ html[data-sitetheme] .fbStats .igStat span,html[data-sitetheme] .fbStats .igStat
 <label for="reqUrgency">জরুরি মাত্রা</label><select id="reqUrgency"><option value="normal">সাধারণ</option><option value="urgent">জরুরি</option><option value="critical">অতি জরুরি</option></select>
 <label for="needPhone">যোগাযোগের নম্বর *</label><input id="needPhone" inputmode="tel">
 <label for="reqDetails">বিস্তারিত (ঐচ্ছিক)</label><textarea id="reqDetails" rows="3"></textarea>
-<label class="consentRow"><input type="checkbox" id="reqConsent"><span>আমি সম্মতি দিচ্ছি — অনুমোদনের পর এই অনুরোধ ও আমার ফোন নম্বর ওয়েবসাইটে প্রকাশ করা যাবে, যাতে রক্তদাতারা কল করতে পারেন। *</span></label>
+<label class="consentRow"><input type="checkbox" id="reqConsent"><span>আমি সম্মতি দিচ্ছি — অনুরোধটি অ্যাডমিনের কাছে যাবে। আমার ও রোগীর নাম-নম্বর প্রকাশ্যে যাবে না, শুধু অ্যাডমিনের কাছে গোপন থাকবে। *</span></label>
 <div class="err" id="needErr"></div>
 <div class="formMsg" id="reqMsg"></div>
 <button class="btn btnGold" id="reqSubmit" type="button">অনুরোধ জমা দিন</button>
@@ -3184,13 +3203,13 @@ bind(['expName','expCountry','expPara'],composeExp);
 function composeDon(){
   const n=$('donName').value.trim(),g=$('donGroup').value,p=$('donPara').value.trim(),ph=$('donPhone').value.trim();
   $('donErr').textContent=(!n||!ph)?'নাম ও মোবাইল নম্বর বাধ্যতামূলক।':'';
-  $('donOut').textContent=(n||p||ph)?` রক্তদাতা হিসেবে নাম লেখাতে চাই\nনাম: ${n||'___'}\nরক্তের গ্রুপ: ${g}\nপাড়া: ${p||'___'}\nমোবাইল: ${ph||'___'}`:'';
+  $('donOut').textContent=(n||p||ph)?` রক্তদাতা হিসেবে নাম লেখাতে চাই\nনাম: ${n||'___'}\nরক্তের গ্রুপ: ${g}\nপাড়া: ${p||'___'}\nমোবাইল নম্বর অ্যাডমিনের কাছে গোপন থাকবে`:'';
 }
 bind(['donName','donGroup','donPara','donPhone'],composeDon);
 function composeNeed(){
   const g=$('needGroup').value,b=$('needBag').value.trim(),p=$('needPlace').value.trim(),ph=$('needPhone').value.trim();
   $('needErr').textContent=(!b||!p||!ph)?'ব্যাগ, জায়গা ও নম্বর বাধ্যতামূলক।':'';
-  $('needOut').textContent=(b||p||ph)?` জরুরি রক্ত প্রয়োজন!\nরক্তের গ্রুপ: ${g}\nপরিমাণ: ${b||'___'} ব্যাগ\nজায়গা: ${p||'___'}\nযোগাযোগ: ${ph||'___'}\nদয়া করে এগিয়ে আসুন, শেয়ার করুন।`:'তথ্য লিখলেই পোস্টারের লেখা তৈরি হবে — কপি করে ফেসবুকে পোস্ট করুন।';
+  $('needOut').textContent=(b||p||ph)?` জরুরি রক্ত প্রয়োজন!\nরক্তের গ্রুপ: ${g}\nপরিমাণ: ${b||'___'} ব্যাগ\nজায়গা: ${p||'___'}\nযোগাযোগ: ওয়েবসাইটের অ্যাডমিন হটলাইন\nদয়া করে এগিয়ে আসুন, শেয়ার করুন।`:'তথ্য লিখলেই পোস্টারের লেখা তৈরি হবে — কপি করে ফেসবুকে পোস্ট করুন।';
 }
 bind(['needGroup','needBag','needPlace','needPhone'],composeNeed);
 function composeContact(){
@@ -3371,6 +3390,13 @@ route();
       ? "<p>শেষ রক্তদান: " + esc(d.last_donation_date) + "</p>" : "";
     var avail = d.is_available === false
       ? "<p>এখন রক্ত দিতে পারছেন না বলে জানিয়েছেন।</p>" : "";
+    if (d.last_donation_date) {
+      var nextDate = new Date(d.last_donation_date);
+      if (!isNaN(nextDate)) {
+        nextDate.setDate(nextDate.getDate() + 120);
+        avail += "<p>আবার রক্ত দেওয়ার সম্ভাব্য সময়: " + esc(bnDate(nextDate.toISOString())) + " থেকে (সাধারণত ৩–৪ মাস পর; সুস্থতা যাচাই জরুরি)</p>";
+      }
+    }
     // রক্তদাতা ফর্মে ছবি না থাকলে তাঁর অ্যাকাউন্টের প্রোফাইল ছবি দেখাবে;
     // কোনো ছবিই না থাকলে নামের প্রথম অক্ষরের গোল ছবি (ভুয়া ছবি নয়)
     var prof = (typeof profileOf === "function" && d.owner_id)
@@ -3385,7 +3411,7 @@ route();
       + "<h3>" + esc(d.full_name) + "</h3></div></div>"
       + (d.para ? "<p>পাড়া / এলাকা: " + esc(d.para) + "</p>" : "")
       + last + avail
-      + '<p><a class="smallBtn" href="tel:' + esc(d.phone) + '">কল করুন: ' + esc(d.phone) + "</a></p>"
+      + '<p>মোবাইল নম্বর অ্যাডমিনের কাছে গোপন — রক্ত লাগলে নিচে অনুরোধ জমা দিন।</p>'
       + (window.shareBarHtml ? shareBarHtml("রক্তদাতা: " + (d.full_name || "") + " (" + (d.blood_group || "") + ")" + (d.para ? " — " + d.para : ""), "blood") : "")
       + "</div>";
   }
@@ -3395,18 +3421,29 @@ route();
     if (!box) return;
     if (!sb) { msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
     box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
-    function donorQuery(withPhoto){
-      var q = sb.from("blood_donors")
-        .select("owner_id,full_name,blood_group,phone,para,last_donation_date,is_available" + (withPhoto ? ",photo_url" : ""))
-        .eq("status", "approved").eq("consent_phone_public", true)
-        .order("created_at", { ascending: false }).limit(200);
-      if (group) q = q.eq("blood_group", group);
-      return q;
+    function donorQuery(){
+      return sb.rpc("public_blood_donors", { p_group: group || null }).then(function(res){
+        if (!res.error) return res;
+        // গোপনীয়তার SQL চালানোর আগ পর্যন্ত: নম্বর ছাড়া নিরাপদ ঘরই পড়া হবে
+        var q = sb.from("blood_donors")
+          .select("owner_id,full_name,blood_group,para,last_donation_date,is_available,photo_url")
+          .eq("status", "approved").eq("consent_phone_public", true)
+          .order("created_at", { ascending: false }).limit(200);
+        if (group) q = q.eq("blood_group", group);
+        return q.then(function(r2){
+          if (r2.error && isMissingPhotoColumn(r2.error)) {
+            var q2 = sb.from("blood_donors")
+              .select("owner_id,full_name,blood_group,para,last_donation_date,is_available")
+              .eq("status", "approved").eq("consent_phone_public", true)
+              .order("created_at", { ascending: false }).limit(200);
+            if (group) q2 = q2.eq("blood_group", group);
+            return q2;
+          }
+          return r2;
+        });
+      });
     }
-    donorQuery(true).then(function(res){
-      if (res.error && isMissingPhotoColumn(res.error)) return donorQuery(false);
-      return res;
-    }).then(function(res){
+    donorQuery().then(function(res){
       if (res.error) { msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
       var rows = res.data || [];
       if (!rows.length) {
@@ -3417,17 +3454,37 @@ route();
         return;
       }
       msg.innerHTML = (group ? "<b>" + esc(group) + "</b> গ্রুপে " : "সব গ্রুপে ")
-        + rows.length + " জন অনুমোদিত রক্তদাতা পাওয়া গেছে। কল করার আগে শেষ রক্তদানের তারিখ জেনে নিন।";
+        + rows.length + " জন অনুমোদিত রক্তদাতা পাওয়া গেছে। নম্বর অ্যাডমিনের কাছে গোপন — রক্ত লাগলে অনুরোধ জমা দিন।";
       // প্রোফাইল ছবি আনা; ব্যর্থ হলেও তালিকা দেখাবে (নামের অক্ষরসহ)
       var ownerIds = rows.map(function(r){ return r.owner_id; }).filter(Boolean);
       var profReady = (typeof fetchPublicProfiles === "function" && ownerIds.length)
         ? fetchPublicProfiles(ownerIds).catch(function(){})
         : Promise.resolve();
       return profReady.then(function(){
-        box.innerHTML = rows.map(donorCard).join("");
+        var readyOnly = $("donorReadyOnly") && $("donorReadyOnly").checked;
+        var shown = rows.filter(function(d){
+          if (!readyOnly) return true;
+          if (d.is_available === false) return false;
+          if (!d.last_donation_date) return true;
+          var t = new Date(d.last_donation_date).getTime();
+          return isNaN(t) || (Date.now() - t) >= 120 * 24 * 60 * 60 * 1000;
+        });
+        box.innerHTML = shown.length ? shown.map(donorCard).join("")
+          : '<p style="color:var(--muted)">এই শর্তে এখন দিতে পারবেন এমন দাতা পাওয়া যায়নি। অনুরোধ জমা দিন, অ্যাডমিন খুঁজে দেবেন।</p>';
+        var counts = {}, areas = {};
+        rows.forEach(function(d){
+          counts[d.blood_group] = (counts[d.blood_group] || 0) + 1;
+          if (d.para) areas[d.para] = (areas[d.para] || 0) + 1;
+        });
+        var ac = $("bloodAreaCounts");
+        if (ac) ac.innerHTML = "<b>গ্রুপ অনুযায়ী দাতা:</b> "
+          + Object.keys(counts).sort().map(function(g){ return esc(g) + " " + bnNum(counts[g]) + " জন"; }).join(" · ")
+          + (Object.keys(areas).length ? "<br><b>পাড়া অনুযায়ী:</b> "
+            + Object.keys(areas).sort().map(function(a){ return esc(a) + " " + bnNum(areas[a]) + " জন"; }).join(" · ") : "");
       });
     }).catch(function(){ msg.textContent = DB_OFF_MSG; box.innerHTML = ""; });
   }
+  if ($("donorReadyOnly")) $("donorReadyOnly").addEventListener("change", function(){ loadDonors(currentGroup); });
   // গ্রুপের বাটনে চাপ দিলে আসল তালিকা থেকে খুঁজবে
   document.querySelectorAll("#bloodChips .chip").forEach(function(b){
     b.onclick = function(){
@@ -5792,7 +5849,7 @@ route();
         if (!donorConsent) return Promise.resolve();
         return sb.from("blood_donors").insert({
           owner_id: user.id, full_name: name, blood_group: blood, phone: phone,
-          para: para || null, consent_phone_public: true, status: "pending"
+          para: para || null, consent_phone_public: false, status: "pending"
         }).then(function(res){
           donorNote = res.error
             ? " রক্তদাতা তালিকার অনুরোধ জমা হয়নি, পরে রক্তদাতা পাতা থেকে আবার দিন।"
@@ -5886,7 +5943,7 @@ route();
     if (!currentUser) { needLogin(msg); return; }
     var name = $("donName").value.trim(), phone = $("donPhone").value.trim();
     if (!name || phone.length < 6) { $("donErr").textContent = "নাম ও সঠিক মোবাইল নম্বর লিখুন।"; return; }
-    if (!$("donConsent").checked) { $("donErr").textContent = "প্রকাশে সম্মতির ঘরে টিক দিন, নইলে তালিকায় প্রকাশ করা যাবে না।"; return; }
+    if (!$("donConsent").checked) { $("donErr").textContent = "সম্মতির ঘরে টিক দিন।"; return; }
     var donPhotoFile = $("donPhoto") && $("donPhoto").files && $("donPhoto").files[0];
     if (donPhotoFile && photoFileError(donPhotoFile)) { $("donErr").textContent = photoFileError(donPhotoFile); return; }
     $("donSubmit").disabled = true;
@@ -5899,7 +5956,7 @@ route();
         phone: phone,
         para: $("donPara").value.trim() || null,
         last_donation_date: $("donLast").value || null,
-        consent_phone_public: true,
+        consent_phone_public: false,
         status: "pending"
       };
       if (photoUrl) payload.photo_url = photoUrl;
@@ -6005,13 +6062,10 @@ route();
       + '<span class="bloodTag">' + esc(r.blood_group) + '</span> '
       + '<span class="urgencyTag ' + esc(urg) + '">' + esc(URGENCY_BN[urg] || urg) + "</span>"
       + "<h3>" + esc(r.blood_group) + " রক্ত লাগবে — " + bnNum(r.bags_needed || 1) + " ব্যাগ</h3>"
-      + (r.patient_name ? "<p>রোগী: " + esc(r.patient_name) + "</p>" : "")
       + "<p>হাসপাতাল / জায়গা: " + esc(r.hospital || "") + (r.location ? ", " + esc(r.location) : "") + "</p>"
       + (r.needed_by ? "<p>কবে লাগবে: " + esc(bnDate(r.needed_by)) + "</p>" : "")
-      + (r.details ? "<p>" + esc(r.details) + "</p>" : "")
-      + "<p>অনুরোধকারী: " + esc(r.requester_name || "") + "</p>"
-      + '<p><a class="smallBtn" href="tel:' + esc(r.phone) + '">কল করুন: ' + esc(r.phone) + "</a></p>"
-      + (window.shareBarHtml ? shareBarHtml("জরুরি রক্ত প্রয়োজন: " + (r.blood_group || "") + " — " + (r.bags_needed || 1) + " ব্যাগ, " + (r.hospital || "") + (r.location ? ", " + r.location : "") + "। যোগাযোগ: " + (r.phone || ""), "blood") : "")
+      + "<p>যোগাযোগের নম্বর অ্যাডমিনের কাছে গোপন।</p>"
+      + (window.shareBarHtml ? shareBarHtml("জরুরি রক্ত প্রয়োজন: " + (r.blood_group || "") + " — " + (r.bags_needed || 1) + " ব্যাগ, " + (r.hospital || "") + (r.location ? ", " + r.location : "") + "। যোগাযোগ: ওয়েবসাইটের অ্যাডমিন হটলাইন", "blood") : "")
       + "</div>";
   }
   function loadBloodRequests(){
@@ -6022,22 +6076,12 @@ route();
       if (msg) msg.textContent = DB_OFF_MSG;
       return;
     }
-    sb.from("blood_requests")
-      .select("requester_name,patient_name,blood_group,bags_needed,hospital,location,needed_by,urgency,phone,details,created_at")
-      .eq("status", "approved").eq("consent_phone_public", true)
-      .order("created_at", { ascending: false }).limit(60)
-      .then(function(res){
-        if (res.error) {
-          // patient_name কলাম না থাকলে সেটি ছাড়া আবার চেষ্টা
-          if (/patient_name/i.test(String(res.error.message || ""))) {
-            return sb.from("blood_requests")
-              .select("requester_name,blood_group,bags_needed,hospital,location,needed_by,urgency,phone,details,created_at")
-              .eq("status", "approved").eq("consent_phone_public", true)
-              .order("created_at", { ascending: false }).limit(60);
-          }
-          return res;
-        }
-        return res;
+    sb.rpc("public_blood_requests").then(function(res){
+        if (!res.error) return res;
+        return sb.from("blood_requests")
+          .select("blood_group,bags_needed,hospital,location,needed_by,urgency,created_at")
+          .eq("status", "approved").eq("consent_phone_public", true)
+          .order("created_at", { ascending: false }).limit(60);
       }).then(function(res){
         if (res.error) {
           if (msg) msg.textContent = isMissingTable(res.error) ? SETUP_MSG : DB_OFF_MSG;
@@ -6059,7 +6103,7 @@ route();
           if (homeWrap) homeWrap.style.display = "none";
           return;
         }
-        if (msg) msg.innerHTML = "<b>" + bnNum(rows.length) + "</b>টি জরুরি রক্তের অনুরোধ আছে — গ্রুপ মিললে কল করুন।";
+        if (msg) msg.innerHTML = "<b>" + bnNum(rows.length) + "</b>টি জরুরি রক্তের অনুরোধ আছে — নম্বর অ্যাডমিনের কাছে গোপন।";
         if (listBox) listBox.innerHTML = rows.map(bloodRequestCard).join("");
         if (homeBox && homeWrap) {
           homeBox.innerHTML = rows.slice(0, 4).map(bloodRequestCard).join("");
@@ -6083,7 +6127,7 @@ route();
       return;
     }
     if (!$("reqConsent").checked) {
-      $("needErr").textContent = "প্রকাশে সম্মতির ঘরে টিক দিন, নইলে অনুরোধটি প্রকাশ করা যাবে না।";
+      $("needErr").textContent = "সম্মতির ঘরে টিক দিন।";
       return;
     }
     var payload = {
@@ -6098,7 +6142,7 @@ route();
       urgency: $("reqUrgency").value,
       phone: phone,
       details: $("reqDetails").value.trim() || null,
-      consent_phone_public: true,
+      consent_phone_public: false,
       status: "pending"
     };
     $("reqSubmit").disabled = true;
@@ -6114,7 +6158,7 @@ route();
     }).then(function(res){
       $("reqSubmit").disabled = false;
       if (res.error) { msg.textContent = "জমা হয়নি। " + DB_OFF_MSG; return; }
-      msg.textContent = "ধন্যবাদ, অনুরোধ জমা পড়েছে। অনুমোদনের পর এখানে ও প্রথম পাতায় দেখা যাবে।"
+      msg.textContent = "ধন্যবাদ, অনুরোধ অ্যাডমিনের কাছে পৌঁছেছে। আপনার নম্বর প্রকাশ্যে যাবে না।"
         + (res.patientDropped ? " " + SETUP_MSG : "");
       loadMyStatus();
     }).catch(function(){ $("reqSubmit").disabled = false; msg.textContent = DB_OFF_MSG; });
@@ -15002,5 +15046,67 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
 })();
 </script>
 
+
+<script>
+/* অ্যাডমিন হটলাইন: নম্বর বসালে রক্তের পাতায় কল বাটন; অ্যাডমিন প্যানেলে বসানোর ঘর */
+(function(){
+  "use strict";
+  var T = window.__tamta || {}; var sb = T.sb;
+  function $(id){ return document.getElementById(id); }
+  function loadHotline(){
+    var box = $("adminHotlineBox"); if (!box || !sb) return;
+    sb.rpc("admin_hotline").then(function(res){
+      var num = (!res.error && res.data) ? String(res.data).trim() : "";
+      box.innerHTML = num
+        ? '<a class="btn btnGold" href="tel:' + num.replace(/[^+0-9]/g,"") + '">অ্যাডমিন হটলাইনে কল করুন: ' + num + "</a>"
+        : '<span style="color:var(--muted)">অ্যাডমিন হটলাইন নম্বর এখনো বসানো হয়নি।</span>';
+    }).catch(function(){});
+  }
+  function adminHotlineBox(){
+    var panel = $("adminPanel"); if (!panel || $("adminHotlineSet")) return;
+    if (!(T.isAdmin && T.isAdmin())) return;
+    var div = document.createElement("div");
+    div.className = "card"; div.id = "adminHotlineSet";
+    div.innerHTML = "<h3>অ্যাডমিন হটলাইন নম্বর</h3>"
+      + '<p style="color:var(--muted)">এই নম্বর রক্তের পাতায় সবাই দেখবেন। রক্তদাতা ও অনুরোধকারীর নম্বর শুধু অ্যাডমিনের কাছে গোপন থাকবে।</p>'
+      + '<label for="adminHotlineInput">হটলাইন নম্বর</label><input id="adminHotlineInput" inputmode="tel">'
+      + '<div class="formMsg" id="adminHotlineMsg" aria-live="polite"></div>'
+      + '<button class="btn btnGold" id="adminHotlineSave" type="button">হটলাইন নম্বর বসান</button>';
+    panel.insertBefore(div, panel.firstChild);
+    if (sb) sb.rpc("admin_hotline").then(function(res){
+      if (!res.error && res.data && $("adminHotlineInput")) $("adminHotlineInput").value = res.data;
+    }).catch(function(){});
+    $("adminHotlineSave").onclick = function(){
+      var v = $("adminHotlineInput").value.trim(), msg = $("adminHotlineMsg");
+      if (!sb) { msg.textContent = "ডাটাবেস সংযোগ পাওয়া যাচ্ছে না।"; return; }
+      sb.from("site_settings").upsert({key:"admin_hotline_phone", value: v || null})
+        .then(function(res){
+          msg.textContent = res.error
+            ? "বসানো হয়নি। আগে blood-privacy-hotline-setup.sql চালান।"
+            : "হটলাইন নম্বর বসানো হয়েছে।";
+          loadHotline();
+        }).catch(function(){ msg.textContent = "বসানো হয়নি। আবার চেষ্টা করুন।"; });
+    };
+  }
+  window.addEventListener("hashchange", function(){
+    if ((location.hash||"").indexOf("#/blood")===0) loadHotline();
+    if ((location.hash||"").indexOf("#/admin")===0) setTimeout(adminHotlineBox, 800);
+  });
+  loadHotline();
+  setInterval(adminHotlineBox, 4000);
+})();
+</script>
+
+
+<style>
+.bloodPreview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.bloodPhone{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:16px;box-shadow:var(--shadow);color:var(--text)}
+.bloodPhoneBar{display:block;width:44px;height:5px;border-radius:99px;background:var(--border);margin:0 auto 14px}
+.bloodPhone p{color:var(--muted);margin:8px 0}
+.bloodChip{display:inline-block;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:3px 10px;margin:2px;font-size:.9em}
+.bloodRules ul{margin:8px 0;padding-left:22px;color:var(--muted)}
+@media(max-width:820px){.bloodPreview{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.bloodPreview{grid-template-columns:1fr}}
+</style>
 </body>
 </html>
