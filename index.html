@@ -6286,14 +6286,24 @@ route();
   // ----- জরুরি রক্তের অনুরোধ তালিকা -----
   function bloodRequestCard(r){
     var urg = r.urgency || "normal";
-    return '<div class="urgentCard">'
+    var done = !!r.is_fulfilled;
+    var mine = !!r.is_mine;
+    var canMark = !done && r.id && (mine || (window.__tamta && window.__tamta.isReviewer && window.__tamta.isReviewer()));
+    return '<div class="urgentCard"' + (done ? ' style="opacity:.82;border:2px solid #31a24c"' : "") + '>'
       + '<span class="bloodTag">' + esc(r.blood_group) + '</span> '
-      + '<span class="urgencyTag ' + esc(urg) + '">' + esc(URGENCY_BN[urg] || urg) + "</span>"
-      + "<h3>" + esc(r.blood_group) + " রক্ত লাগবে — " + bnNum(r.bags_needed || 1) + " ব্যাগ</h3>"
+      + (done
+          ? '<span class="urgencyTag" style="background:#31a24c;color:#fff">✅ রক্ত পাওয়া গেছে</span>'
+          : '<span class="urgencyTag ' + esc(urg) + '">' + esc(URGENCY_BN[urg] || urg) + "</span>")
+      + "<h3>" + esc(r.blood_group) + (done ? " রক্তের ব্যবস্থা হয়েছে" : " রক্ত লাগবে — " + bnNum(r.bags_needed || 1) + " ব্যাগ") + "</h3>"
       + "<p>হাসপাতাল / জায়গা: " + esc(r.hospital || "") + (r.location ? ", " + esc(r.location) : "") + "</p>"
       + (r.needed_by ? "<p>কবে লাগবে: " + esc(bnDate(r.needed_by)) + "</p>" : "")
-      + "<p>যোগাযোগের নম্বর অ্যাডমিনের কাছে গোপন।</p>"
-      + '<button class="btn btnGold" type="button" data-donor-request="1" data-donor-name="" data-donor-group="' + esc(r.blood_group || "") + '" data-donor-para="' + esc(r.location || "") + '">অনুরোধ পাঠান</button>'
+      + (done
+          ? "<p><b>আলহামদুলিল্লাহ, রক্ত পাওয়া গেছে / ব্যবস্থা হয়েছে।</b> আর রক্ত লাগবে না।</p>"
+          : "<p>যোগাযোগের নম্বর অ্যাডমিনের কাছে গোপন।</p>"
+            + '<button class="btn btnGold" type="button" data-donor-request="1" data-donor-name="" data-donor-group="' + esc(r.blood_group || "") + '" data-donor-para="' + esc(r.location || "") + '">অনুরোধ পাঠান</button>')
+      + (canMark
+          ? ' <button class="btn" type="button" style="background:#31a24c;color:#fff" data-blood-fulfilled="' + esc(r.id) + '">✅ রক্ত পেয়েছি / ব্যবস্থা হয়েছে</button>'
+          : "")
       + "</div>";
   }
   function loadBloodRequests(){
@@ -6307,9 +6317,22 @@ route();
     sb.rpc("public_blood_requests").then(function(res){
         if (!res.error) return res;
         return sb.from("blood_requests")
-          .select("blood_group,bags_needed,hospital,location,needed_by,urgency,created_at")
+          .select("id,blood_group,bags_needed,hospital,location,needed_by,urgency,created_at,is_fulfilled,fulfilled_at,owner_id")
           .eq("status", "approved")
-          .order("created_at", { ascending: false }).limit(60);
+          .order("created_at", { ascending: false }).limit(60)
+          .then(function(r2){
+            if (!r2.error) {
+              (r2.data || []).forEach(function(x){
+                x.is_mine = !!(currentUser && x.owner_id === currentUser.id);
+                delete x.owner_id;
+              });
+              return r2;
+            }
+            return sb.from("blood_requests")
+              .select("blood_group,bags_needed,hospital,location,needed_by,urgency,created_at")
+              .eq("status", "approved")
+              .order("created_at", { ascending: false }).limit(60);
+          });
       }).then(function(res){
         if (res.error) {
           if (msg) msg.textContent = isMissingTable(res.error) ? SETUP_MSG : DB_OFF_MSG;
@@ -6319,6 +6342,7 @@ route();
         }
         var rank = { critical: 0, urgent: 1, normal: 2 };
         var rows = (res.data || []).slice().sort(function(a, b){
+          if (!!a.is_fulfilled !== !!b.is_fulfilled) return a.is_fulfilled ? 1 : -1;
           var d = (rank[a.urgency] == null ? 2 : rank[a.urgency])
                 - (rank[b.urgency] == null ? 2 : rank[b.urgency]);
           if (d) return d;
@@ -6331,7 +6355,9 @@ route();
           if (homeWrap) homeWrap.style.display = "none";
           return;
         }
-        if (msg) msg.innerHTML = "<b>" + bnNum(rows.length) + "</b>টি জরুরি রক্তের অনুরোধ আছে — নম্বর অ্যাডমিনের কাছে গোপন।";
+        var activeRows = rows.filter(function(x){ return !x.is_fulfilled; });
+        if (msg) msg.innerHTML = "<b>" + bnNum(activeRows.length) + "</b>টি জরুরি রক্তের অনুরোধ আছে — নম্বর অ্যাডমিনের কাছে গোপন।"
+          + (rows.length > activeRows.length ? " রক্ত পাওয়া গেছে এমন অনুরোধে সবুজ চিহ্ন দেওয়া আছে।" : "");
         if (listBox) listBox.innerHTML = rows.map(bloodRequestCard).join("");
         if (homeBox && homeWrap) {
           homeBox.innerHTML = rows.slice(0, 4).map(bloodRequestCard).join("");
@@ -6343,6 +6369,7 @@ route();
       });
   }
 
+  window.loadBloodRequests = loadBloodRequests;
   // ----- জরুরি রক্তের অনুরোধ জমা -----
   if ($("reqSubmit")) $("reqSubmit").onclick = function(){
     var msg = $("reqMsg"); msg.textContent = ""; $("needErr").textContent = "";
@@ -10699,7 +10726,7 @@ function enhanceComposer(){
     }).catch(function(){postAsLoaded=false;});
   }
   setupPostAs();
-  setInterval(setupPostAs,3000);
+  setInterval(function(){if(!document.hidden)setupPostAs();},15000);
   btn.onclick=function(){
     var msg=$("chobiFormMsg"), err=$("chobiErr");
     msg.textContent=""; err.textContent="";
@@ -10895,7 +10922,7 @@ function init(){
   setInterval(function(){
     var u=T.getUser();
     if((u&&u.id)!==(me&&me.id)){ me=u; refreshSocial(); }
-  },2000);
+  },8000);
   setInterval(loadUnread,60000);
   setInterval(loadStories,60000);
   window.addEventListener("hashchange",function(){
@@ -10998,7 +11025,7 @@ function init(){
   setInterval(function(){
     var u=T.getUser();
     if((u&&u.id)!==lastUserId){ me=u; lastUserId=u&&u.id; loadOwnNameStatus(); }
-  },2000);
+  },8000);
   window.addEventListener("hashchange",function(){
     if(location.hash.indexOf("#/profile")===0) setTimeout(loadOwnNameStatus,600);
   });
@@ -11195,7 +11222,7 @@ function init(){build();wrapFileInputs(document);
   var pill=$("homeStatusPill"), photo=$("homeStatusPhoto");
   if(pill) pill.onclick=function(){location.hash="#/chobighor?add=1";};
   if(photo) photo.onclick=function(){location.hash="#/chobighor?add=1&photo=1";};
-  new MutationObserver(function(){wrapFileInputs(document);}).observe(document.body,{childList:true,subtree:true});}
+  var wfT=null;new MutationObserver(function(){clearTimeout(wfT);wfT=setTimeout(function(){wrapFileInputs(document);},400);}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
@@ -13936,7 +13963,7 @@ window.addEventListener("scroll",function(){if(bar.classList.contains("on"))clos
 var scanTimer=null;
 function queueScan(){clearTimeout(scanTimer);scanTimer=setTimeout(scan,120);}
 new MutationObserver(queueScan).observe(document.body,{childList:true,subtree:true});
-setInterval(scan,2500);
+setInterval(function(){if(!document.hidden)scan();},8000);
 scan();
 })();
 </script>
@@ -14004,7 +14031,7 @@ document.addEventListener("click",function(ev){
 function cleanNotif(){
  var c=document.getElementById("tamtaPushPageCard"); if(c)c.remove();
 }
-new MutationObserver(cleanNotif).observe(document.body,{childList:true,subtree:true});
+var cnT=null;new MutationObserver(function(){clearTimeout(cnT);cnT=setTimeout(cleanNotif,600);}).observe(document.body,{childList:true,subtree:true});
 cleanNotif();
 
 var wrap=document.createElement("div"); wrap.id="tcSheetWrap";
@@ -14143,7 +14170,7 @@ document.getElementById("tcForm").addEventListener("submit",function(ev){
  var input=document.getElementById("tcInput"),msg=document.getElementById("tcMsg");
  var body=input.value.trim();
  if(!me){closeSheet();location.hash="#/account";return;}
- if(body.length<2){msg.textContent=tx("মন্তব্য লিখুন।","Write a comment.");return;}
+ if(body.length<1){msg.textContent=tx("মন্তব্য লিখুন।","Write a comment.");return;}
  if(/(https?:\/\/|www\.)/i.test(body)){msg.textContent=tx("মন্তব্যে লিংক দেওয়া যাবে না।","Links are not allowed in comments.");return;}
  if(body.replace(/[^0-9০-৯]/g,"").length>=9){msg.textContent=tx("মন্তব্যে ফোন নম্বর দেওয়া যাবে না।","Phone numbers are not allowed in comments.");return;}
  var btn=document.getElementById("tcSend");btn.disabled=true;msg.textContent="";
@@ -14241,7 +14268,7 @@ var timer=null;
 function schedule(){clearTimeout(timer);timer=setTimeout(inject,250);}
 new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",inject);
-setInterval(function(){var m=me();if(m&&loadedFor!==m.id){loadedFor=null;loadFollows();}inject();},4000);
+setInterval(function(){var m=me();if(m&&loadedFor!==m.id){loadedFor=null;loadFollows();}inject();},12000);
 inject();
 })();
 </script>
@@ -14362,7 +14389,7 @@ new MutationObserver(function(){
 #tseBgTint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 35%,rgba(0,0,0,.28))}
 #tseImg{position:absolute;max-width:none;transform-origin:center;cursor:grab;touch-action:none}
 #tseImg:active{cursor:grabbing}
-#tseTools{position:absolute;top:12px;left:12px;right:12px;z-index:20;display:flex;align-items:center;gap:9px}
+#tseTools{position:absolute;top:12px;left:12px;right:12px;z-index:80;pointer-events:auto;display:flex;align-items:center;gap:9px}
 .tseTool{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:rgba(45,45,48,.88);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;font:inherit;font-size:19px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.25)}
 .tseTool svg{width:24px;height:24px}
 .tseTool.on{background:#1877F2}
@@ -14372,7 +14399,7 @@ new MutationObserver(function(){
 .tseOverlay.sel{outline:2px dashed rgba(255,255,255,.95);outline-offset:5px;border-radius:8px}
 #tseText{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:800;line-height:1.25;padding:7px 12px;border-radius:14px}
 .tseSticker{line-height:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
-#tsePanel{position:absolute;left:10px;right:10px;bottom:82px;z-index:30;max-height:44dvh;overflow-y:auto;background:rgba(28,28,31,.96);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:14px;box-shadow:0 16px 44px rgba(0,0,0,.45);display:none}
+#tsePanel{position:absolute;left:10px;right:10px;bottom:82px;z-index:90;max-height:44dvh;overflow-y:auto;background:rgba(28,28,31,.96);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:14px;box-shadow:0 16px 44px rgba(0,0,0,.45);display:none}
 #tsePanel.on{display:block}
 #tsePanel h3{margin:0 0 10px;font-size:16px}
 .tseRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:9px 0}
@@ -14639,7 +14666,7 @@ function bindPanel(){
  panel.querySelectorAll("[data-tse-emoji]").forEach(function(b){b.onclick=function(){
    var n=state.stickers.length;
    state.stickers.push({emoji:b.getAttribute("data-tse-emoji"),x:.5+((n%3)-1)*.14,y:.42+Math.floor(n/3)*.13,size:88});
-   state.selected=state.stickers.length-1;paint();refreshPanel();
+   state.selected=state.stickers.length-1;paint();showPanel("sticker");toast(tx("ইমোজি বসেছে। টেনে সরাতে পারবেন।","Emoji added. Drag to move it."));
  };});
  panel.querySelectorAll("[data-tse-filter]").forEach(function(b){b.onclick=function(){state.filter=b.getAttribute("data-tse-filter");paint();refreshPanel();};});
  panel.querySelectorAll("[data-tse-bg]").forEach(function(b){b.onclick=function(){state.bg=b.getAttribute("data-tse-bg");paint();refreshPanel();};});
@@ -15347,7 +15374,7 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
     if ((location.hash||"").indexOf("#/admin")===0) setTimeout(adminHotlineBox, 800);
   });
   loadHotline();
-  setInterval(adminHotlineBox, 4000);
+  setInterval(function(){if(!document.hidden&&(location.hash||"").indexOf("#/admin")===0)adminHotlineBox();},10000);
 })();
 </script>
 
@@ -15646,6 +15673,137 @@ var BD_DISTRICTS=[{"bn":"কক্সবাজার","en":"Coxsbazar","div":"�
       });
     });
   });
+})();
+</script>
+
+
+<!-- 2027-01-01: সব জায়গায় ইমোজি পিকার — পোস্ট, কমেন্ট, স্টোরি, মেসেজ -->
+<style id="tamta-emoji-picker-style">
+.tamtaEmojiBtn{flex:none;width:42px;height:42px;min-height:42px;border:0;border-radius:50%;background:var(--surface2,#f0f2f5);color:inherit;font-size:22px;line-height:1;cursor:pointer;display:inline-grid;place-items:center;padding:0;vertical-align:middle}
+.tamtaEmojiBtn:active{transform:scale(.92)}
+.tamtaEmojiRow{display:flex;align-items:center;gap:8px;margin:8px 0}
+#tamtaEmojiSheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);max-height:52dvh;overflow-y:auto;z-index:9000;background:var(--surface,#fff);color:var(--text,#111);border-radius:18px 18px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.35);padding:12px;display:none}
+#tamtaEmojiSheet.on{display:block}
+#tamtaEmojiSheet h3{margin:2px 4px 10px;font-size:16px;display:flex;align-items:center}
+#tamtaEmojiSheet h3 span{flex:1}
+#tamtaEmojiClose{width:38px;height:38px;border:0;border-radius:50%;background:var(--surface2,#f0f2f5);color:inherit;font-size:20px;cursor:pointer}
+.tamtaEmojiCats{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.tamtaEmojiCats button{border:1px solid var(--border,#ddd);background:var(--surface2,#f0f2f5);color:inherit;border-radius:999px;padding:8px 13px;font:inherit;font-weight:700;cursor:pointer;min-height:38px}
+.tamtaEmojiCats button.on{background:#1877f2;color:#fff;border-color:#1877f2}
+.tamtaEmojiGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.tamtaEmojiGrid button{border:0;background:var(--surface2,#f0f2f5);border-radius:13px;min-height:48px;font-size:27px;cursor:pointer;padding:3px}
+.tamtaEmojiGrid button:active{transform:scale(.92)}
+@media(max-width:430px){.tamtaEmojiGrid{grid-template-columns:repeat(6,1fr)}}
+html[data-theme="dark"] #tamtaEmojiSheet{background:#242526;color:#fff}
+</style>
+<script>
+(function(){
+"use strict";
+function en(){try{return localStorage.getItem("tamta-lang")==="en";}catch(e){return false;}}
+function tx(bn,enTxt){return en()?enTxt:bn;}
+var CATS=[
+ {id:"faces",bn:"মুখ",en:"Faces",items:"😀 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 😇 🙂 😉 😌 😴 🥳 😢 😭 😱 😡 🥺 🤔 🙄 😬 🤫 🫡 🥹 😤 👻 🤖"},
+ {id:"love",bn:"ভালোবাসা",en:"Love",items:"❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💞 💓 💗 💖 💘 🌹 💐 🌸 🌺 🌻 🌷 🎁 👑 ✨ ⭐ 🌟 🔥 🎉 🎊 🎈"},
+ {id:"nature",bn:"প্রকৃতি",en:"Nature",items:"🌿 🍀 🌱 🌳 🌴 🌾 🍂 🌙 ☀️ ⛅ 🌧️ ❄️ 🌈 🌊 💧 🌍 🐦 🦋 🐝 🐠 🐢 🐇 🐈 🐕 🐄 🐐 🐓 🦆 🦉"},
+ {id:"food",bn:"খাবার",en:"Food",items:"🍚 🍛 🍲 🍞 🍰 🎂 🍦 🍩 🍪 🍫 🍬 ☕ 🍵 🥤 🍎 🍌 🍇 🍉 🍊 🍋 🍍 🥭 🍓 🥥 🌽 🥕 🍅 🐟 🍗 🥚"},
+ {id:"life",bn:"জীবন",en:"Life",items:"🕌 🤲 📿 📖 📚 ✏️ 🎓 🏫 🏠 🚗 🚌 🚲 🏍️ ✈️ ⚽ 🏏 🏆 🎤 🎧 🎵 📸 📱 💻 💡 🔑 🛍️ 💰 🏥 💊"},
+ {id:"symbols",bn:"চিহ্ন",en:"Symbols",items:"👍 👎 👏 🙏 💪 ✌️ 👌 👉 👈 👆 👇 ✋ 👋 🤝 💯 ✅ ❌ ⚠️ ❓ ❗ 💬 🔔 📣 📌 📍 ⏰ 📅 🇧🇩"}
+];
+var sheet=document.createElement("div");sheet.id="tamtaEmojiSheet";
+sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label",tx("ইমোজি বেছে নিন","Choose emoji"));
+document.body.appendChild(sheet);
+var target=null,cat="faces";
+function render(){
+ sheet.innerHTML="<h3><span>"+tx("ইমোজি বেছে নিন","Choose emoji")+'</span><button type="button" id="tamtaEmojiClose" aria-label="'+tx("বন্ধ করুন","Close")+'">×</button></h3>'
+  +'<div class="tamtaEmojiCats">'+CATS.map(function(c){return '<button type="button" data-te-cat="'+c.id+'" class="'+(cat===c.id?"on":"")+'">'+tx(c.bn,c.en)+"</button>";}).join("")+"</div>"
+  +'<div class="tamtaEmojiGrid">'+CATS.filter(function(c){return c.id===cat;})[0].items.split(" ").map(function(e){
+      return '<button type="button" data-te-emoji="'+e+'" aria-label="'+e+'">'+e+"</button>";}).join("")+"</div>";
+ sheet.querySelector("#tamtaEmojiClose").onclick=close;
+ sheet.querySelectorAll("[data-te-cat]").forEach(function(b){b.onclick=function(){cat=b.getAttribute("data-te-cat");render();};});
+ sheet.querySelectorAll("[data-te-emoji]").forEach(function(b){b.onclick=function(){insert(b.getAttribute("data-te-emoji"));};});
+}
+function open(input){target=input;render();sheet.classList.add("on");}
+function close(){sheet.classList.remove("on");if(target)target.focus();}
+function insert(e){
+ if(!target)return;
+ var start=(typeof target.selectionStart==="number")?target.selectionStart:target.value.length;
+ var end=(typeof target.selectionEnd==="number")?target.selectionEnd:start;
+ target.value=target.value.slice(0,start)+e+target.value.slice(end);
+ var pos=start+e.length;
+ target.focus();
+ try{target.setSelectionRange(pos,pos);}catch(err){}
+ target.dispatchEvent(new Event("input",{bubbles:true}));
+ target.dispatchEvent(new Event("change",{bubbles:true}));
+}
+document.addEventListener("click",function(ev){
+ if(sheet.classList.contains("on")&&!ev.target.closest("#tamtaEmojiSheet,.tamtaEmojiBtn"))sheet.classList.remove("on");
+},true);
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")sheet.classList.remove("on");});
+function addBtn(input,mode){
+ if(!input||input.dataset.tamtaEmoji)return;
+ input.dataset.tamtaEmoji="1";
+ var btn=document.createElement("button");
+ btn.type="button";btn.className="tamtaEmojiBtn";btn.textContent="😊";
+ btn.setAttribute("aria-label",tx("ইমোজি যোগ করুন","Add emoji"));
+ btn.title=tx("ইমোজি যোগ করুন","Add emoji");
+ btn.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+   if(sheet.classList.contains("on")&&target===input){sheet.classList.remove("on");return;}
+   open(input);};
+ if(mode==="after")input.insertAdjacentElement("afterend",btn);
+ else{
+   var row=document.createElement("div");row.className="tamtaEmojiRow";
+   input.insertAdjacentElement("beforebegin",row);row.appendChild(btn);
+   var lab=document.createElement("span");lab.textContent=tx("ইমোজি যোগ করুন","Add emoji");row.appendChild(lab);
+ }
+}
+function scan(){
+ document.querySelectorAll("img:not([loading])").forEach(function(im){im.loading="lazy";im.decoding="async";});
+ /* পোস্টের ক্যাপশন ও ছবির ক্যাপশন */
+ addBtn(document.getElementById("chobiCaption"),"row");
+ addBtn(document.getElementById("galCaption"),"row");
+ addBtn(document.getElementById("chobiEditCaption"),"row");
+ /* কমেন্ট */
+ addBtn(document.getElementById("tcInput"),"after");
+ /* স্টোরির উত্তর ও মেসেজ */
+ addBtn(document.getElementById("svReplyInput"),"after");
+ addBtn(document.getElementById("msgInput"),"after");
+ addBtn(document.getElementById("tamtaChatInput"),"after");
+ /* স্টোরি এডিটরের লেখা */
+ addBtn(document.getElementById("tseTextInput"),"row");
+}
+var scanT=null;new MutationObserver(function(){clearTimeout(scanT);scanT=setTimeout(scan,350);}).observe(document.body,{childList:true,subtree:true});
+scan();
+})();
+</script>
+
+
+<!-- 2027-01-01: রক্ত পাওয়া গেলে চিহ্ন দেওয়া -->
+<script>
+(function(){
+"use strict";
+document.addEventListener("click",function(ev){
+ var btn=ev.target.closest?ev.target.closest("[data-blood-fulfilled]"):null;
+ if(!btn)return;
+ ev.preventDefault();ev.stopPropagation();
+ var t=window.__tamta;
+ if(!t||!t.sb){alert("ডাটাবেস সংযোগ পাওয়া যাচ্ছে না।");return;}
+ if(!window.confirm("রক্ত পাওয়া গেছে / ব্যবস্থা হয়েছে — এই চিহ্ন দেবেন?"))return;
+ btn.disabled=true;btn.textContent="চিহ্ন দেওয়া হচ্ছে…";
+ t.sb.from("blood_requests")
+   .update({is_fulfilled:true,fulfilled_at:new Date().toISOString()})
+   .eq("id",btn.getAttribute("data-blood-fulfilled"))
+   .then(function(res){
+     if(res.error){
+       btn.disabled=false;btn.textContent="✅ রক্ত পেয়েছি / ব্যবস্থা হয়েছে";
+       alert(/is_fulfilled|schema cache|column/i.test(String(res.error.message||""))
+         ? "আগে blood-fulfilled-setup.sql ফাইলটি Supabase-এ একবার Run দিতে হবে।"
+         : "চিহ্ন দেওয়া যায়নি। আবার চেষ্টা করুন।");
+       return;
+     }
+     if(window.loadBloodRequests)window.loadBloodRequests();
+     else location.reload();
+   }).catch(function(){btn.disabled=false;alert("চিহ্ন দেওয়া যায়নি। আবার চেষ্টা করুন।");});
+},true);
 })();
 </script>
 
