@@ -10482,6 +10482,7 @@ function badText(body){
 }
 window.__tamtaOpenThread=openThread;
 function closeChatBox(){
+  window.__tamtaThreadOther=null; window.__tamtaReloadThread=null;
   var box=$("tamtaChatBox");
   if(box) box.remove();
   document.body.style.overflow="";
@@ -10637,6 +10638,7 @@ function openThread(otherId){
             .eq("recipient_id",me.id).eq("sender_id",otherId).eq("is_read",false).then(loadUnread);
         });
     }
+    window.__tamtaThreadOther=otherId; window.__tamtaReloadThread=load;
     load();
     $("msgForm").onsubmit=function(ev){
       ev.preventDefault();
@@ -16695,5 +16697,59 @@ html[data-theme="dark"] .locPill,html[data-theme="dark"] .folderIcon{background:
 })();
 </script>
 
+
+<script>
+/* Realtime মেসেজ ও নোটিফিকেশন: Supabase postgres_changes।
+   SQL (realtime-messages-notifications-setup.sql) না চললে channel
+   subscribe হবে না, তখন আগের polling-ই চলবে — কিছু ভাঙবে না। */
+(function(){
+  var channel=null,uid=null,timer=null,retry=0;
+  function refresh(kind,row){
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(window.__tamtaCheckNotifications)window.__tamtaCheckNotifications();
+      if(kind==="message"){
+        var other=window.__tamtaThreadOther;
+        if(other&&row&&(row.sender_id===other||row.recipient_id===other)&&window.__tamtaReloadThread)
+          window.__tamtaReloadThread();
+        if((location.hash||"").indexOf("#/messages")===0&&window.loadMessagesPage)
+          window.loadMessagesPage();
+      }
+      if(kind==="notification"&&(location.hash||"").indexOf("#/notifications")===0&&window.loadNotificationsPage)
+        window.loadNotificationsPage();
+    },250);
+  }
+  function stop(){ if(channel){ try{channel.unsubscribe();}catch(e){} channel=null; } uid=null; }
+  function start(){
+    var T=window.__tamta;
+    if(!T||!T.sb||!T.getUser){ setTimeout(start,1000); return; }
+    var me=T.getUser();
+    if(!me){ stop(); setTimeout(start,3000); return; }
+    if(uid===me.id&&channel) return;
+    stop(); uid=me.id;
+    try{
+      channel=T.sb.channel("tamta-rt-"+me.id)
+        .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+me.id},
+            function(p){ refresh("message",p.new&&p.new.id?p.new:p.old); })
+        .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"sender_id=eq."+me.id},
+            function(p){ refresh("message",p.new&&p.new.id?p.new:p.old); })
+        .on("postgres_changes",{event:"*",schema:"public",table:"user_notifications",filter:"user_id=eq."+me.id},
+            function(p){ refresh("notification",p.new&&p.new.id?p.new:p.old); })
+        .subscribe(function(status){
+          if(status==="SUBSCRIBED"){ retry=0; window.__tamtaRealtime=true; }
+          if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+            window.__tamtaRealtime=false;
+            if(retry<5){ retry++; var c=channel; channel=null; uid=null;
+              setTimeout(start,Math.min(30000,2000*retry)); }
+          }
+        });
+    }catch(e){ channel=null; uid=null; }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(start,1200);});
+  else setTimeout(start,1200);
+  setInterval(function(){ if(!channel)start(); },15000);
+  window.addEventListener("hashchange",function(){ setTimeout(start,400); });
+})();
+</script>
 </body>
 </html>
