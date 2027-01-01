@@ -16005,5 +16005,317 @@ html[data-theme="dark"] .locPill,html[data-theme="dark"] .folderIcon{background:
  },true);
 })();
 </script>
+<!-- সুপার অ্যাডমিন 2FA (Authenticator অ্যাপ / TOTP) -->
+<style id="tamta-mfa-style">
+#tamtaMfaOverlay{position:fixed;inset:0;z-index:4000;background:rgba(10,14,30,.62);display:none;align-items:center;justify-content:center;padding:16px}
+#tamtaMfaOverlay.open{display:flex}
+.tamtaMfaCard{background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--border,#ddd);border-radius:18px;max-width:420px;width:100%;max-height:92dvh;overflow-y:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.tamtaMfaCard h3{margin:0 0 8px;font-size:20px}
+.tamtaMfaCard p{margin:8px 0;line-height:1.65;font-size:15px}
+.tamtaMfaCard ol{margin:8px 0 8px 20px;padding:0;line-height:1.7;font-size:15px}
+.tamtaMfaQr{display:block;width:220px;height:220px;margin:14px auto;background:#fff;border-radius:12px;padding:8px}
+.tamtaMfaSecret{word-break:break-all;background:var(--surface2,#f3f4f6);border:1px dashed var(--border,#bbb);border-radius:10px;padding:10px;font-family:monospace;font-size:14px;text-align:center}
+.tamtaMfaCode{width:100%;box-sizing:border-box;text-align:center;font-size:28px;letter-spacing:8px;padding:12px;border:2px solid var(--border,#bbb);border-radius:12px;background:var(--surface,#fff);color:var(--text,#111);margin:10px 0}
+.tamtaMfaBtn{width:100%;border:0;border-radius:999px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;background:var(--navy,#172554);color:#fff}
+.tamtaMfaBtn:disabled{opacity:.55;cursor:wait}
+.tamtaMfaBtnGhost{background:transparent;color:var(--text,#111);border:1.5px solid var(--border,#bbb)}
+.tamtaMfaBtnDanger{background:#b91c1c;color:#fff}
+.tamtaMfaErr{color:#b91c1c;font-weight:600;min-height:1.4em}
+.tamtaMfaOk{color:#15803d;font-weight:700}
+#tamtaMfaFloat{position:fixed;left:14px;bottom:86px;z-index:3999;display:none;background:#b91c1c;color:#fff;border:0;border-radius:999px;padding:11px 16px;font-size:15px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.3);cursor:pointer}
+</style>
+<script id="tamta-mfa">
+(function(){
+  "use strict";
+  function T(){ return window.__tamta || null; }
+  function sb(){ var t=T(); return t && t.sb ? t.sb : null; }
+  function user(){ var t=T(); return t && t.getUser ? t.getUser() : null; }
+  function en(){ try { return localStorage.getItem("tamta-lang")==="en"; } catch(e){ return false; } }
+  function t(bn,enTxt){ return en() ? enTxt : bn; }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function bnToEn(s){ return String(s||"").replace(/[০-৯]/g,function(d){ return "০১২৩৪৫৬৭৮৯".indexOf(d); }); }
+
+  var overlay=null, floatBtn=null, busy=false, enrollFactorId=null;
+  var statusCache={uid:null,at:0,text:"",verified:false};
+
+  function ensureDom(){
+    if(overlay) return;
+    overlay=document.createElement("div");
+    overlay.id="tamtaMfaOverlay";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.innerHTML='<div class="tamtaMfaCard" id="tamtaMfaCard"></div>';
+    document.body.appendChild(overlay);
+    floatBtn=document.createElement("button");
+    floatBtn.id="tamtaMfaFloat"; floatBtn.type="button";
+    floatBtn.textContent=t("2FA কোড দিন","Enter 2FA code");
+    floatBtn.onclick=function(){ openChallenge(); };
+    document.body.appendChild(floatBtn);
+  }
+  function card(){ ensureDom(); return document.getElementById("tamtaMfaCard"); }
+  function open(){ ensureDom(); overlay.classList.add("open"); }
+  function close(){ if(overlay) overlay.classList.remove("open"); }
+  function codeInputHtml(id){
+    return '<input class="tamtaMfaCode" id="'+id+'" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" aria-label="'+esc(t("৬ সংখ্যার কোড","6-digit code"))+'">';
+  }
+  function readCode(id){
+    var el=document.getElementById(id);
+    return bnToEn(el?el.value:"").replace(/\D/g,"");
+  }
+  function setErr(id,msg){ var el=document.getElementById(id); if(el) el.textContent=msg||""; }
+
+  function verifiedFactor(factors){
+    var list=(factors&&factors.totp)||[];
+    for(var i=0;i<list.length;i++){ if(list[i].status==="verified") return list[i]; }
+    return null;
+  }
+  function aal(){
+    var s=sb(); if(!s||!s.auth.mfa) return Promise.resolve(null);
+    return s.auth.mfa.getAuthenticatorAssuranceLevel().then(function(r){
+      return (r&&!r.error&&r.data)?r.data:null;
+    }).catch(function(){ return null; });
+  }
+  function needsCode(){
+    if(!user()) return Promise.resolve(false);
+    return aal().then(function(a){
+      return !!(a && a.currentLevel==="aal1" && a.nextLevel==="aal2");
+    });
+  }
+
+  /* ---------- লগইনের পর কোড চাওয়া ---------- */
+  function openChallenge(){
+    var s=sb(); if(!s) return;
+    var c=card();
+    c.innerHTML='<h3>'+esc(t("2FA কোড দিন","Enter your 2FA code"))+'</h3>'
+      +'<p>'+esc(t("Authenticator অ্যাপ খুলুন। টামটা গ্রামের নামে যে ৬ সংখ্যার কোড দেখাচ্ছে, সেটা এখানে লিখুন। কোড প্রতি ৩০ সেকেন্ডে বদলায়।","Open your Authenticator app and enter the 6-digit code shown for Tamta Gram. The code changes every 30 seconds."))+'</p>'
+      +codeInputHtml("tamtaMfaChallengeCode")
+      +'<p class="tamtaMfaErr" id="tamtaMfaChallengeErr"></p>'
+      +'<button type="button" class="tamtaMfaBtn" id="tamtaMfaChallengeBtn">'+esc(t("যাচাই করে ঢুকুন","Verify and continue"))+'</button>'
+      +'<button type="button" class="tamtaMfaBtn tamtaMfaBtnGhost" id="tamtaMfaChallengeLater">'+esc(t("পরে দেব","Later"))+'</button>'
+      +'<p>'+esc(t("কোড না দিলে সুপার অ্যাডমিনের ক্ষমতা চালু হবে না, তবে সাধারণ সদস্য হিসেবে সাইট ব্যবহার করা যাবে।","Without the code, super admin powers stay off, but you can still use the site as a member."))+'</p>';
+    open();
+    var input=document.getElementById("tamtaMfaChallengeCode");
+    if(input) setTimeout(function(){ input.focus(); },80);
+    document.getElementById("tamtaMfaChallengeLater").onclick=function(){
+      close(); refreshFloat();
+    };
+    var submit=function(){
+      if(busy) return;
+      var code=readCode("tamtaMfaChallengeCode");
+      if(code.length!==6){ setErr("tamtaMfaChallengeErr",t("৬ সংখ্যার কোড লিখুন।","Enter the 6-digit code.")); return; }
+      busy=true;
+      var btn=document.getElementById("tamtaMfaChallengeBtn"); if(btn) btn.disabled=true;
+      s.auth.mfa.listFactors().then(function(r){
+        var f=verifiedFactor(r&&r.data);
+        if(!f) throw new Error("no-factor");
+        return s.auth.mfa.challengeAndVerify({factorId:f.id,code:code});
+      }).then(function(r){
+        busy=false;
+        if(r&&r.error) throw r.error;
+        c.innerHTML='<h3>'+esc(t("হয়ে গেছে","Done"))+'</h3><p class="tamtaMfaOk">'
+          +esc(t("কোড মিলেছে। সুপার অ্যাডমিনের ক্ষমতা চালু হচ্ছে…","Code accepted. Super admin access is being enabled…"))+'</p>';
+        if(floatBtn) floatBtn.style.display="none";
+        setTimeout(function(){ location.reload(); },900);
+      }).catch(function(e){
+        busy=false;
+        var b=document.getElementById("tamtaMfaChallengeBtn"); if(b) b.disabled=false;
+        setErr("tamtaMfaChallengeErr",t("কোড মেলেনি। অ্যাপে এখন যে নতুন কোড দেখাচ্ছে, সেটা লিখুন। ফোনের সময় ঠিক আছে কিনা দেখুন।","The code did not match. Enter the newest code from the app and check your phone clock."));
+      });
+    };
+    document.getElementById("tamtaMfaChallengeBtn").onclick=submit;
+    if(input) input.addEventListener("keydown",function(ev){ if(ev.key==="Enter") submit(); });
+  }
+  function refreshFloat(){
+    ensureDom();
+    needsCode().then(function(need){
+      floatBtn.style.display=(need && !overlay.classList.contains("open"))?"block":"none";
+    });
+  }
+  var lastPromptUid=null;
+  function checkAfterLogin(){
+    var u=user(); if(!u){ lastPromptUid=null; if(floatBtn) floatBtn.style.display="none"; return; }
+    needsCode().then(function(need){
+      if(!need){ if(floatBtn) floatBtn.style.display="none"; return; }
+      if(lastPromptUid!==u.id){ lastPromptUid=u.id; openChallenge(); }
+      else refreshFloat();
+    });
+  }
+
+  /* ---------- সেটিংসে চালু / বন্ধ ---------- */
+  function refreshStatusText(){
+    var el=document.getElementById("tamtaMfaStatus");
+    var btn=document.getElementById("tamtaMfaManageBtn");
+    var s=sb(), u=user();
+    if(!el||!s||!u) return;
+    if(statusCache.uid===u.id && Date.now()-statusCache.at<60000){
+      el.textContent=statusCache.text;
+      if(btn) btn.textContent=statusCache.verified?t("2FA বন্ধ করুন","Turn off 2FA"):t("2FA চালু করুন","Turn on 2FA");
+      return;
+    }
+    el.textContent=t("অবস্থা দেখা হচ্ছে…","Checking status…");
+    s.auth.mfa.listFactors().then(function(r){
+      var f=verifiedFactor(r&&r.data);
+      statusCache={uid:u.id,at:Date.now(),verified:!!f,
+        text:f?t("চালু আছে — লগইনে Authenticator অ্যাপের কোড লাগবে","On — an Authenticator app code is required at login")
+              :t("বন্ধ আছে — শুধু পাসওয়ার্ডেই ঢোকা যায়","Off — password alone can sign in")};
+      var el2=document.getElementById("tamtaMfaStatus");
+      var btn2=document.getElementById("tamtaMfaManageBtn");
+      if(el2) el2.textContent=statusCache.text;
+      if(btn2) btn2.textContent=f?t("2FA বন্ধ করুন","Turn off 2FA"):t("2FA চালু করুন","Turn on 2FA");
+    }).catch(function(){
+      var el2=document.getElementById("tamtaMfaStatus");
+      if(el2) el2.textContent=t("অবস্থা দেখা যায়নি। ইন্টারনেট দেখে আবার আসুন।","Could not check status. Check your connection and return.");
+    });
+  }
+  function injectSettings(){
+    if(location.hash.indexOf("#/settings")!==0) return;
+    var t0=T(); if(!t0||!user()) return;
+    if(!(t0.isSuperAdmin&&t0.isSuperAdmin())) return;
+    var box=document.getElementById("settingsBox");
+    if(!box||document.getElementById("tamtaMfaGroup")) { refreshStatusText(); return; }
+    var wrap=document.createElement("div");
+    wrap.id="tamtaMfaGroup";
+    wrap.innerHTML='<div class="setGroup">'+esc(t("সুপার অ্যাডমিন নিরাপত্তা","Super admin security"))+'</div>'
+      +'<div class="setList"><div class="setRow"><span class="setTxt"><b>'
+      +esc(t("দুই ধাপের যাচাই (2FA)","Two-factor authentication (2FA)"))+'</b>'
+      +'<small id="tamtaMfaStatus"></small></span>'
+      +'<button type="button" id="tamtaMfaManageBtn" style="flex:none;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--navy,#172554);color:#fff">'
+      +esc(t("2FA চালু করুন","Turn on 2FA"))+'</button></div></div>';
+    box.appendChild(wrap);
+    document.getElementById("tamtaMfaManageBtn").onclick=manage;
+    refreshStatusText();
+  }
+  function manage(){
+    var s=sb(); if(!s||busy) return;
+    s.auth.mfa.listFactors().then(function(r){
+      var f=verifiedFactor(r&&r.data);
+      if(f) openDisable(f); else startEnroll(r&&r.data);
+    }).catch(function(){
+      window.alert(t("অবস্থা দেখা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।","Could not check status. Check your connection and try again."));
+    });
+  }
+  function openDisable(factor){
+    var c=card();
+    c.innerHTML='<h3>'+esc(t("2FA বন্ধ করবেন?","Turn off 2FA?"))+'</h3>'
+      +'<p>'+esc(t("বন্ধ করলে শুধু পাসওয়ার্ড দিয়েই সুপার অ্যাডমিন অ্যাকাউন্টে ঢোকা যাবে। নিরাপত্তার জন্য চালু রাখাই ভালো।","If you turn it off, the password alone will open the super admin account. Keeping it on is safer."))+'</p>'
+      +'<p class="tamtaMfaErr" id="tamtaMfaDisableErr"></p>'
+      +'<button type="button" class="tamtaMfaBtn tamtaMfaBtnDanger" id="tamtaMfaDisableBtn">'+esc(t("হ্যাঁ, 2FA বন্ধ করুন","Yes, turn off 2FA"))+'</button>'
+      +'<button type="button" class="tamtaMfaBtn tamtaMfaBtnGhost" id="tamtaMfaDisableCancel">'+esc(t("না, চালু থাকুক","No, keep it on"))+'</button>';
+    open();
+    document.getElementById("tamtaMfaDisableCancel").onclick=close;
+    document.getElementById("tamtaMfaDisableBtn").onclick=function(){
+      if(busy) return; busy=true;
+      var btn=document.getElementById("tamtaMfaDisableBtn"); btn.disabled=true;
+      sb().auth.mfa.unenroll({factorId:factor.id}).then(function(r){
+        busy=false;
+        if(r&&r.error) throw r.error;
+        statusCache={uid:null,at:0,text:"",verified:false};
+        c.innerHTML='<h3>'+esc(t("2FA বন্ধ হয়েছে","2FA is off"))+'</h3><p>'
+          +esc(t("পাতা আবার লোড হচ্ছে…","Reloading…"))+'</p>';
+        setTimeout(function(){ location.reload(); },900);
+      }).catch(function(){
+        busy=false; btn.disabled=false;
+        setErr("tamtaMfaDisableErr",t("বন্ধ করা যায়নি। আগে 2FA কোড দিয়ে ঢুকুন, তারপর আবার চেষ্টা করুন।","Could not turn it off. Verify your 2FA code first, then try again."));
+      });
+    };
+  }
+  function startEnroll(factors){
+    var s=sb(); if(!s||busy) return;
+    busy=true;
+    var c=card();
+    c.innerHTML='<h3>'+esc(t("2FA চালু করা হচ্ছে…","Setting up 2FA…"))+'</h3><p>'
+      +esc(t("একটু অপেক্ষা করুন।","Please wait."))+'</p>';
+    open();
+    // আগের অসম্পূর্ণ চেষ্টা থাকলে পরিষ্কার করে নতুন করে শুরু
+    var stale=((factors&&factors.totp)||[]).filter(function(f){ return f.status!=="verified"; });
+    var chain=Promise.resolve();
+    stale.forEach(function(f){
+      chain=chain.then(function(){ return s.auth.mfa.unenroll({factorId:f.id}).catch(function(){}); });
+    });
+    chain.then(function(){
+      return s.auth.mfa.enroll({factorType:"totp",friendlyName:"Tamta Gram Super Admin"});
+    }).then(function(r){
+      busy=false;
+      if(r&&r.error) throw r.error;
+      var d=r.data; enrollFactorId=d.id;
+      var qr=(d.totp&&d.totp.qr_code)||"";
+      var secret=(d.totp&&d.totp.secret)||"";
+      c.innerHTML='<h3>'+esc(t("Authenticator অ্যাপে যোগ করুন","Add to your Authenticator app"))+'</h3>'
+        +'<ol>'
+        +'<li>'+esc(t("ফোনে Google Authenticator অ্যাপ খুলুন (না থাকলে Play Store থেকে নামান)।","Open Google Authenticator (install it from the Play Store if needed)."))+'</li>'
+        +'<li>'+esc(t("অ্যাপে + চাপ দিয়ে “QR কোড স্ক্যান করুন” বেছে নিন। এই ফোনেই স্ক্যান করা না গেলে নিচের গোপন লেখাটা কপি করে অ্যাপে “সেটআপ কী লিখুন” দিয়ে বসান।","Tap + and choose Scan QR code. On the same phone, copy the secret below and use Enter a setup key instead."))+'</li>'
+        +'<li>'+esc(t("অ্যাপে যে ৬ সংখ্যার কোড দেখাবে, সেটা নিচে লিখে যাচাই করুন।","Enter the 6-digit code from the app below to verify."))+'</li>'
+        +'</ol>'
+        +(qr?'<img class="tamtaMfaQr" alt="QR" src="'+esc(qr)+'">':"")
+        +'<p>'+esc(t("গোপন লেখা (কারও সঙ্গে শেয়ার করবেন না):","Secret (never share it):"))+'</p>'
+        +'<div class="tamtaMfaSecret" id="tamtaMfaSecret">'+esc(secret)+'</div>'
+        +'<button type="button" class="tamtaMfaBtn tamtaMfaBtnGhost" id="tamtaMfaCopySecret">'+esc(t("গোপন লেখা কপি করুন","Copy secret"))+'</button>'
+        +codeInputHtml("tamtaMfaEnrollCode")
+        +'<p class="tamtaMfaErr" id="tamtaMfaEnrollErr"></p>'
+        +'<button type="button" class="tamtaMfaBtn" id="tamtaMfaEnrollBtn">'+esc(t("যাচাই করে 2FA চালু করুন","Verify and turn on 2FA"))+'</button>'
+        +'<button type="button" class="tamtaMfaBtn tamtaMfaBtnGhost" id="tamtaMfaEnrollCancel">'+esc(t("বাতিল","Cancel"))+'</button>'
+        +'<p>'+esc(t("সতর্কতা: ফোন হারালে বা অ্যাপ মুছে গেলে কোড পাওয়া যাবে না। গোপন লেখাটা নিরাপদ জায়গায় লিখে রাখুন। চালু হলে অন্য সব জায়গা থেকে এই অ্যাকাউন্ট লগআউট হয়ে যাবে।","Warning: if you lose the phone or delete the app, codes are gone. Keep the secret somewhere safe. Turning this on signs this account out everywhere else."))+'</p>';
+      var copyBtn=document.getElementById("tamtaMfaCopySecret");
+      copyBtn.onclick=function(){
+        var done=function(){ copyBtn.textContent=t("কপি হয়েছে","Copied"); };
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(secret).then(done).catch(function(){});
+        }
+      };
+      document.getElementById("tamtaMfaEnrollCancel").onclick=function(){
+        if(enrollFactorId) s.auth.mfa.unenroll({factorId:enrollFactorId}).catch(function(){});
+        enrollFactorId=null; close();
+      };
+      var input=document.getElementById("tamtaMfaEnrollCode");
+      var submit=function(){
+        if(busy) return;
+        var code=readCode("tamtaMfaEnrollCode");
+        if(code.length!==6){ setErr("tamtaMfaEnrollErr",t("৬ সংখ্যার কোড লিখুন।","Enter the 6-digit code.")); return; }
+        busy=true;
+        var btn=document.getElementById("tamtaMfaEnrollBtn"); btn.disabled=true;
+        s.auth.mfa.challengeAndVerify({factorId:enrollFactorId,code:code}).then(function(r2){
+          busy=false;
+          if(r2&&r2.error) throw r2.error;
+          enrollFactorId=null;
+          statusCache={uid:null,at:0,text:"",verified:false};
+          c.innerHTML='<h3>'+esc(t("2FA চালু হয়েছে","2FA is on"))+'</h3><p class="tamtaMfaOk">'
+            +esc(t("এখন থেকে লগইনে পাসওয়ার্ডের পর Authenticator অ্যাপের কোড লাগবে। পাতা আবার লোড হচ্ছে…","From now on, login needs the Authenticator code after your password. Reloading…"))+'</p>';
+          setTimeout(function(){ location.reload(); },1400);
+        }).catch(function(){
+          busy=false; btn.disabled=false;
+          setErr("tamtaMfaEnrollErr",t("কোড মেলেনি। অ্যাপে এখন যে নতুন কোড দেখাচ্ছে, সেটা লিখুন।","The code did not match. Enter the newest code from the app."));
+        });
+      };
+      document.getElementById("tamtaMfaEnrollBtn").onclick=submit;
+      if(input) input.addEventListener("keydown",function(ev){ if(ev.key==="Enter") submit(); });
+    }).catch(function(){
+      busy=false;
+      c.innerHTML='<h3>'+esc(t("2FA চালু করা যায়নি","Could not set up 2FA"))+'</h3><p>'
+        +esc(t("ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন। তবু না হলে স্ক্রিনশট পাঠাবেন।","Check your connection and try again. If it still fails, send a screenshot."))+'</p>'
+        +'<button type="button" class="tamtaMfaBtn" id="tamtaMfaFailClose">'+esc(t("ঠিক আছে","OK"))+'</button>';
+      document.getElementById("tamtaMfaFailClose").onclick=close;
+    });
+  }
+
+  function boot(){
+    ensureDom();
+    var s=sb();
+    if(s&&s.auth&&s.auth.onAuthStateChange){
+      s.auth.onAuthStateChange(function(ev){
+        if(ev==="SIGNED_IN"||ev==="INITIAL_SESSION"||ev==="TOKEN_REFRESHED"){
+          setTimeout(checkAfterLogin,600);
+        }
+        if(ev==="SIGNED_OUT"){ lastPromptUid=null; close(); if(floatBtn) floatBtn.style.display="none"; }
+      });
+    }
+    setTimeout(checkAfterLogin,1500);
+    setInterval(function(){ injectSettings(); },2000);
+    window.addEventListener("hashchange",function(){ setTimeout(injectSettings,300); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(boot,800); });
+  else setTimeout(boot,800);
+})();
+</script>
+
 </body>
 </html>
