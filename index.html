@@ -51,6 +51,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"আমাদের ডিজিটাল টামটা গ্রাম","alternateName":"AMADER DIGITAL TAMTA GRAM","url":"https://kamrul9km-jpg.github.io/tamta-gram/","sameAs":["https://facebook.com/profile.php?id=61597884305180"],"inLanguage":"bn","about":{"@type":"Place","name":"টামটা, ইলিয়টগঞ্জ দক্ষিণ, দাউদকান্দি, কুমিল্লা","geo":{"@type":"GeoCoordinates","latitude":23.52659,"longitude":90.86164}}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://pnfylbplgibxyzytzjed.supabase.co"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&text=0123456789%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--navy:#17253D;--mid:#101A2E;--gold:#D9A441;--gold2:#B8862E;--cream:#FFF8EB;--white:#fff;--char:#252A34;--muted:#7C8493;--green:#1F5946;--lgreen:#EAF2EC;--bg:var(--cream);--surface:#fff;--surface2:#FBF8F1;--text:var(--char);--border:#E7DFCE;--shadow:0 2px 10px rgba(23,29,51,.07);--shadow2:0 6px 18px rgba(23,29,51,.12)}
@@ -9396,13 +9397,19 @@ route();
 }
 
 /* ফন্টের একক নিয়ম: শিরোনাম/লোগোতে Tiro Bangla, বাকি সব UI-তে একটাই sans (Hind Siliguri) */
-:root{--font-sans:"Hind Siliguri",sans-serif;--font-heading:"Tiro Bangla",serif}
+:root{--font-sans:"Noto Sans Bengali","Hind Siliguri",sans-serif;--font-heading:"Noto Sans Bengali","Tiro Bangla",serif}
 html body{font-family:var(--font-sans)}
 html body button,html body input,html body select,html body textarea{font-family:inherit}
 html body h1,html body h2,html body h3,html body h4,html body h5,html body h6,
 html body .brand,html body .brandTop,html body .brandMain,html body .logo,
 html body .heroTitle,html body .adminSectionTitle,html body .folderTitle,
 html body .secHead h2,html body .secHead h3{font-family:var(--font-heading)!important}
+/* সংখ্যা সব জায়গায় স্বাভাবিক ফন্টে (Noto Sans Bengali-র শুধু-সংখ্যা subset) */
+html body .igCount,html body .reactSummary,html body .stat b,html body .adminStat b,
+html body .dashCard b,html body .bigTime,html body .emgNumCard .bigNum,
+html body .callCard .callNum,html body .wxTemp,html body .msgFriendBadge,
+html body .msgUnreadBadge,html body .rxTab,html body .rxRowName{
+ font-family:"Noto Sans Bengali","Hind Siliguri",sans-serif;font-variant-numeric:tabular-nums}
 
 </style>
 <button id="tamtaChatBtn" type="button" aria-label="লাইভ চ্যাট খুলুন">
@@ -13586,6 +13593,7 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
   "use strict";
   var LAYERS=[
     {sel:"#tamtaMsgDelSheet",cls:"on"},
+    {sel:"#tamtaReactSheet",cls:"on"},
     {sel:"#tamtaChatBox",cls:null},
     {sel:"#tamtaStoryEditor",cls:"on"},
     {sel:"#tamtaStoryViewer",cls:"on"},
@@ -13934,6 +13942,27 @@ window.addEventListener("hashchange",function(){if(drawer.classList.contains("on
 .seeMoreBtn{background:none;border:0;padding:0 0 0 4px;color:#1877F2;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 html[data-theme="dark"] .seeMoreBtn{color:#6CB2FF}
 .chobiCaption .seeMoreBtn{font-size:.95em}
+/* কে কে রিয়্যাক্ট দিয়েছেন — Facebook-ধাঁচের নিচের শিট */
+#tamtaReactSheet{position:fixed;inset:0;z-index:9100;display:none;align-items:flex-end;justify-content:center;background:rgba(10,16,30,.55)}
+#tamtaReactSheet.on{display:flex}
+.rxSheetCard{background:var(--surface,#fff);color:var(--text,#111);width:100%;max-width:560px;max-height:84dvh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);overflow:hidden}
+@media(min-width:700px){#tamtaReactSheet{align-items:center}.rxSheetCard{border-radius:18px}}
+.rxSheetHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 4px}
+.rxSheetHead h3{margin:0;font-size:18px}
+.rxSheetClose{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--border,#ddd);background:var(--surface2,#f3f4f6);color:var(--text,#111);font-size:18px;line-height:1;cursor:pointer;font-family:inherit}
+.rxTabs{display:flex;gap:2px;overflow-x:auto;padding:6px 10px 0;border-bottom:1px solid var(--border,#e5e7eb);scrollbar-width:none}
+.rxTabs::-webkit-scrollbar{display:none}
+.rxTab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font:inherit;font-size:15px;font-weight:600;color:var(--muted,#65676b);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.rxTab.on{color:#1877F2;border-bottom-color:#1877F2}
+html[data-theme="dark"] .rxTab.on{color:#6CB2FF;border-bottom-color:#6CB2FF}
+.rxList{overflow-y:auto;padding:6px 8px 16px}
+.rxRow{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;text-decoration:none;color:var(--text,#111);cursor:pointer}
+.rxRow:active,.rxRow:hover{background:var(--surface2,#f3f4f6)}
+.rxRowMain{flex:1;min-width:0}
+.rxRowName{font-weight:700;font-size:15.5px;display:flex;align-items:center;flex-wrap:wrap}
+.rxRowSub{font-size:13px;color:var(--muted,#65676b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxRowEmoji{font-size:24px;line-height:1;flex:none}
+.rxEmpty{padding:22px 16px;text-align:center;color:var(--muted,#65676b);font-size:15px}
 </style>
 <script id="tamta-reactions">
 (function(){
@@ -13950,6 +13979,7 @@ var BYKEY={};REACTIONS.forEach(function(r){BYKEY[r.key]=r;});
 function norm(k){return k==="like"?"victory":(BYKEY[k]?k:"love");}
 var lang=window.__tamtaUtil.lang;
 var t=window.__tamtaUtil.t;
+var esc=window.__tamtaUtil.esc;
 function bnNum(n){var T=window.__tamta;if(T&&T.bnNum)return T.bnNum(n);return String(n);}
 var T=window.__tamtaUtil.T;
 function sb(){var x=T();return x?x.sb:null;}
@@ -13983,13 +14013,9 @@ function paintPost(id){
   }
   var top=REACTIONS.filter(function(r){return s.counts[r.key];})
    .sort(function(a,b2){return s.counts[b2.key]-s.counts[a.key];}).slice(0,3);
-  if(sum.getAttribute("data-open")==="1"){
-   sum.innerHTML=REACTIONS.filter(function(r){return s.counts[r.key];})
-    .map(function(r){return r.emoji+" "+bnNum(s.counts[r.key]);}).join(" &nbsp;·&nbsp; ");
-  }else{
-   sum.innerHTML='<span class="rxTop">'+top.map(function(r){return r.emoji;}).join("")+"</span><span>"
-    +bnNum(s.total)+" "+t("টি রিয়্যাক্ট","reactions")+"</span>";
-  }
+  sum.setAttribute("aria-label",t("কে কে রিয়্যাক্ট দিয়েছেন দেখুন","See who reacted"));
+  sum.innerHTML='<span class="rxTop">'+top.map(function(r){return r.emoji;}).join("")+"</span><span>"
+   +bnNum(s.total)+" "+t("টি রিয়্যাক্ট","reactions")+"</span>";
  });
 }
 function paintAll(){Object.keys(state).forEach(paintPost);}
@@ -14069,6 +14095,91 @@ function closeBar(){bar.classList.remove("on");barPostId=null;}
 function isVictoryBlocked(err){
  return /check constraint|photo_likes_reaction_check|violates/i.test(String((err&&err.message)||""));
 }
+
+/* ---- কে কে রিয়্যাক্ট দিয়েছেন (Facebook-ধাঁচের শিট) ---- */
+var sheet=document.createElement("div");sheet.id="tamtaReactSheet";
+sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");
+sheet.setAttribute("data-no-i18n","");
+sheet.innerHTML='<div class="rxSheetCard"><div class="rxSheetHead"><h3></h3>'
+ +'<button type="button" class="rxSheetClose" aria-label="বন্ধ করুন">&times;</button></div>'
+ +'<div class="rxTabs" role="tablist"></div><div class="rxList"></div></div>';
+document.body.appendChild(sheet);
+var sheetRows=[],sheetTab="all",sheetPostId=null;
+function closeSheet(){sheet.classList.remove("on");sheetPostId=null;}
+sheet.addEventListener("click",function(ev){
+ if(ev.target===sheet||ev.target.closest(".rxSheetClose")){closeSheet();return;}
+ var tab=ev.target.closest("[data-rx-tab]");
+ if(tab){sheetTab=tab.getAttribute("data-rx-tab");renderSheet();return;}
+ var row=ev.target.closest("[data-rx-profile]");
+ if(row){var pid=row.getAttribute("data-rx-profile");closeSheet();
+  if(pid&&!ev.target.closest("a"))location.hash="#/profile?id="+pid;}
+});
+sheet.addEventListener("keydown",function(ev){
+ var row=ev.target.closest?ev.target.closest("[data-rx-profile]"):null;
+ if(row&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();
+  var pid=row.getAttribute("data-rx-profile");closeSheet();
+  if(pid)location.hash="#/profile?id="+pid;}
+});
+function renderSheet(){
+ var counts={};sheetRows.forEach(function(r){counts[r.reaction]=(counts[r.reaction]||0)+1;});
+ sheet.querySelector("h3").textContent=t("কে কে রিয়্যাক্ট দিয়েছেন","Who reacted")
+  +" · "+bnNum(sheetRows.length);
+ var tabs='<button type="button" role="tab" class="rxTab'+(sheetTab==="all"?" on":"")
+  +'" data-rx-tab="all">'+t("সবাই","All")+" "+bnNum(sheetRows.length)+"</button>";
+ REACTIONS.forEach(function(r){
+  if(!counts[r.key])return;
+  tabs+='<button type="button" role="tab" class="rxTab'+(sheetTab===r.key?" on":"")
+   +'" data-rx-tab="'+r.key+'" aria-label="'+esc(t(r.bn,r.en))+'">'+r.emoji+" "+bnNum(counts[r.key])+"</button>";
+ });
+ sheet.querySelector(".rxTabs").innerHTML=tabs;
+ var TT=T();
+ var rows=sheetRows.filter(function(r){return sheetTab==="all"||r.reaction===sheetTab;});
+ sheet.querySelector(".rxList").innerHTML=rows.length?rows.map(function(r){
+  var prof=(TT&&TT.profileOf)?(TT.profileOf(r.user_id)||{}):{};
+  var nm=prof.full_name||t("গ্রামের সদস্য","Village member");
+  var sub=prof.username?"@"+prof.username:(prof.para||"");
+  var av=(TT&&TT.avatarHtml)?TT.avatarHtml(r.user_id,nm,"avatar48")
+   :'<span class="avatarWrap avatar48">'+esc(String(nm).charAt(0)||"ট")+"</span>";
+  var tick=(TT&&TT.verifiedTickHtml)?TT.verifiedTickHtml(r.user_id):"";
+  return '<div class="rxRow" role="link" tabindex="0" data-rx-profile="'+esc(r.user_id)+'">'+av
+   +'<span class="rxRowMain"><span class="rxRowName">'+esc(nm)+tick+"</span>"
+   +(sub?'<span class="rxRowSub">'+esc(sub)+"</span>":"")+"</span>"
+   +'<span class="rxRowEmoji" aria-label="'+esc(t(BYKEY[r.reaction].bn,BYKEY[r.reaction].en))+'">'
+   +BYKEY[r.reaction].emoji+"</span></div>";
+ }).join(""):'<div class="rxEmpty">'+t("এখনো কেউ রিয়্যাক্ট দেননি।","No reactions yet.")+"</div>";
+}
+function openSheet(id){
+ var db=sb();if(!db)return;
+ sheetPostId=id;sheetTab="all";sheetRows=[];
+ sheet.classList.add("on");renderSheet();
+ sheet.querySelector(".rxList").innerHTML='<div class="rxEmpty">'+t("লোড হচ্ছে…","Loading…")+"</div>";
+ function apply(rows){
+  if(sheetPostId!==id)return;
+  sheetRows=(rows||[]).map(function(l){return {user_id:l.user_id,reaction:norm(l.reaction)};});
+  var TT=T(),ids=sheetRows.map(function(r){return r.user_id;});
+  var done=function(){if(sheetPostId===id)renderSheet();};
+  if(TT&&TT.fetchPublicProfiles&&ids.length)TT.fetchPublicProfiles(ids).then(done).catch(done);
+  else done();
+ }
+ db.from("photo_likes").select("user_id,reaction,created_at").eq("post_id",id)
+  .order("created_at",{ascending:false}).limit(500)
+ .then(function(res){
+  if(res.error){
+   return db.from("photo_likes").select("user_id,reaction").eq("post_id",id).limit(500)
+    .then(function(r2){
+     if(r2.error){
+      return db.from("photo_likes").select("user_id").eq("post_id",id).limit(500)
+       .then(function(r3){apply(r3.data||[]);});
+     }
+     apply(r2.data||[]);
+    });
+  }
+  apply(res.data||[]);
+ }).catch(function(){
+  if(sheetPostId===id)sheet.querySelector(".rxList").innerHTML=
+   '<div class="rxEmpty">'+t("লোড করা যায়নি। আবার চেষ্টা করুন।","Could not load. Please try again.")+"</div>";
+ });
+}
 function writeReaction(id,key){
  var db=sb(),u=me(),s=st(id);
  if(!db||!u){location.hash="#/account";return Promise.resolve(false);}
@@ -14140,8 +14251,7 @@ document.addEventListener("click",function(ev){
  var sum=tEl.closest("[data-rx-summary]");
  if(sum){
   ev.preventDefault();ev.stopPropagation();
-  sum.setAttribute("data-open",sum.getAttribute("data-open")==="1"?"0":"1");
-  paintPost(sum.getAttribute("data-rx-summary"));
+  openSheet(sum.getAttribute("data-rx-summary"));
   return;
  }
  var like=tEl.closest("[data-chobi-like]");
@@ -14156,7 +14266,7 @@ document.addEventListener("click",function(ev){
  }
  if(!tEl.closest("#tamtaReactBar"))closeBar();
 },true);
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeBar();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeBar();closeSheet();}});
 window.addEventListener("scroll",function(){if(bar.classList.contains("on"))closeBar();},{passive:true});
 var scanTimer=null;
 function queueScan(){clearTimeout(scanTimer);scanTimer=setTimeout(scan,120);}
