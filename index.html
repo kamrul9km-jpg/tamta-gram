@@ -10974,7 +10974,7 @@ function lbShow(){
   var img=$("lbImg"); if(!img) return;
   img.src=lbList[lbIdx]||"";
   lbScale=1;lbX=0;lbY=0; lbApply();
-  $("lbCounter").textContent=T.bnNum(lbIdx+1)+" / "+T.bnNum(lbList.length);
+  $("lbCounter").textContent=lbList.length>1?T.bnNum(lbIdx+1)+" / "+T.bnNum(lbList.length):"";
   $("lbPrev").style.display=lbList.length>1?"":"none";
   $("lbNext").style.display=lbList.length>1?"":"none";
 }
@@ -10985,19 +10985,23 @@ function openLightbox(list,idx){
 }
 function lightboxHook(){
   document.addEventListener("click",function(ev){
-    var img=ev.target.closest&&ev.target.closest(".chobiImg,.homeChobiItem img,.profilePhotoItem img,.chobiCarouselTrack img");
-    if(!img) return;
+    /* শুধু পোস্টের আসল ছবি: প্রোফাইল ছবি/ভেরিফাই ব্যাজ/আইকন কখনো lightbox-এ নয় */
+    var img=ev.target.closest&&ev.target.closest("img.chobiImg,.profilePhotoItem>img");
+    if(!img||img.tagName!=="IMG") return;
+    if(img.closest(".verifiedTick,.avatarWrap,[class*='vatar']")) return;
     var card=img.closest(".chobiCard,.homeChobiItem");
     var grid=img.closest(".profilePhotoGrid");
     var list,idx=0;
     if(card){
-      list=Array.prototype.map.call(card.querySelectorAll(".chobiImg,.chobiCarouselTrack img,img"),function(x){return x.src;})
-        .filter(function(s,i,a){return a.indexOf(s)===i;});
-      idx=Math.max(0,list.indexOf(img.src));
+      var postImgs=Array.prototype.slice.call(card.querySelectorAll("img.chobiImg"));
+      list=postImgs.map(function(x){return x.src;});
+      idx=Math.max(0,postImgs.indexOf(img));
     } else if(grid){
-      list=Array.prototype.map.call(grid.querySelectorAll("img"),function(x){return x.src;});
-      idx=Math.max(0,list.indexOf(img.src));
+      var gridImgs=Array.prototype.slice.call(grid.querySelectorAll(".profilePhotoItem>img"));
+      list=gridImgs.map(function(x){return x.src;});
+      idx=Math.max(0,gridImgs.indexOf(img));
     } else list=[img.src];
+    if(!list.length) list=[img.src];
     ev.preventDefault(); openLightbox(list,idx);
   },true);
   $("lbClose").onclick=function(){$("tamtaLightbox").classList.remove("on");};
