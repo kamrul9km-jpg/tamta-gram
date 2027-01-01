@@ -1841,7 +1841,10 @@ html[data-theme="dark"] .mmMapCard path.mmDist{stroke:#0d1f15}
 <li>ভুয়া অনুরোধ বা হয়রানি হলে অ্যাডমিন তথ্য বাতিল করতে পারবেন।</li>
 </ul>
 </div></details>
-<div id="bloodAreaCounts" class="notice" aria-live="polite"></div>
+<details class="card bloodRules bloodOption" id="bloodStatsOption">
+<summary>গ্রুপ ও পাড়া অনুযায়ী দাতার হিসাব</summary><div class="body">
+<div id="bloodAreaCounts" aria-live="polite"><p class="bloodNote">হিসাব লোড হচ্ছে…</p></div>
+</div></details>
 <label class="consentRow"><input type="checkbox" id="donorReadyOnly"><span>শুধু এখন রক্ত দিতে পারবেন এমন দাতা দেখান</span></label>
 <div class="secHead" style="margin-top:10px"><h2 style="font-size:clamp(20px,3vw,24px)">জরুরি রক্তের অনুরোধ</h2><p>অনুমোদিত অনুরোধগুলো এখানে আছে — কারও নম্বর প্রকাশ্যে নেই। নিজের বা পরিচিতের জন্য নিচের ফর্মে অনুরোধ জমা দিন, অ্যাডমিনের কাছে অটোমেটিক পৌঁছে যাবে।</p></div>
 <div class="notice" id="bloodReqMsg">অনুরোধের তালিকা লোড হচ্ছে…</div>
@@ -3587,28 +3590,59 @@ route();
       + '<button class="btn btnGold" type="button" data-donor-request="1" data-donor-name="' + esc(d.full_name || "") + '" data-donor-group="' + esc(d.blood_group || "") + '" data-donor-para="' + esc(d.para || "") + '">অনুরোধ পাঠান</button>'
       + "</div>";
   }
+  var bloodStatsCache = null;
+  function renderBloodStats(rows){
+    var ac = $("bloodAreaCounts");
+    if (!ac) return;
+    var counts = {}, areas = {};
+    (rows || []).forEach(function(d){
+      if (d.blood_group) counts[d.blood_group] = (counts[d.blood_group] || 0) + 1;
+      var para = String(d.para || "").trim().replace(/\s+/g, " ");
+      if (para) areas[para] = (areas[para] || 0) + 1;
+    });
+    var order = ["A+","A-","B+","B-","AB+","AB-","O+","O-"];
+    Object.keys(counts).forEach(function(g){ if (order.indexOf(g) < 0) order.push(g); });
+    var areaNames = Object.keys(areas).sort(function(a,b){
+      return areas[b] - areas[a] || a.localeCompare(b, "bn");
+    });
+    ac.innerHTML = '<p class="bloodStatsHead">রক্তের গ্রুপ অনুযায়ী</p>'
+      + '<div class="bloodStatsGrid">'
+      + order.map(function(g){
+          var n = counts[g] || 0;
+          return '<div class="bloodStatCard' + (n ? "" : " zero") + '"><b>' + esc(g) + '</b><span>' + bnNum(n) + ' জন</span></div>';
+        }).join("")
+      + '</div>'
+      + (areaNames.length
+        ? '<p class="bloodStatsHead">পাড়া / এলাকা অনুযায়ী</p><div class="bloodAreaList">'
+          + areaNames.map(function(a){
+              return '<div class="bloodAreaRow"><span>' + esc(a) + '</span><span class="cnt">' + bnNum(areas[a]) + ' জন</span></div>';
+            }).join("")
+          + '</div>'
+        : "");
+  }
   function loadDonors(group){
     currentGroup = group || null;
     var box = $("donorList"), msg = $("bloodMsg");
     if (!box) return;
     if (!sb) { msg.textContent = DB_OFF_MSG; box.innerHTML = ""; return; }
     box.innerHTML = '<p style="color:var(--muted)">তালিকা লোড হচ্ছে…</p>';
-    function donorQuery(){
-      return sb.rpc("public_blood_donors", { p_group: group || null }).then(function(res){
+    function donorQuery(qGroup){
+      if (arguments.length === 0) qGroup = group;
+      return sb.rpc("public_blood_donors", { p_group: qGroup || null }).then(function(res){
         if (!res.error) return res;
         // গোপনীয়তার SQL চালানোর আগ পর্যন্ত: নম্বর ছাড়া নিরাপদ ঘরই পড়া হবে
         var q = sb.from("blood_donors")
           .select("owner_id,full_name,blood_group,para,last_donation_date,is_available,photo_url")
           .eq("status", "approved")
           .order("created_at", { ascending: false }).limit(200);
-        if (group) q = q.eq("blood_group", group);
+        if (qGroup) q = q.eq("blood_group", group);
         return q.then(function(r2){
           if (r2.error && isMissingPhotoColumn(r2.error)) {
             var q2 = sb.from("blood_donors")
               .select("owner_id,full_name,blood_group,para,last_donation_date,is_available")
               .eq("status", "approved")
               .order("created_at", { ascending: false }).limit(200);
-            if (group) q2 = q2.eq("blood_group", group);
+            if (qGroup) q2 = q2.eq("blood_group", group);
             return q2;
           }
           return r2;
@@ -3643,16 +3677,16 @@ route();
         });
         box.innerHTML = shown.length ? shown.map(donorCard).join("")
           : '<p style="color:var(--muted)">এই শর্তে এখন দিতে পারবেন এমন দাতা পাওয়া যায়নি। অনুরোধ জমা দিন, অ্যাডমিন খুঁজে দেবেন।</p>';
-        var counts = {}, areas = {};
-        rows.forEach(function(d){
-          counts[d.blood_group] = (counts[d.blood_group] || 0) + 1;
-          if (d.para) areas[d.para] = (areas[d.para] || 0) + 1;
-        });
-        var ac = $("bloodAreaCounts");
-        if (ac) ac.innerHTML = "<b>গ্রুপ অনুযায়ী দাতা:</b> "
-          + Object.keys(counts).sort().map(function(g){ return esc(g) + " " + bnNum(counts[g]) + " জন"; }).join(" · ")
-          + (Object.keys(areas).length ? "<br><b>পাড়া অনুযায়ী:</b> "
-            + Object.keys(areas).sort().map(function(a){ return esc(a) + " " + bnNum(areas[a]) + " জন"; }).join(" · ") : "");
+        renderBloodStats(group ? (bloodStatsCache || rows) : rows);
+        if (!group) bloodStatsCache = rows;
+        else if (!bloodStatsCache) {
+          donorQuery(null).then(function(r3){
+            if (!r3.error && r3.data && r3.data.length) {
+              bloodStatsCache = r3.data;
+              renderBloodStats(bloodStatsCache);
+            }
+          }).catch(function(){});
+        }
       });
     }).catch(function(){ msg.textContent = DB_OFF_MSG; box.innerHTML = ""; });
   }
@@ -15844,6 +15878,20 @@ var BD_DISTRICTS=[{"bn":"কক্সবাজার","en":"Coxsbazar","div":"�
 /* রক্তের ডিজাইন — স্ক্রিনশটের ধাঁচ: ক্রিম পেছনে, লাল বেছে নেওয়া কার্ড */
 #view-blood{background:#f7f2ec;border-radius:24px;padding:18px 14px}
 .bloodOption summary{cursor:pointer;font-weight:700;padding:6px 2px}
+.bloodStatsHead{font-weight:800;margin:4px 0 8px}
+.bloodStatsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.bloodStatCard{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:10px 2px 8px;text-align:center;color:var(--text)}
+.bloodStatCard b{display:block;font-size:17px;color:#c8102e;line-height:1.2}
+.bloodStatCard span{font-size:13px;color:var(--muted)}
+.bloodStatCard.zero{opacity:.55}
+.bloodStatCard.zero b{color:var(--muted)}
+.bloodAreaList{display:grid;gap:0;margin:0 0 4px}
+.bloodAreaRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid var(--border);font-size:14.5px;color:var(--text)}
+.bloodAreaRow:last-child{border-bottom:0}
+.bloodAreaRow .cnt{flex:0 0 auto;background:#fdecef;color:#a30d26;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+[data-theme="dark"] .bloodStatCard b{color:#ff8fa3}
+[data-theme="dark"] .bloodAreaRow .cnt{background:#4a1420;color:#ffd9df}
+@media(max-width:380px){.bloodStatsGrid{grid-template-columns:repeat(4,1fr);gap:6px}.bloodStatCard b{font-size:15px}}
 .bloodHotlineBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
 .bloodApp{background:#f7f2ec}
 .bloodApp label{font-weight:700}
