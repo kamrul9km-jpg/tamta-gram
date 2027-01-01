@@ -10326,14 +10326,17 @@ function openThread(otherId){
       var evBtn=sh.querySelector("[data-del-everyone]");
       if(evBtn)evBtn.onclick=function(){confirmDelete(m,"everyone");};
     }
+    var msgLimit=200,msgKeepScroll=false;
     function load(){
       sb.from("direct_messages").select("*")
         .or("and(sender_id.eq."+me.id+",recipient_id.eq."+otherId+"),and(sender_id.eq."+otherId+",recipient_id.eq."+me.id+")")
-        .order("created_at",{ascending:true}).limit(200).then(function(res){
+        .order("created_at",{ascending:false}).limit(msgLimit).then(function(res){
           var box=$("msgBubbles"),scroller=$("msgThread"); if(!box) return;
           if(res.error){box.innerHTML='<p class="chatBoxEmpty">'+esc(isMissing(res.error)?setupMsg():t("লোড করা যায়নি।","Could not load."))+"</p>";return;}
-          var rows=(res.data||[]).filter(msgVisible);
-          box.innerHTML=rows.map(function(m){
+          var hasMore=(res.data||[]).length>=msgLimit;
+          var prevH=scroller?scroller.scrollHeight:0,prevT=scroller?scroller.scrollTop:0;
+          var rows=(res.data||[]).filter(msgVisible).reverse();
+          box.innerHTML=(hasMore?'<button type="button" class="btn" id="msgOlder" style="display:block;margin:0 auto 10px">'+t("আগের মেসেজ দেখুন","See older messages")+'</button>':"")+rows.map(function(m){
             var mine=m.sender_id===me.id;
             var text=m.everyone_deleted_at
               ?t("মেসেজটি মুছে ফেলা হয়েছে","This message was deleted")
@@ -10360,7 +10363,9 @@ function openThread(otherId){
               });
             }
           });
-          if(scroller) scroller.scrollTop=scroller.scrollHeight;
+          var olderBtn=$("msgOlder"); if(olderBtn)olderBtn.onclick=function(){msgLimit+=200;msgKeepScroll=true;load();};
+          if(scroller) scroller.scrollTop=msgKeepScroll?Math.max(0,scroller.scrollHeight-prevH+prevT):scroller.scrollHeight;
+          msgKeepScroll=false;
           sb.from("direct_messages").update({is_read:true})
             .eq("recipient_id",me.id).eq("sender_id",otherId).eq("is_read",false).then(loadUnread);
         });
@@ -13866,7 +13871,7 @@ wrap.innerHTML='<div id="tcSheetBg"></div><div id="tcSheet" role="dialog" aria-m
  +'<form id="tcForm"><input id="tcInput" maxlength="300" autocomplete="off" placeholder="'+tx("মন্তব্য লিখুন…","Write a comment…")+'" aria-label="মন্তব্য লিখুন">'
  +'<button id="tcSend" type="submit">'+tx("পাঠান","Send")+'</button></form></div>';
 document.body.appendChild(wrap);
-var postId=null,parentId=null,highlightId=null,rows=[];
+var postId=null,parentId=null,highlightId=null,rows=[],commentLimit=300,hasMoreComments=false;
 function closeSheet(){wrap.classList.remove("on");document.body.style.overflow="";document.documentElement.style.overflow="";}
 document.getElementById("tcClose").onclick=closeSheet;
 document.getElementById("tcBack").onclick=closeSheet;
@@ -13909,9 +13914,11 @@ function render(){
    (reps[top]=reps[top]||[]).push(c);
   }
  });
- list.innerHTML=tops.length?tops.map(function(c){
+ list.innerHTML=(hasMoreComments?'<button type="button" id="tcOlder" style="display:block;margin:0 auto 10px;border:0;border-radius:999px;padding:8px 16px;background:var(--surface2,#f0f2f5);color:inherit;font:inherit;font-weight:700;cursor:pointer">'+tx("আগের মন্তব্য দেখুন","See older comments")+'</button>':"")+(tops.length?tops.map(function(c){
    return commentHtml(c,false)+(reps[c.id]||[]).map(function(r){return commentHtml(r,true);}).join("");
- }).join(""):'<p>'+tx("এখনো মন্তব্য নেই। প্রথম মন্তব্যটি আপনিই লিখুন।","No comments yet. Be the first to comment.")+'</p>';
+ }).join(""):'<p>'+tx("এখনো মন্তব্য নেই। প্রথম মন্তব্যটি আপনিই লিখুন।","No comments yet. Be the first to comment.")+'</p>');
+ var olderBtn=document.getElementById("tcOlder");
+ if(olderBtn)olderBtn.onclick=function(){commentLimit+=300;load();};
  if(highlightId){
   var el=document.getElementById("tc-c-"+highlightId);
   if(el)setTimeout(function(){el.scrollIntoView({block:"center",behavior:"smooth"});},80);
@@ -13924,20 +13931,35 @@ function load(){
  function fetchC(withParent){
   var cols="id,post_id,owner_id,author_name,body,is_hidden,created_at,mention_ids"+(withParent?",parent_id":"");
   return t.sb.from("photo_comments").select(cols).eq("post_id",postId)
-   .order("created_at",{ascending:true}).limit(300);
+   .order("created_at",{ascending:false}).limit(commentLimit);
  }
  fetchC(true).then(function(res){
   if(res.error&&/mention_ids|schema cache/i.test(String(res.error.message||""))){
-    return t.sb.from("photo_comments").select("id,post_id,owner_id,author_name,body,is_hidden,created_at,parent_id").eq("post_id",postId).order("created_at",{ascending:true}).limit(300);
+    return t.sb.from("photo_comments").select("id,post_id,owner_id,author_name,body,is_hidden,created_at,parent_id").eq("post_id",postId).order("created_at",{ascending:false}).limit(commentLimit);
   }
   if(res.error&&/parent_id|schema cache/i.test(String(res.error.message||"")))return fetchC(false);
   return res;
  }).then(function(res){
   if(res.error){list.innerHTML="<p>"+tx("মন্তব্য লোড করা যায়নি।","Could not load comments.")+"</p>";return;}
   var me=t.getUser?t.getUser():null;
+  hasMoreComments=(res.data||[]).length>=commentLimit;
   rows=(res.data||[]).filter(function(c){
    return !c.is_hidden||(t.isReviewer&&t.isReviewer())||(me&&c.owner_id===me.id);
-  });
+  }).reverse();
+  var extra=Promise.resolve();
+  if(highlightId&&!rows.some(function(c){return c.id===highlightId;})){
+   extra=t.sb.from("photo_comments").select("*").eq("id",highlightId).maybeSingle()
+    .then(function(r){
+     if(r.data&&r.data.post_id===postId){
+      rows.push(r.data);
+      if(r.data.parent_id&&!rows.some(function(c){return c.id===r.data.parent_id;}))
+       return t.sb.from("photo_comments").select("*").eq("id",r.data.parent_id).maybeSingle()
+        .then(function(r2){if(r2.data)rows.push(r2.data);});
+     }
+    }).catch(function(){})
+    .then(function(){rows.sort(function(a,b){return String(a.created_at)<String(b.created_at)?-1:1;});});
+  }
+  return extra.then(function(){
   var ids=rows.map(function(c){return c.id;});
   var likes=ids.length?t.sb.from("photo_comment_likes").select("comment_id,user_id").in("comment_id",ids).limit(5000):Promise.resolve({data:[]});
   return Promise.all([t.fetchPublicProfiles(rows.reduce(function(a,c){return a.concat([c.owner_id],c.mention_ids||[]);},[])),Promise.resolve(likes).catch(function(){return{data:[]};})])
@@ -13947,10 +13969,11 @@ function load(){
     rows.forEach(function(c){c._likes=counts[c.id]||0;c._liked=!!mine[c.id];});
     render();
    });
+  });
  }).catch(function(){list.innerHTML="<p>"+tx("মন্তব্য লোড করা যায়নি।","Could not load comments.")+"</p>";});
 }
 function openComments(id,commentId){
- postId=id;highlightId=commentId||null;parentId=null;
+ postId=id;highlightId=commentId||null;parentId=null;commentLimit=300;hasMoreComments=false;
  document.getElementById("tcReplyTo").className="tcReplyTo";
  document.getElementById("tcMsg").textContent="";
  wrap.classList.add("on");document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";
