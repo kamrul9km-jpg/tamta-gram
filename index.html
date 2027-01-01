@@ -9678,6 +9678,7 @@ html[data-theme="dark"] .search{background:var(--surface2);color:var(--text)}
 .svReactBtn.onLove{background:#E41E3F;border-color:#fff}
 .svFootNote{font-size:14px;color:rgba(255,255,255,.92);text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .svViewersBtn{margin-left:auto;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
+.svDeleteBtn{margin-left:auto;background:rgba(180,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
 .svFloat{position:absolute;bottom:86px;z-index:7;pointer-events:none;animation:svFloatUp 1.6s ease-out forwards}
 .svFloat svg{width:34px;height:34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 @keyframes svFloatUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-24px) scale(1.15)}100%{transform:translateY(-240px) translateX(var(--svx,0px)) scale(1);opacity:0}}
@@ -9911,6 +9912,7 @@ function openStory(i){
     ? '<button type="button" class="svViewersBtn" id="svViewers" style="margin-left:0">'
       +t("কে দেখেছেন","Viewers")+'</button>'
       +'<span class="svFootNote" id="svViewCount"></span>'
+      +'<button type="button" class="svDeleteBtn" id="svDelete">'+t("স্টোরি ডিলিট করুন","Delete story")+'</button>'
     : '<form class="svReplyForm" id="svReplyForm"><input id="svReplyInput" maxlength="500" autocomplete="off" placeholder="'+t("বার্তা পাঠান…","Send message…")+'" aria-label="'+t("স্টোরির মালিককে বার্তা পাঠান","Send a message to the story owner")+'">'
       +'<button type="submit" class="svSendBtn" id="svReplySend" aria-label="'+t("পাঠান","Send")+'" title="'+t("পাঠান","Send")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.8 12 3.4 3.6l2.9 6.9L14 12l-7.7 1.5z"/></svg></button></form>'
       +'<button type="button" class="svReactBtn" id="svLove" aria-label="'+t("লাভ","Love")+'" title="'+t("লাভ","Love")+'">'+LOVE_SVG+"</button>"
@@ -9951,6 +9953,34 @@ function openStory(i){
   });
   if(own){
     $("svViewers").onclick=function(){ openStoryViewers(s); };
+    $("svDelete").onclick=function(){
+      storyPaused=true; storyElapsed+=storyStart?performance.now()-storyStart:0; storyStart=0;
+      if(!window.confirm(t("আপনার এই স্টোরিটি ডিলিট করবেন? ডিলিট হলে স্টোরিটি আর ফেরত আনা যাবে না।","Delete your story? It cannot be brought back."))){
+        storyPaused=false; storyStart=0; return;
+      }
+      var btn=$("svDelete"); if(btn) btn.disabled=true;
+      sb.from("stories").delete().eq("id",s.id).eq("owner_id",me.id).select("id")
+        .then(function(res){
+          if(res.error||!res.data||!res.data.length){
+            if(btn) btn.disabled=false;
+            storyPaused=false; storyStart=0;
+            toast(res.error&&isMissing(res.error)?setupMsg()
+              :t("স্টোরি ডিলিট হয়নি। সুপার অ্যাডমিনকে story-delete-setup.sql ফাইলটি Supabase-এ একবার Run দিতে হবে।","Story was not deleted. The super admin needs to run story-delete-setup.sql once in Supabase."));
+            return;
+          }
+          stories=stories.filter(function(x){return x.id!==s.id;});
+          delete myStoryReact[s.id];
+          toast(t("স্টোরি ডিলিট হয়েছে।","Story deleted."));
+          renderStories();
+          if(stories.length) openStory(Math.min(storyIdx,stories.length-1));
+          else closeStory();
+          loadStories();
+        }).catch(function(){
+          if(btn) btn.disabled=false;
+          storyPaused=false; storyStart=0;
+          toast(t("স্টোরি ডিলিট হয়নি। আবার চেষ্টা করুন।","Story was not deleted. Please try again."));
+        });
+    };
     sb.from("story_views").select("viewer_id",{count:"exact",head:true})
       .eq("story_id",s.id).then(function(res){
         var el=$("svViewCount");
