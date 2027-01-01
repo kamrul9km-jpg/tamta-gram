@@ -32,6 +32,19 @@
 /* Home post photo only: direct link image, never author avatar/badge */
 .homeChobiItem>a>img{width:100%;height:auto;object-fit:contain;display:block}
 .homeChobiItem .avatarWrap img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+/* Verify ghost: নিজের আইডিতে হালকা/অদৃশ্য ব্যাজ, চাপ দিলে আবেদন */
+.verifiedGhost{display:inline-flex!important;align-items:center!important;flex:none!important;width:24px!important;height:24px!important;padding:0!important;margin:0 0 0 5px!important;vertical-align:-4px!important;line-height:0!important;background:transparent!important;border:none!important;cursor:pointer;opacity:.32;filter:grayscale(1)}
+.verifiedGhost img{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;object-fit:contain!important;display:block!important;padding:0!important;margin:0!important;background:transparent!important;border:none!important;box-shadow:none!important;position:static!important}
+.verifySheetBack{position:fixed;inset:0;z-index:4000;background:rgba(10,16,30,.62);display:flex;align-items:flex-end;justify-content:center}
+.verifySheet{background:var(--surface,#fff);color:var(--text,#252A34);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 20px 28px;box-shadow:0 -8px 40px rgba(0,0,0,.35)}
+@media(min-width:700px){.verifySheetBack{align-items:center}.verifySheet{border-radius:20px}}
+.verifySheet h3{margin:0 34px 6px 0;font-size:22px}
+.verifySheet .vClose{float:right;width:38px;height:38px;border-radius:50%;border:1px solid var(--border,#ddd);background:var(--surface2,#f6f2e8);color:var(--text,#252A34);font-size:17px}
+.verifyPayBox{border:2px solid var(--gold,#D9A441);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--surface2,#FBF8F1)}
+.verifyPayBox .vPrice{font-size:26px;font-weight:700}
+.verifySheet label{display:block;font-weight:700;margin:14px 0 5px}
+.verifySheet input,.verifySheet select,.verifySheet textarea{width:100%;padding:12px 14px;border:1px solid var(--border,#ddd);border-radius:12px;background:var(--surface,#fff);color:var(--text,#252A34);font-family:inherit;font-size:16px}
+.verifySheet .vCopy{margin-left:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--gold,#D9A441);background:transparent;color:var(--text,#252A34);font-weight:700}
 </style>
 
 <link rel="icon" type="image/jpeg" href="data:image/jpeg;base64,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">
@@ -5671,6 +5684,12 @@ route();
         + (u.phone ? '<p><b>মোবাইল:</b> <a href="tel:' + esc(String(u.phone).replace(/[^+0-9]/g,"")) + '">' + esc(u.phone) + '</a> '
             + '<a class="btn btnGold" href="tel:' + esc(String(u.phone).replace(/[^+0-9]/g,"")) + '">কল করুন</a> '
             + '<a class="btn btnNavy" target="_blank" rel="noopener" href="https://wa.me/' + esc((function(ph){ ph = String(ph).replace(/[^0-9]/g,""); return /^01[0-9]{9}$/.test(ph) ? "88" + ph : ph; })(u.phone)) + '">WhatsApp</a></p>' : "")
+        + (isSuperAdmin() && u.verification_pending
+            ? '<p><b>Verify পেমেন্ট:</b> '
+              + esc([u.verification_payment_method, u.verification_amount_taka != null ? "৳" + bnNum(u.verification_amount_taka) : null].filter(Boolean).join(" · ") || "তথ্য দেওয়া হয়নি")
+              + (u.verification_payment_sender ? "<br><b>পাঠানো নম্বর:</b> " + esc(u.verification_payment_sender) : "")
+              + (u.verification_payment_trx ? "<br><b>TrxID:</b> " + esc(u.verification_payment_trx) : "")
+              + "</p>" : "")
         + (isSuperAdmin() ? '<p style="color:var(--muted);font-size:13px;word-break:break-all"><b>অ্যাকাউন্ট আইডি:</b> ' + esc(u.id) + "</p>" : "")
         + (u.para ? "<p><b>পাড়া / এলাকা:</b> " + esc(u.para) + "</p>" : "")
         + ("last_sign_in_at" in u
@@ -7783,6 +7802,15 @@ route();
         + VERIFIED_BADGE_IMG + '</span>'
       : "";
   }
+  // নিজের আইডিতে verify না থাকলে হালকা ghost ব্যাজ — চাপ দিলে আবেদনের পর্দা
+  function verifiedGhostHtml(userId){
+    if (!currentUser || userId !== currentUser.id) return "";
+    var prof = profileOf(userId);
+    if (!prof || prof.is_verified !== false) return "";
+    return '<button type="button" class="verifiedGhost" data-verify-open="1" data-no-i18n'
+      + ' title="Verify করুন" aria-label="Verify করুন — আবেদন করতে চাপ দিন">'
+      + VERIFIED_BADGE_IMG + '</button>';
+  }
   function avatarHtml(userId, name, cls){
     var prof = profileOf(userId);
     var url = (prof && prof.avatar_url)
@@ -8485,7 +8513,7 @@ route();
       box.innerHTML = '';
       return;
     }
-    box.innerHTML = '<button class="btn btnGold verifyReqBtn" type="button" id="verifyReqBtn">টামটা যাচাইকৃত ব্যাজের আবেদন করুন</button>'
+    box.innerHTML = '<button class="btn btnGold verifyReqBtn" type="button" id="verifyReqBtn" data-verify-open="1">Verify করুন — টামটা যাচাইকৃত ব্যাজের আবেদন</button>'
       + '<div class="formMsg" id="verifyReqMsg" aria-live="polite"></div>';
     sb.rpc("my_verification_status").then(function(res){
       var btn = $("verifyReqBtn"), msg = $("verifyReqMsg");
@@ -8498,29 +8526,10 @@ route();
         }
         box.innerHTML = '';
       } else if (st.request_status === "pending") {
-        btn.disabled = true;
-        btn.textContent = "আবেদন পাঠানো হয়েছে";
+        btn.textContent = "আবেদন পাঠানো হয়েছে — অবস্থা দেখুন";
         if (msg) msg.textContent = "সিদ্ধান্ত শুধু সুপার অ্যাডমিন নেবেন।";
       }
     }).catch(function(){});
-    var btn0 = $("verifyReqBtn");
-    if (btn0) btn0.onclick = function(){
-      var msg = $("verifyReqMsg");
-      btn0.disabled = true;
-      if (msg) msg.textContent = "আবেদন পাঠানো হচ্ছে…";
-      sb.rpc("request_blue_verification", { p_note: null }).then(function(res){
-        if (res.error) {
-          btn0.disabled = false;
-          if (msg) msg.textContent = "আবেদন পাঠানো যায়নি। blue-verify-setup.sql চালানো হয়েছে কিনা দেখে আবার চেষ্টা করুন।";
-          return;
-        }
-        btn0.textContent = "আবেদন পাঠানো হয়েছে";
-        if (msg) msg.textContent = "সিদ্ধান্ত শুধু সুপার অ্যাডমিন নেবেন।";
-      }).catch(function(){
-        btn0.disabled = false;
-        if (msg) msg.textContent = "আবেদন পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
-      });
-    };
   }
 
   // ---------- ফলো সিস্টেম (Facebook/Instagram-এর মতো) ----------
@@ -8832,7 +8841,7 @@ route();
         + '<div class="fbAvatarRow">'
         + avatarHtml(targetId, name, "profileAvatarBig avatarWrap")
         + "</div>"
-        + '<div class="igName">' + esc(name) + verifiedTickHtml(targetId) + "</div>"
+        + '<div class="igName">' + esc(name) + verifiedTickHtml(targetId) + verifiedGhostHtml(targetId) + "</div>"
         + (prof && prof.username ? '<p class="igPara">@' + esc(prof.username) + "</p>" : "")
         + '<p class="fbFriendLine"><b id="igFriendsNum">…</b> ফ্রেন্ড'
         + (para ? " · " + esc(para) : "") + "</p>"
@@ -17183,6 +17192,237 @@ html[data-theme="dark"] .tamtaDelMsg{color:#FCA5A5}
   if(document.readyState==="loading")
     document.addEventListener("DOMContentLoaded",function(){ setTimeout(ensure,400); });
   else setTimeout(ensure,400);
+})();
+</script>
+
+
+<script>
+/* Facebook-ধাঁচের Verify system: ghost ব্যাজ থেকে আবেদন, পেমেন্ট তথ্য,
+   অ্যাডমিন দাম/পেমেন্ট নম্বর নির্ধারণ করেন, ব্যাজ শুধু সুপার অ্যাডমিন দেন */
+(function(){
+  "use strict";
+  var T = window.__tamta || {}; var sb = T.sb;
+  var $ = window.__tamtaUtil.$, esc = window.__tamtaUtil.esc, tx = window.__tamtaUtil.tx;
+  function bn(n){ return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[+d];}); }
+  var offer = null, myStatus = null;
+
+  function loadOffer(){
+    if (!sb) return Promise.resolve(null);
+    return sb.rpc("verification_offer").then(function(res){
+      if (!res.error && res.data && res.data[0]) offer = res.data[0];
+      return offer;
+    }).catch(function(){ return null; });
+  }
+  function loadStatus(){
+    if (!sb || !(T.getUser && T.getUser())) return Promise.resolve(null);
+    return sb.rpc("my_verification_status").then(function(res){
+      if (!res.error && res.data && res.data[0]) myStatus = res.data[0];
+      return myStatus;
+    }).catch(function(){ return null; });
+  }
+
+  function closeSheet(){
+    var b = $("verifySheetBack"); if (b) b.remove();
+    document.removeEventListener("keydown", onKey);
+  }
+  function onKey(ev){ if (ev.key === "Escape") closeSheet(); }
+
+  function openSheet(){
+    var user = T.getUser && T.getUser();
+    if (!user) { location.hash = "#/account"; return; }
+    closeSheet();
+    var back = document.createElement("div");
+    back.className = "verifySheetBack"; back.id = "verifySheetBack";
+    back.innerHTML = '<div class="verifySheet" role="dialog" aria-modal="true" aria-label="'
+      + esc(tx("Verify আবেদন","Verify application")) + '">'
+      + '<button type="button" class="vClose" id="verifySheetClose" aria-label="'
+      + esc(tx("বন্ধ করুন","Close")) + '">✕</button>'
+      + "<h3>" + esc(tx("টামটা যাচাইকৃত ব্যাজ (Verify)","Tamta verified badge")) + "</h3>"
+      + '<div id="verifySheetBody"><p>' + esc(tx("লোড হচ্ছে…","Loading…")) + "</p></div></div>";
+    document.body.appendChild(back);
+    document.addEventListener("keydown", onKey);
+    back.addEventListener("click", function(ev){ if (ev.target === back) closeSheet(); });
+    $("verifySheetClose").onclick = closeSheet;
+    Promise.all([loadOffer(), loadStatus()]).then(paintSheet);
+  }
+
+  function paintSheet(){
+    var body = $("verifySheetBody"); if (!body) return;
+    if (myStatus && myStatus.is_verified) {
+      body.innerHTML = "<p><b>" + esc(tx("আপনার আইডি ইতিমধ্যে Verify করা আছে।",
+        "Your account is already verified.")) + "</b></p>";
+      return;
+    }
+    var price = offer && offer.price_taka != null ? Number(offer.price_taka) : null;
+    var method = offer && offer.payment_method, number = offer && offer.payment_number;
+    var note = offer && offer.payment_note;
+    var pending = myStatus && myStatus.request_status === "pending";
+    var html = "";
+    if (pending) {
+      html += '<div class="verifyPayBox"><b>'
+        + esc(tx("আপনার আবেদন পাঠানো হয়েছে — যাচাই বাকি।","Your application is pending review."))
+        + "</b>"
+        + (myStatus.payment_trx ? "<br>TrxID: " + esc(myStatus.payment_trx) : "")
+        + (myStatus.amount_taka != null ? "<br>" + esc(tx("পরিমাণ: ৳","Amount: ৳")) + bn(myStatus.amount_taka) : "")
+        + "<br>" + esc(tx("পেমেন্ট যাচাই করে সুপার অ্যাডমিন ব্যাজ দেবেন। ভুল হলে নিচে আবার পাঠাতে পারবেন।",
+          "The super admin will check the payment and grant the badge. You can resend below if needed."))
+        + "</div>";
+    }
+    html += '<div class="verifyPayBox">';
+    if (price != null && price > 0) {
+      html += '<div class="vPrice">' + esc(tx("Verify করতে: ৳","Verification fee: ৳")) + bn(price) + "</div>";
+    } else if (price === 0) {
+      html += '<div class="vPrice">' + esc(tx("Verify সম্পূর্ণ ফ্রি","Verification is free")) + "</div>";
+    } else {
+      html += "<b>" + esc(tx("Verify-এর দাম এখনো নির্ধারণ করা হয়নি।",
+        "The verification fee has not been set yet.")) + "</b>";
+    }
+    if (number) {
+      html += "<p style=\"margin-top:8px\">"
+        + esc(tx("এই নম্বরে পেমেন্ট করুন:","Pay to this number:"))
+        + " <b>" + esc((method ? method + " " : "") + number) + "</b>"
+        + '<button type="button" class="vCopy" id="verifyCopyNum">'
+        + esc(tx("নম্বর কপি","Copy number")) + "</button></p>";
+    } else if (price != null && price > 0) {
+      html += "<p style=\"margin-top:8px\">" + esc(tx(
+        "পেমেন্ট নম্বর এখনো বসানো হয়নি — অ্যাডমিন বসালে এখানে দেখা যাবে।",
+        "The payment number has not been set yet.")) + "</p>";
+    }
+    if (note) html += "<p style=\"margin-top:8px\">" + esc(note) + "</p>";
+    html += "</div>";
+    html += "<p>" + esc(tx(
+      "পেমেন্ট করার পর নিচের তথ্য দিয়ে আবেদন পাঠান। পেমেন্ট যাচাই হলেই নামের পাশে নীল ব্যাজ বসবে। ব্যাজ শুধু সুপার অ্যাডমিন দিতে বা সরাতে পারেন।",
+      "After paying, submit the details below. The badge is granted only by the super admin after payment is checked.")) + "</p>"
+      + '<label for="vPayMethod">' + esc(tx("কোন মাধ্যমে পেমেন্ট করেছেন?","Payment method")) + "</label>"
+      + '<select id="vPayMethod"><option value="">' + esc(tx("বেছে নিন","Choose")) + "</option>"
+      + ["বিকাশ (bKash)","নগদ (Nagad)","রকেট (Rocket)","ব্যাংক","অন্যান্য"].map(function(m){
+          return '<option' + (method && m.indexOf(method) >= 0 ? " selected" : "") + ">" + esc(m) + "</option>";
+        }).join("") + "</select>"
+      + '<label for="vPaySender">' + esc(tx("যে নম্বর থেকে পাঠিয়েছেন","Sender number")) + "</label>"
+      + '<input id="vPaySender" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX">'
+      + '<label for="vPayTrx">' + esc(tx("TrxID / লেনদেন নম্বর","TrxID")) + "</label>"
+      + '<input id="vPayTrx" autocomplete="off" placeholder="TrxID">'
+      + '<label for="vPayNote">' + esc(tx("কিছু বলতে চাইলে (ঐচ্ছিক)","Note (optional)")) + "</label>"
+      + '<textarea id="vPayNote" rows="2"></textarea>'
+      + '<div class="formMsg" id="verifySheetMsg" aria-live="polite" style="margin-top:10px"></div>'
+      + '<button type="button" class="btn btnGold" id="verifySubmit" style="width:100%;margin-top:14px">'
+      + esc(pending ? tx("আবেদন আবার পাঠান","Resend application")
+                    : tx("আবেদন পাঠান","Submit application")) + "</button>";
+    body.innerHTML = html;
+    var copyBtn = $("verifyCopyNum");
+    if (copyBtn) copyBtn.onclick = function(){
+      var done = function(){ copyBtn.textContent = tx("কপি হয়েছে","Copied"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(number).then(done).catch(function(){});
+      }
+    };
+    $("verifySubmit").onclick = submit;
+  }
+
+  function submit(){
+    var btn = $("verifySubmit"), msg = $("verifySheetMsg");
+    var method = $("vPayMethod").value.trim();
+    var sender = $("vPaySender").value.trim();
+    var trx = $("vPayTrx").value.trim();
+    var price = offer && offer.price_taka != null ? Number(offer.price_taka) : null;
+    if (price != null && price > 0 && (!method || !sender || !trx)) {
+      msg.textContent = tx("পেমেন্টের মাধ্যম, পাঠানো নম্বর ও TrxID — তিনটাই দিন।",
+        "Please give payment method, sender number and TrxID.");
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = tx("আবেদন পাঠানো হচ্ছে…","Submitting…");
+    sb.rpc("request_verification_payment", {
+      p_payment_method: method || null,
+      p_payment_sender: sender || null,
+      p_payment_trx: trx || null,
+      p_note: $("vPayNote").value.trim() || null
+    }).then(function(res){
+      btn.disabled = false;
+      if (res.error) {
+        msg.textContent = tx("আবেদন পাঠানো যায়নি। verify-payment-setup.sql Run হয়েছে কিনা দেখে আবার চেষ্টা করুন।",
+          "Could not submit. Please try again.");
+        return;
+      }
+      if (res.data === "already_verified") {
+        msg.textContent = tx("আপনার আইডি ইতিমধ্যে Verify করা আছে।","Already verified.");
+        return;
+      }
+      loadStatus().then(paintSheet);
+    }).catch(function(){
+      btn.disabled = false;
+      msg.textContent = tx("আবেদন পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+        "Could not submit. Check your connection.");
+    });
+  }
+
+  document.addEventListener("click", function(ev){
+    var el = ev.target.closest ? ev.target.closest("[data-verify-open]") : null;
+    if (el) { ev.preventDefault(); openSheet(); }
+  });
+  window.openVerifySheet = openSheet;
+
+  /* অ্যাডমিন প্যানেলে দাম ও পেমেন্ট তথ্য বসানোর ঘর */
+  function adminVerifyBox(){
+    var panel = $("adminPanel");
+    if (!panel || $("adminVerifySet") || !sb) return;
+    if (!(T.isAdmin && T.isAdmin())) return;
+    var div = document.createElement("div");
+    div.className = "card"; div.id = "adminVerifySet";
+    div.innerHTML = "<h3>Verify-এর দাম ও পেমেন্ট তথ্য</h3>"
+      + '<p style="color:var(--muted)">সদস্যরা আবেদনের পর্দায় এই দাম ও নম্বর দেখবেন। '
+      + "ব্লু ব্যাজ দেওয়া/সরানো শুধু সুপার অ্যাডমিনের হাতে থাকবে।</p>"
+      + '<label for="avPrice" style="display:block;font-weight:700;margin:12px 0 5px">দাম (টাকা) — ফ্রি হলে ০</label>'
+      + '<input id="avPrice" inputmode="decimal" placeholder="যেমন: ১০০" style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-family:inherit;font-size:16px">'
+      + '<label for="avMethod" style="display:block;font-weight:700;margin:12px 0 5px">পেমেন্ট মাধ্যম</label>'
+      + '<input id="avMethod" placeholder="বিকাশ / নগদ / রকেট / ব্যাংক" style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-family:inherit;font-size:16px">'
+      + '<label for="avNumber" style="display:block;font-weight:700;margin:12px 0 5px">পেমেন্ট নম্বর</label>'
+      + '<input id="avNumber" inputmode="tel" placeholder="01XXXXXXXXX" style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-family:inherit;font-size:16px">'
+      + '<label for="avNote" style="display:block;font-weight:700;margin:12px 0 5px">নির্দেশনা (ঐচ্ছিক)</label>'
+      + '<textarea id="avNote" rows="2" placeholder="যেমন: Send Money করে TrxID দিন" style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-family:inherit;font-size:16px"></textarea>'
+      + '<div class="formMsg" id="avMsg" aria-live="polite" style="margin-top:10px"></div>'
+      + '<button type="button" class="btn btnGold" id="avSave" style="margin-top:12px">সংরক্ষণ করুন</button>';
+    panel.appendChild(div);
+    loadOffer().then(function(o){
+      if (!o) return;
+      if (o.price_taka != null) $("avPrice").value = o.price_taka;
+      $("avMethod").value = o.payment_method || "";
+      $("avNumber").value = o.payment_number || "";
+      $("avNote").value = o.payment_note || "";
+    });
+    $("avSave").onclick = function(){
+      var btn = $("avSave"), msg = $("avMsg");
+      var raw = $("avPrice").value.replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d);}).trim();
+      var price = raw === "" ? null : Number(raw);
+      if (price !== null && (!(price >= 0) || price > 1000000)) {
+        msg.textContent = "দাম ঠিকভাবে লিখুন (সংখ্যা)।"; return;
+      }
+      btn.disabled = true; msg.textContent = "সংরক্ষণ করা হচ্ছে…";
+      sb.rpc("set_verification_offer", {
+        p_price_taka: price,
+        p_payment_method: $("avMethod").value.trim() || null,
+        p_payment_number: $("avNumber").value.trim() || null,
+        p_payment_note: $("avNote").value.trim() || null
+      }).then(function(res){
+        btn.disabled = false;
+        if (res.error) {
+          msg.textContent = "সংরক্ষণ হয়নি। verify-payment-setup.sql Run হয়েছে কিনা দেখুন।";
+          return;
+        }
+        offer = null; loadOffer();
+        msg.textContent = "হয়ে গেছে — Verify-এর দাম ও পেমেন্ট তথ্য সংরক্ষণ হয়েছে।";
+      }).catch(function(){
+        btn.disabled = false;
+        msg.textContent = "সংরক্ষণ হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+      });
+    };
+  }
+  var tries = 0;
+  var timer = setInterval(function(){
+    adminVerifyBox();
+    if ($("adminVerifySet") || ++tries > 120) clearInterval(timer);
+  }, 1500);
+  document.addEventListener("click", function(){ setTimeout(adminVerifyBox, 400); });
 })();
 </script>
 
