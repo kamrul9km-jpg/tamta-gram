@@ -6443,8 +6443,17 @@ route();
   }
   if ($("needGroup")) $("needGroup").addEventListener("change", loadReqDonorMentions);
   function bloodPhotocardFile(payload, mentions){
-    /* স্থায়ী পরিচয় ডিজাইন: ছবিতে মেনশন নাম নয়, নম্বর নয় */
+    /* অনুমোদিত স্থায়ী পরিচয় ডিজাইন (2027-01-01): ব্যাজ নয়, ছবিতে মেনশন নাম নয়, রোগীর নাম/নম্বর নয় */
     return new Promise(function(resolve){
+      var logoReady=new Promise(function(done){
+        var img=document.querySelector(".logo img");
+        if(!img||(img.complete&&img.naturalWidth)) return done();
+        var t=setTimeout(done,1200);
+        img.addEventListener("load",function(){clearTimeout(t);done();},{once:true});
+        img.addEventListener("error",function(){clearTimeout(t);done();},{once:true});
+      });
+      var fontReady=(document.fonts&&document.fonts.load)?Promise.race([document.fonts.load("700 52px 'Tiro Bangla'"),new Promise(function(r){setTimeout(r,1200);})]):Promise.resolve();
+      Promise.all([logoReady,fontReady]).then(function(){
       try{
         var c=document.createElement("canvas"); c.width=1080; c.height=1080;
         var x=c.getContext("2d");
@@ -6473,7 +6482,7 @@ route();
         x.fillStyle="#fff";rr(70,650,940,290,36);x.fill();
         x.strokeStyle="#E8DCCD";x.lineWidth=3;rr(70,650,940,290,36);x.stroke();
         var rows=[
-          ["কার জন্য",payload.patient_name||"একজন রোগীর জন্য"],
+          ["কার জন্য","একজন রোগীর জন্য"],
           ["কোথায়",payload.hospital+(payload.location?", "+payload.location:"")],
           ["কবে লাগবে",payload.needed_by?bnDate(payload.needed_by):"যত তাড়াতাড়ি সম্ভব"],
           ["কত ব্যাগ",bnNum(payload.bags_needed)+" ব্যাগ"],
@@ -6496,6 +6505,7 @@ route();
           resolve(blob?new File([blob],"blood-request-card.jpg",{type:"image/jpeg"}):null);
         },"image/jpeg",0.92);
       }catch(e){ resolve(null); }
+      });
     });
   }
   function publishBloodPhotocard(payload, bloodId){
