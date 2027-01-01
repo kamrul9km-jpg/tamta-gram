@@ -11978,14 +11978,14 @@ function renderSettings(){
  var h="";
  h+='<div class="setGroup">'+esc(t("পুরো প্রোফাইল ও অ্যাকাউন্ট","Full profile and account"))+'</div><div class="setList">'
   +rowLink("#/profile","user",t("আমার প্রোফাইল","My profile"),t("ছবি, নাম, @username, পাড়া, পোস্ট ও সেভ করা ছবি","Photo, name, @username, area, posts and saved photos"))
-  +rowLink("#/profile","edit",t("প্রোফাইল সাজান / এডিট","Edit profile"),t("নাম, ছবি, জেলা-উপজেলা-গ্রাম, ঠিকানা ও মোবাইল","Name, photo, district, village, address and mobile"))
+  +rowLink("#/profile?edit=1","edit",t("প্রোফাইল সাজান / এডিট","Edit profile"),t("নাম, ছবি, জেলা-উপজেলা-গ্রাম, ঠিকানা ও মোবাইল","Name, photo, district, village, address and mobile"))
   +rowLink("#/account","key",t("অ্যাকাউন্ট ও লগইন","Account and login"),t("জিমেইল/নম্বর, পাসওয়ার্ড, অ্যাকাউন্ট বদল ও লগআউট","Gmail/number, password, switch account and logout"))
   +rowLink("#/my-edits","edit",t("আমার সব এডিট","Edit all my items"),t("পোস্ট, কমেন্ট, দোকান, পণ্য, রক্তের আবেদনসহ সব জমা","Posts, comments, shop, products, blood requests and more"))
   +rowLink("#/people","people",t("ফ্রেন্ড ও ফলো","Friends and following"),t("ফ্রেন্ড রিকোয়েস্ট, ফলোয়ার ও সবার আইডি","Friend requests, followers and all IDs"))
   +'</div>';
  h+='<div class="setGroup">'+esc(t("রক্তদাতা","Blood donor"))+'</div><div class="setList">'
   +rowLink("#/blood","drop",t("রক্তদাতা প্রোফাইল ও আবেদন","Blood donor profile and request"),t("রক্তের গ্রুপ, শেষ রক্তদান, রাতে জানানো ও অনুরোধ পাঠান","Blood group, last donation, night alerts and send a request"))
-  +rowLink("#/profile","heart",t("প্রোফাইলে রক্তের তথ্য","Blood details on profile"),t("কারও রক্ত লাগলে জানাবেন কিনা, শেষ কবে দিয়েছেন","Whether to notify you and when you last donated"))
+  +rowLink("#/profile?edit=1&blood=1","heart",t("প্রোফাইলে রক্তের তথ্য","Blood details on profile"),t("কারও রক্ত লাগলে জানাবেন কিনা, শেষ কবে দিয়েছেন","Whether to notify you and when you last donated"))
   +'</div>';
  h+='<div class="setGroup">'+esc(t("দোকান ও মার্কেট","Shop and market"))+'</div><div class="setList">'
   +rowLink("#/business","shop",t("মার্কেটপ্লেস ও অনলাইন ই-কমার্স","Marketplace and online e-commerce"),t("দোকান, পণ্য, অর্ডার ও ই-কমার্স ওয়েবসাইটের লিংক","Shops, products, orders and e-commerce website links"))
@@ -12024,7 +12024,7 @@ function renderSettings(){
     var cur="0";try{cur=localStorage.getItem("tamta-datasaver")||"0";localStorage.setItem("tamta-datasaver",cur==="1"?"0":"1");}catch(e){}
     applyPrefs();renderSettings();
    }
-   else if(act==="notif"){var nb=document.getElementById("mnNotifBtn");if(nb)nb.click();}
+   else if(act==="notif"){if(window.__tamtaPushPrompt)window.__tamtaPushPrompt();var pb=document.querySelector("[data-tamta-push-enable]");if(pb){pb.scrollIntoView({block:"center"});}else{location.hash="#/account";}}
    else if(act==="livechat"){var cb=document.getElementById("tamtaChatBtn");if(cb)cb.click();}
    else if(act==="logout"){var lo=document.getElementById("logoutBtn");if(lo)lo.click();setTimeout(renderSettings,400);}
   };
@@ -13758,8 +13758,8 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
         L=LAYERS[i]; el=openEl(L); e=entryFor(L.sel);
         if(el&&!e){
           seq++;
-          stack.push({sel:L.sel,cls:L.cls,el:el,seq:seq});
-          try{ history.pushState({tamtaLayer:L.sel,tamtaSeq:seq},"",location.href); }catch(err){}
+          stack.push({sel:L.sel,cls:L.cls,el:el,seq:seq,href:location.href});
+          window.__tamtaLastLayerHref=location.href; try{ history.pushState({tamtaLayer:L.sel,tamtaSeq:seq},"",location.href); }catch(err){}
         }else if(el&&e&&e.el!==el){
           e.el=el; /* একই পর্দা বদলে নতুনটা এসেছে (যেমন অন্য চ্যাট) */
         }
@@ -13779,7 +13779,12 @@ html[data-theme="dark"] .presenceLabel.online{color:#4ADE80}
       }
       if(removedTop>0){
         var st=history.state;
-        if(st&&st.tamtaLayer){
+        /* লিংকে চাপ দিয়ে অন্য পাতায় গেলে (hash বদলেছে) history.back() নয় —
+           নাহলে মেনু/সেটিংসের লিংক কাজ করে না মনে হয় */
+        var hrefChanged=false;
+        for(var k=0;k<stack.length;k++){}
+        if(window.__tamtaLastLayerHref&&window.__tamtaLastLayerHref!==location.href)hrefChanged=true;
+        if(st&&st.tamtaLayer&&!hrefChanged){
           suppress++;
           if(removedTop>1) history.go(-removedTop); else history.back();
         }
@@ -13930,7 +13935,7 @@ function build(){
   +row("#/people","people","#DCFCE7","ফ্রেন্ড","Friends")
   +row("#/messages","msg","#FEE2E2","মেসেজ","Messages")
   +row("#/notifications","bell","#FEF3C7","নোটিফিকেশন","Notifications")
-  +row("#/profile","bookmark","#EDE9FE","সেভ করা পোস্ট","Saved Posts")
+  +row("#/profile?saved=1","bookmark","#EDE9FE","সেভ করা পোস্ট","Saved Posts")
   +rowAct("livechat","chat","#CFFAFE","লাইভ চ্যাট","Live Chat")
   +'</div>';
  h+='<div class="hamGroup">'+esc(t("গ্রামের সেবা","Village Services"))+'</div><div class="hamList">'
@@ -13963,10 +13968,10 @@ function build(){
   +row("#/contact","mail","#FEE2E2","যোগাযোগ","Contact")
   +'</div>';
  h+='<div class="hamGroup">'+esc(t("সেটিংস","Settings"))+'</div><div class="hamList">'
-  +row("#/profile","user","#DCFCE7","প্রোফাইল এডিট","Edit Profile")
+  +row("#/profile?edit=1","user","#DCFCE7","প্রোফাইল এডিট","Edit Profile")
   +row("#/my-edits","doc","#FEF3C7","আমার সব এডিট","Edit All My Items")
   +row("#/account","swap","#FEE2E2","অ্যাকাউন্ট বদলান","Switch Account")
-  +row("#/settings","bell","#FEF3C7","নোটিফিকেশন সেটিংস","Notification Settings")
+  +row("#/settings?notif=1","bell","#FEF3C7","নোটিফিকেশন সেটিংস","Notification Settings")
   +rowAct("lang","globe","#EDE9FE","ভাষা: বাংলা / English","Language: English / বাংলা")
   +rowAct("theme","moon","#CFFAFE","থিম / ডার্ক মোড","Theme / Dark Mode")
   +row("#/settings","grid","#DBEAFE","সব সেটিংস","All Settings")
@@ -13991,6 +13996,7 @@ drawer.setAttribute("aria-label","মেনু");drawer.setAttribute("aria-hidde
 document.body.appendChild(overlay);document.body.appendChild(drawer);
 var menuBtn=document.getElementById("menuBtn");
 function openDrawer(){
+ var _mn2=document.getElementById("mainNav"); if(_mn2)_mn2.classList.remove("open");
  drawer.innerHTML=build();
  drawer.classList.add("on");overlay.classList.add("on");
  drawer.setAttribute("aria-hidden","false");
@@ -14006,6 +14012,8 @@ function closeDrawer(){
  var nav=document.getElementById("mainNav");if(nav)nav.classList.remove("open");
 }
 if(menuBtn){
+ menuBtn.onclick=null; /* পুরোনো mainNav মেনু আর খুলবে না — শুধু ড্রয়ার */
+ var _mn=document.getElementById("mainNav"); if(_mn)_mn.classList.remove("open");
  menuBtn.setAttribute("aria-controls","hamDrawer");
  menuBtn.addEventListener("click",function(ev){
   ev.preventDefault();ev.stopImmediatePropagation();
@@ -16477,5 +16485,57 @@ html[data-theme="dark"] .bloodChoice.selected{background:#4a1420;color:#fff}
 html[data-theme="dark"] .svcCard,html[data-theme="dark"] .emgCard,html[data-theme="dark"] .adminTodo,
 html[data-theme="dark"] .locPill,html[data-theme="dark"] .folderIcon{background:var(--surface2,#222);color:var(--text,#fff);border-color:var(--border,#444)}
 </style>
+
+<script id="tamta-menu-settings-fix">
+(function(){
+ function goTarget(){
+  var h=location.hash||"";
+  if(h.indexOf("#/profile")===0&&(h.indexOf("edit=1")>-1||h.indexOf("saved=1")>-1)){
+   var tries=0;
+   var iv=setInterval(function(){
+    tries++;
+    var edit=document.getElementById("profileEditCard");
+    var saved=document.getElementById("savedPostsBox");
+    if(h.indexOf("edit=1")>-1&&edit){
+     edit.style.display="";
+     if(edit.scrollIntoView)edit.scrollIntoView({block:"start",behavior:"smooth"});
+     var f=document.getElementById(h.indexOf("blood=1")>-1?"profileNotify":"profileName");
+     if(f&&tries>2){try{f.focus({preventScroll:true});}catch(e){}}
+     clearInterval(iv);return;
+    }
+    if(h.indexOf("saved=1")>-1&&saved&&saved.innerHTML.trim()){
+     if(saved.scrollIntoView)saved.scrollIntoView({block:"start",behavior:"smooth"});
+     clearInterval(iv);return;
+    }
+    if(tries>25){
+     clearInterval(iv);
+     if(h.indexOf("saved=1")>-1){
+      var g=document.getElementById("profilePhotos");
+      if(g&&g.scrollIntoView)g.scrollIntoView({block:"start",behavior:"smooth"});
+     }
+    }
+   },200);
+  }
+  if(h.indexOf("#/settings")===0&&h.indexOf("notif=1")>-1){
+   setTimeout(function(){
+    var b=document.querySelector('[data-set-act="notif"]');
+    if(b){if(b.scrollIntoView)b.scrollIntoView({block:"center",behavior:"smooth"});b.style.outline="3px solid #1877F2";setTimeout(function(){b.style.outline="";},2500);}
+   },350);
+  }
+ }
+ window.addEventListener("hashchange",function(){setTimeout(goTarget,80);});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",goTarget);else goTarget();
+ /* মেনু/সেটিংসের লিংকে চাপ: ড্রয়ার বন্ধ হলেও পাতা বদল নিশ্চিত */
+ document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('#hamDrawer a[href^="#/"], #settingsBox a[href^="#/"]'):null;
+  if(!a)return;
+  var href=a.getAttribute("href");
+  if(href==="#/my-edits")return; /* এডিট সেন্টার নিজে খোলে */
+  setTimeout(function(){
+   if(location.hash!==href){location.hash=href;}
+  },120);
+ },true);
+})();
+</script>
 </body>
 </html>
