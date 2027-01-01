@@ -6344,7 +6344,7 @@ route();
           : "<p>যোগাযোগের নম্বর অ্যাডমিনের কাছে গোপন।</p>"
             + '<button class="btn btnGold" type="button" data-donor-request="1" data-donor-name="" data-donor-group="' + esc(r.blood_group || "") + '" data-donor-para="' + esc(r.location || "") + '">অনুরোধ পাঠান</button>')
       + (canMark
-          ? ' <button class="btn" type="button" style="background:#31a24c;color:#fff" data-blood-fulfilled="' + esc(r.id) + '">✅ রক্ত পেয়েছি / ব্যবস্থা হয়েছে</button>'
+          ? ' <button class="btn" type="button" data-tamta-edit="blood_requests:' + esc(r.id) + '">এডিট</button> <button class="btn" type="button" style="background:#31a24c;color:#fff" data-blood-fulfilled="' + esc(r.id) + '">✅ রক্ত পেয়েছি / ব্যবস্থা হয়েছে</button>'
           : "")
       + "</div>";
   }
@@ -8174,6 +8174,7 @@ route();
             + '<button class="chobiTextBtn" type="button" data-chobi-reply="'
             + esc(c.id) + '">রিপ্লাই</button>';
           if (currentUser && c.owner_id === currentUser.id) {
+            btns += '<button class="chobiTextBtn" type="button" data-tamta-edit="photo_comments:' + esc(c.id) + '">এডিট</button>';
             btns += '<button class="chobiTextBtn" type="button" data-chobi-comment-delete="'
               + esc(c.id) + '" data-post="' + esc(postId) + '">মুছুন</button>';
           } else if (currentUser) {
@@ -13870,6 +13871,7 @@ function build(){
   +'</div>';
  h+='<div class="hamGroup">'+esc(t("সেটিংস","Settings"))+'</div><div class="hamList">'
   +row("#/profile","user","#DCFCE7","প্রোফাইল এডিট","Edit Profile")
+  +row("#/my-edits","doc","#FEF3C7","আমার সব এডিট","Edit All My Items")
   +row("#/account","swap","#FEE2E2","অ্যাকাউন্ট বদলান","Switch Account")
   +row("#/settings","bell","#FEF3C7","নোটিফিকেশন সেটিংস","Notification Settings")
   +rowAct("lang","globe","#EDE9FE","ভাষা: বাংলা / English","Language: English / বাংলা")
@@ -14284,7 +14286,7 @@ function commentHtml(c,isReply){
  var acts='<span>'+esc(t&&t.bnRelative?t.bnRelative(c.created_at):"")+'</span>'
   +'<button type="button" data-tc-like="'+esc(c.id)+'" class="'+(c._liked?"liked":"")+'">'+tx("লাইক","Like")+(c._likes?" · "+esc(t.bnNum(c._likes)):"")+'</button>'
   +'<button type="button" data-tc-reply="'+esc(c.id)+'" data-name="'+esc(nm)+'">'+tx("রিপ্লাই","Reply")+'</button>'
-  +(me&&c.owner_id===me.id?'<button type="button" data-tc-del="'+esc(c.id)+'">'+tx("মুছুন","Delete")+'</button>':"");
+  +(me&&c.owner_id===me.id?'<button type="button" data-tamta-edit="photo_comments:'+esc(c.id)+'">'+tx("এডিট","Edit")+'</button><button type="button" data-tc-del="'+esc(c.id)+'">'+tx("মুছুন","Delete")+'</button>':"");
  return '<div class="tcComment'+(isReply?" tcReply":"")+(highlightId===c.id?" tcHi":"")+'" id="tc-c-'+esc(c.id)+'">'
   +(t&&t.avatarHtml?t.avatarHtml(c.owner_id,nm,isReply?"avatar28":"avatar36"):"")
   +'<div style="min-width:0"><div class="tcBubble"><b>'+esc(nm)+'</b>'
@@ -15360,7 +15362,7 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
         + '<div class="shopBtns">'
         + (p.is_available && p.status === "approved" && !(me && shop && shop.owner_id === me.id)
             ? '<button class="btn btnGold" type="button" data-shop-order="' + esc(p.id) + '">অর্ডার</button>' : "")
-        + (own ? '<button class="btn" type="button" data-shop-toggle="' + esc(p.id) + '">' + (p.is_available ? "নেই করুন" : "আছে করুন") + "</button>"
+        + (own ? '<button class="btn" type="button" data-tamta-edit="shop_products:' + esc(p.id) + '">এডিট</button>' + '<button class="btn" type="button" data-shop-toggle="' + esc(p.id) + '">' + (p.is_available ? "নেই করুন" : "আছে করুন") + "</button>"
                + '<button class="btn" type="button" data-shop-del="' + esc(p.id) + '">মুছুন</button>' : "")
         + "</div></div>";
     }).join("");
@@ -16088,7 +16090,7 @@ document.addEventListener("click",function(ev){
     if(!mine||!mine.length){box.innerHTML="";return;}
     box.innerHTML='<h4>আমার জমা দেওয়া লিংক</h4>'+mine.map(function(r){
       return '<p><b>'+esc(r.name)+'</b> — '+esc(STATUS[r.status]||r.status||"যাচাই বাকি")
-        +(r.status!=="approved"?' <span style="color:var(--muted)">(অনুমোদনের আগে সবাই দেখতে পাবেন না)</span>':"")+'</p>';
+        +(r.status!=="approved"?' <span style="color:var(--muted)">(অনুমোদনের আগে সবাই দেখতে পাবেন না)</span>':"")+' <button class="btn" type="button" data-tamta-edit="ecommerce_sites:'+esc(r.id)+'">এডিট</button></p>';
     }).join("");
   }
   function load(force){
@@ -16166,6 +16168,179 @@ document.addEventListener("click",function(ev){
   });
   window.addEventListener("hashchange",function(){load(false);});
   window.loadEcommerceSites=function(){loaded=false;load(true);};
+})();
+</script>
+<!-- 2027-01-01: সবকিছুতে এডিট অপশন — নিজের জিনিস নিজে ঠিক করা -->
+<style>
+.tamtaEditOverlay{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.tamtaEditBox{background:var(--surface,#fff);color:var(--text,#111);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+@media(min-width:700px){.tamtaEditOverlay{align-items:center}.tamtaEditBox{border-radius:18px}}
+.tamtaEditBox label{display:block;font-weight:700;margin:12px 0 4px}
+.tamtaEditBox input,.tamtaEditBox textarea,.tamtaEditBox select{width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--border,#ccc);border-radius:10px;background:var(--surface,#fff);color:var(--text,#111);font:inherit}
+.tamtaEditRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tamtaEditItem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border,#e5e5e5)}
+.tamtaEditItem b{overflow-wrap:anywhere}
+</style>
+<script>
+(function(){"use strict";
+var BG=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
+var URG=[["normal","সাধারণ"],["urgent","জরুরি"],["critical","অতি জরুরি"]];
+/* fields: [column,label,type,options/required] */
+var CFG={
+ photo_posts:{label:"পোস্ট",title:"caption",pending:false,fields:[["caption","ছবির কথা / ক্যাপশন","textarea",true],["category","বিভাগ","text"],["place_name","পাড়া / জায়গার নাম","text"]]},
+ photo_comments:{label:"কমেন্ট",title:"body",pending:false,fields:[["body","কমেন্ট","textarea",true]]},
+ shop_products:{label:"দোকানের পণ্য",title:"name",pending:true,fields:[["name","পণ্যের নাম","text",true],["price_taka","দাম (টাকা)","number"],["unit","একক (কেজি/পিস ইত্যাদি)","text"],["details","বিস্তারিত","textarea"],["is_available","এখন পাওয়া যাচ্ছে","checkbox"]]},
+ businesses:{label:"দোকান / ব্যবসা",title:"business_name",pending:true,fields:[["business_name","দোকান / ব্যবসার নাম","text",true],["owner_name","মালিকের নাম","text"],["category","বিভাগ","text"],["address","ঠিকানা","text"],["para","পাড়া / এলাকা","text"],["opening_hours","খোলার সময়","text"],["phone","মোবাইল নম্বর","text"],["details","বিস্তারিত","textarea"]]},
+ ecommerce_sites:{label:"অনলাইন ই-কমার্স",title:"name",pending:true,fields:[["name","ওয়েবসাইট / দোকানের নাম","text",true],["website_url","ওয়েবসাইটের লিংক (URL)","text",true],["category","বিভাগ","text"],["details","বিবরণ","textarea"]]},
+ blood_requests:{label:"রক্তের আবেদন",title:"blood_group",pending:true,fields:[["requester_name","আবেদনকারীর নাম","text"],["patient_name","রোগীর নাম","text"],["blood_group","রক্তের গ্রুপ","select",BG],["bags_needed","কত ব্যাগ লাগবে","number"],["hospital","হাসপাতাল","text",true],["location","স্থান / এলাকা","text"],["needed_by","কবে লাগবে","date"],["urgency","জরুরি মাত্রা","select",URG],["phone","মোবাইল নম্বর (শুধু অ্যাডমিন দেখবেন)","text",true],["details","বিস্তারিত","textarea"]]},
+ blood_donors:{label:"রক্তদাতা তথ্য",title:"full_name",pending:true,fields:[["full_name","পুরো নাম","text",true],["blood_group","রক্তের গ্রুপ","select",BG],["phone","মোবাইল নম্বর (শুধু অ্যাডমিন দেখবেন)","text",true],["para","পাড়া / এলাকা","text"],["last_donation_date","শেষ রক্তদানের তারিখ","date"],["is_available","এখন রক্ত দিতে পারবেন","checkbox"],["notes","নোট","textarea"]]},
+ news_posts:{label:"গ্রামের খবর",title:"title",pending:true,fields:[["title","শিরোনাম","text",true],["category","বিভাগ","text"],["body","বিস্তারিত","textarea",true]]},
+ jobs:{label:"চাকরি",title:"title",pending:true,fields:[["title","পদের শিরোনাম","text",true],["employer","প্রতিষ্ঠান","text"],["location","স্থান","text"],["salary_text","বেতন","text"],["deadline","আবেদনের শেষ তারিখ","date"],["contact_name","যোগাযোগের নাম","text"],["phone","মোবাইল নম্বর","text"],["details","বিস্তারিত","textarea"]]},
+ lost_found:{label:"হারানো-পাওয়া",title:"item_name",pending:true,fields:[["item_name","জিনিসের নাম","text",true],["description","বিবরণ","textarea"],["location","স্থান","text"],["event_date","তারিখ","date"],["contact_name","যোগাযোগের নাম","text"],["phone","মোবাইল নম্বর","text"]]},
+ help_requests:{label:"মানবিক সহায়তা",title:"title",pending:true,fields:[["requester_name","আবেদনকারীর নাম","text"],["category","বিভাগ","text"],["title","শিরোনাম","text",true],["description","বিবরণ","textarea"],["para","পাড়া / এলাকা","text"],["urgency","জরুরি মাত্রা","select",URG],["phone","মোবাইল নম্বর","text"]]},
+ expatriates:{label:"প্রবাসী তথ্য",title:"full_name",pending:true,fields:[["full_name","পুরো নাম","text",true],["country","দেশ","text",true],["city","শহর","text"],["occupation","পেশা","text"],["para","পাড়া / এলাকা","text"],["phone","মোবাইল নম্বর","text"],["notes","নোট","textarea"]]},
+ residents:{label:"বাসিন্দা তথ্য",title:"full_name",pending:true,fields:[["full_name","পুরো নাম","text",true],["para","পাড়া / এলাকা","text"],["occupation","পেশা","text"],["phone","মোবাইল নম্বর","text"],["notes","নোট","textarea"]]},
+ professionals:{label:"পেশাজীবী তথ্য",title:"full_name",pending:true,fields:[["full_name","পুরো নাম","text",true],["profession","পেশা","text",true],["workplace","কর্মস্থল","text"],["service_area","সেবার এলাকা","text"],["para","পাড়া / এলাকা","text"],["phone","মোবাইল নম্বর","text"],["details","বিস্তারিত","textarea"]]},
+ volunteers:{label:"স্বেচ্ছাসেবী তথ্য",title:"full_name",pending:true,fields:[["full_name","পুরো নাম","text",true],["para","পাড়া / এলাকা","text"],["skills","দক্ষতা","text"],["availability","কখন পাওয়া যাবে","text"],["phone","মোবাইল নম্বর","text"],["details","বিস্তারিত","textarea"]]},
+ gallery_photos:{label:"গ্যালারির ছবি",title:"title",pending:true,fields:[["title","শিরোনাম","text",true],["category","বিভাগ","text"],["caption","বিবরণ","textarea"]]},
+ submissions:{label:"যোগাযোগ / মতামত",title:"title",pending:true,fields:[["title","শিরোনাম","text",true],["body","লেখা","textarea",true],["phone","মোবাইল নম্বর","text"]]},
+ stories:{label:"স্টোরি",title:"caption",pending:false,fields:[["caption","স্টোরির লেখা","textarea"]]},
+ direct_messages:{label:"মেসেজ",title:"body",pending:false,owner:"sender_id",fields:[["body","মেসেজ","textarea",true]]},
+ shop_orders:{label:"আমার অর্ডার",title:"product_name",pending:false,owner:"buyer_id",fields:[["quantity","পরিমাণ","text",true],["buyer_name","আপনার নাম","text",true],["buyer_phone","মোবাইল নম্বর","text",true],["buyer_address","ঠিকানা","textarea"],["note","নোট","textarea"]]}
+};
+function T(){return window.__tamta||null;}
+function esc(v){var t=T();return t&&t.esc?t.esc(v==null?"":v):String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function closeBox(){var o=document.getElementById("tamtaEditOverlay");if(o)o.remove();}
+function openBox(html){
+ closeBox();
+ var o=document.createElement("div");o.id="tamtaEditOverlay";o.className="tamtaEditOverlay";
+ o.innerHTML='<div class="tamtaEditBox" role="dialog" aria-modal="true">'+html+'</div>';
+ o.addEventListener("click",function(e){if(e.target===o)closeBox();});
+ document.body.appendChild(o);return o;
+}
+function fieldHtml(f,row){
+ var name=f[0],label=f[1],type=f[2],extra=f[3],v=row[name];
+ if(type==="checkbox")return '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" data-te-field="'+name+'" data-te-type="checkbox"'+(v?" checked":"")+'> '+esc(label)+'</label>';
+ var h='<label>'+esc(label)+(extra===true?" *":"")+'</label>';
+ if(type==="textarea")h+='<textarea rows="4" data-te-field="'+name+'" data-te-type="textarea">'+esc(v)+'</textarea>';
+ else if(type==="select"){
+  h+='<select data-te-field="'+name+'" data-te-type="select">'+(extra||[]).map(function(op){
+   var val=Array.isArray(op)?op[0]:op,txt=Array.isArray(op)?op[1]:op;
+   return '<option value="'+esc(val)+'"'+(String(v==null?"":v)===String(val)?" selected":"")+'>'+esc(txt)+'</option>';
+  }).join("")+'</select>';
+ }else h+='<input type="'+(type==="number"?"number":type==="date"?"date":"text")+'" data-te-field="'+name+'" data-te-type="'+type+'" value="'+esc(v==null?"":String(v).slice(0,10)==String(v)&&type==="date"?String(v).slice(0,10):v)+'">';
+ return h;
+}
+function openEdit(table,id){
+ var cfg=CFG[table],t=T(),me=t&&t.getUser?t.getUser():null;
+ if(!cfg)return;
+ if(!me){location.hash="#/account";return;}
+ if(!t||!t.sb){alert("ডাটাবেস সংযোগ পাওয়া যাচ্ছে না।");return;}
+ openBox('<h3>'+esc(cfg.label)+' এডিট</h3><p>লোড হচ্ছে…</p>');
+ t.sb.from(table).select("*").eq("id",id).maybeSingle().then(function(res){
+  if(res.error||!res.data){
+   openBox('<h3>'+esc(cfg.label)+' এডিট</h3><p>তথ্য পাওয়া যায়নি। ডাটাবেস সেটআপ (edit-everywhere-setup.sql) চালানো বাকি থাকলে আগে সেটা Run করতে হবে, নাহলে আবার চেষ্টা করুন।</p><div class="tamtaEditRow"><button class="btn" type="button" data-te-close>বন্ধ করুন</button></div>');
+   bindClose();return;
+  }
+  var row=res.data,ownerCol=cfg.owner||"owner_id";
+  if(row[ownerCol]!==me.id){
+   openBox('<h3>'+esc(cfg.label)+' এডিট</h3><p>এটা আপনার নিজের জমা নয়, তাই এখান থেকে এডিট করা যাবে না। অ্যাডমিন হলে অ্যাডমিন প্যানেল থেকে সম্পাদনা করুন।</p><div class="tamtaEditRow"><button class="btn" type="button" data-te-close>বন্ধ করুন</button></div>');
+   bindClose();return;
+  }
+  var note=cfg.pending&&row.status==="approved"&&!(t.isReviewer&&t.isReviewer())
+   ?'<p style="color:var(--muted)">ভুল ঠিক করে সংরক্ষণ করলে এটা আবার যাচাই বাকি হবে; অ্যাডমিন অনুমোদন দিলে আবার প্রকাশ হবে।</p>':"";
+  var o=openBox('<h3>'+esc(cfg.label)+' এডিট করুন</h3>'+note
+   +cfg.fields.map(function(f){return fieldHtml(f,row);}).join("")
+   +'<div class="formMsg" id="tamtaEditMsg" aria-live="polite"></div>'
+   +'<div class="tamtaEditRow"><button class="btn btnGold" type="button" id="tamtaEditSave">সংরক্ষণ করুন</button>'
+   +'<button class="btn" type="button" data-te-close>বাতিল</button></div>');
+  bindClose();
+  o.querySelector("#tamtaEditSave").onclick=function(){
+   var btn=this,msg=o.querySelector("#tamtaEditMsg"),payload={},bad="";
+   cfg.fields.forEach(function(f){
+    var el=o.querySelector('[data-te-field="'+f[0]+'"]');if(!el)return;
+    var v;
+    if(f[2]==="checkbox")v=!!el.checked;
+    else{
+     v=String(el.value||"").trim();
+     if(f[3]===true&&!v)bad=f[1]+" লিখুন।";
+     if(f[2]==="number")v=v===""?null:Number(v.replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d);}));
+     else if(v==="")v=null;
+    }
+    payload[f[0]]=v;
+   });
+   if(bad){msg.textContent=bad;return;}
+   if(table==="ecommerce_sites"&&payload.website_url){
+    var u=payload.website_url;if(!/^https?:\/\//i.test(u))u="https://"+u;
+    try{var uu=new URL(u);if(uu.username||uu.password)throw 0;payload.website_url=uu.href;}
+    catch(e){msg.textContent="সঠিক ওয়েবসাইটের লিংক দিন।";return;}
+   }
+   if(cfg.pending&&row.status==="approved"&&!(t.isReviewer&&t.isReviewer()))payload.status="pending";
+   btn.disabled=true;msg.textContent="সংরক্ষণ হচ্ছে…";
+   t.sb.from(table).update(payload).eq("id",id).eq(ownerCol,me.id).select("id").then(function(r2){
+    if(r2.error||!(r2.data||[]).length){
+     /* patient_name কলাম না থাকলে বাদ দিয়ে আবার */
+     if(payload.patient_name!==undefined&&/patient_name|schema cache|column/i.test(String((r2.error||{}).message||""))){
+      var p2=Object.assign({},payload);delete p2.patient_name;
+      return t.sb.from(table).update(p2).eq("id",id).eq(ownerCol,me.id).select("id");
+     }
+     return r2;
+    }
+    return r2;
+   }).then(function(r2){
+    btn.disabled=false;
+    if(r2.error||!(r2.data||[]).length){
+     msg.textContent="এডিট সংরক্ষণ হয়নি। edit-everywhere-setup.sql চালানো বাকি থাকলে আগে সেটা Run করুন, তারপর আবার চেষ্টা করুন।";
+     return;
+    }
+    msg.textContent="হয়ে গেছে — এডিট সংরক্ষণ হয়েছে।";
+    setTimeout(function(){closeBox();location.reload();},700);
+   }).catch(function(){btn.disabled=false;msg.textContent="এডিট সংরক্ষণ হয়নি। আবার চেষ্টা করুন।";});
+  };
+ }).catch(function(){alert("তথ্য লোড হয়নি। আবার চেষ্টা করুন।");closeBox();});
+}
+function bindClose(){
+ document.querySelectorAll("[data-te-close]").forEach(function(b){b.onclick=closeBox;});
+}
+function openCenter(){
+ var t=T(),me=t&&t.getUser?t.getUser():null;
+ if(!me){location.hash="#/account";return;}
+ if(!t||!t.sb){alert("ডাটাবেস সংযোগ পাওয়া যাচ্ছে না।");return;}
+ openBox('<h3>আমার সব এডিট</h3><p style="color:var(--muted)">আপনার নিজের পোস্ট, কমেন্ট, দোকান, পণ্য, ই-কমার্স, রক্তের আবেদনসহ সব জমা এখানে পাবেন। ভুল থাকলে এডিট করুন।</p><div id="tamtaEditList">লোড হচ্ছে…</div><div class="tamtaEditRow"><button class="btn" type="button" data-te-close>বন্ধ করুন</button></div>');
+ bindClose();
+ var tables=Object.keys(CFG);
+ Promise.all(tables.map(function(table){
+  var cfg=CFG[table],ownerCol=cfg.owner||"owner_id";
+  return t.sb.from(table).select("id,"+cfg.title+(cfg.pending?",status":"")).eq(ownerCol,me.id)
+   .order("created_at",{ascending:false}).limit(30)
+   .then(function(r){return{table:table,rows:r.error?[]:(r.data||[])};})
+   .catch(function(){return{table:table,rows:[]};});
+ })).then(function(all){
+  var box=document.getElementById("tamtaEditList");if(!box)return;
+  var html="",any=false;
+  all.forEach(function(g){
+   if(!g.rows.length)return;any=true;
+   html+='<h4 style="margin:16px 0 4px">'+esc(CFG[g.table].label)+'</h4>'+g.rows.map(function(r){
+    var title=String(r[CFG[g.table].title]||CFG[g.table].label).slice(0,80);
+    return '<div class="tamtaEditItem"><span><b>'+esc(title)+'</b>'
+     +(r.status?' <span style="color:var(--muted)">('+esc(r.status==="approved"?"প্রকাশিত":r.status==="pending"?"যাচাই বাকি":r.status)+')</span>':"")
+     +'</span><button class="btn" type="button" data-tamta-edit="'+g.table+':'+esc(r.id)+'">এডিট</button></div>';
+   }).join("");
+  });
+  box.innerHTML=any?html:"<p>এখনো আপনার কোনো জমা পাওয়া যায়নি।</p>";
+ });
+}
+document.addEventListener("click",function(ev){
+ var a=ev.target.closest?ev.target.closest('a[href="#/my-edits"]'):null;
+ if(a){ev.preventDefault();openCenter();return;}
+ var b=ev.target.closest?ev.target.closest("[data-tamta-edit]"):null;
+ if(!b)return;
+ ev.preventDefault();ev.stopPropagation();
+ var parts=String(b.getAttribute("data-tamta-edit")||"").split(":");
+ if(parts.length>=2)openEdit(parts[0],parts.slice(1).join(":"));
+},true);
+window.__tamtaOpenEdit=openEdit;
+window.__tamtaOpenEditCenter=openCenter;
 })();
 </script>
 </body>
