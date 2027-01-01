@@ -2038,7 +2038,9 @@ html[data-theme="dark"] .mmMapCard path.mmDist{stroke:#0d1f15}
 <div class="card" id="shopOrderForm" style="display:none">
 <h3>অর্ডার করুন</h3>
 <p id="soProductName"></p>
+<p id="soPriceInfo" style="font-weight:700"></p>
 <label for="soQty">পরিমাণ *</label><input id="soQty" maxlength="60" placeholder="পরিমাণ লিখুন">
+<p id="soTotalInfo" style="color:var(--muted)"></p>
 <label for="soName">আপনার নাম *</label><input id="soName" maxlength="80">
 <label for="soPhone">মোবাইল নম্বর *</label><input id="soPhone" inputmode="tel" maxlength="20">
 <label for="soAddress">ঠিকানা / পাড়া</label><input id="soAddress" maxlength="300">
@@ -15230,6 +15232,27 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
     if (p.price_taka == null || p.price_taka === "") return "দাম দোকানে জিজ্ঞেস করুন";
     return "৳" + bnNum(p.price_taka) + (p.unit ? " / " + esc(p.unit) : "");
   }
+  /* অর্ডারে দাম snapshot: অর্ডারের সময়ের দাম অর্ডারেই থেকে যাবে */
+  function qtyNumber(text){
+    var v = String(text || "").replace(/[০-৯]/g, function(d){ return "০১২৩৪৫৬৭৮৯".indexOf(d); });
+    var f = /^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/.exec(v);
+    if (f && Number(f[2]) > 0) return Math.round(Number(f[1]) / Number(f[2]) * 1000) / 1000;
+    var m = /^\s*(\d+(?:\.\d+)?)/.exec(v);
+    return (m && Number(m[1]) > 0) ? Number(m[1]) : null;
+  }
+  function orderTotal(p, qtyText){
+    var q = qtyNumber(qtyText);
+    if (!p || p.price_taka == null || p.price_taka === "" || q == null) return null;
+    return Math.round(Number(p.price_taka) * q * 100) / 100;
+  }
+  function updateOrderTotal(){
+    var box = $("soTotalInfo"); if (!box) return;
+    if (!orderProduct) { box.textContent = ""; return; }
+    var total = orderTotal(orderProduct, $("soQty") ? $("soQty").value : "");
+    box.textContent = total != null
+      ? "মোট: ৳" + bnNum(total) + " (অর্ডারের সময়ের দাম অনুযায়ী, অর্ডারেই সংরক্ষণ হবে)"
+      : "পরিমাণে সংখ্যা লিখলে মোট টাকা দেখা যাবে। অর্ডারের সময়ের দাম অর্ডারেই সংরক্ষণ হবে।";
+  }
   function shopId(){
     var m = /[?&]id=([^&]+)/.exec(location.hash || "");
     return m ? decodeURIComponent(m[1]) : "";
@@ -15282,6 +15305,8 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
     if (!orderProduct) return;
     if (!user()) { $("shopMsg").innerHTML = 'অর্ডার করতে আগে <a href="#/account"><b>অ্যাকাউন্টে লগইন</b></a> করুন।'; window.scrollTo(0,0); return; }
     $("soProductName").textContent = orderProduct.name + " — " + (shop ? shop.business_name : "");
+    if ($("soPriceInfo")) $("soPriceInfo").textContent = "দাম: " + price(orderProduct).replace(/<[^>]*>/g, "");
+    updateOrderTotal();
     $("shopOrderForm").style.display = "";
     $("shopOrderForm").scrollIntoView({behavior:"smooth"});
   }
@@ -15291,7 +15316,14 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
     if (seller && o.status === "accepted") btns += '<button class="btn btnGold" type="button" data-order-status="ready" data-order-id="' + esc(o.id) + '">তৈরি হয়েছে</button>';
     if (seller && (o.status === "accepted" || o.status === "ready")) btns += '<button class="btn" type="button" data-order-status="completed" data-order-id="' + esc(o.id) + '">সম্পন্ন</button>';
     if (!seller && (o.status === "new" || o.status === "accepted")) btns += '<button class="btn" type="button" data-order-status="cancelled" data-order-id="' + esc(o.id) + '">বাতিল করুন</button>';
+    var snap = (o.unit_price_taka != null && o.unit_price_taka !== "")
+      ? "<p>অর্ডারের সময়ের দাম: ৳" + bnNum(o.unit_price_taka) + (o.price_unit ? " / " + esc(o.price_unit) : "")
+        + (o.total_taka != null && o.total_taka !== "" ? " · <b>মোট: ৳" + bnNum(o.total_taka) + "</b>" : " · মোট হিসাব হয়নি (পরিমাণে সংখ্যা ছিল না)")
+        + "</p>"
+      : "<p>দাম: অর্ডারের সময় দাম দেওয়া ছিল না / আগের অর্ডারে দামের হিসাব রাখা হয়নি।</p>";
     return '<div class="shopOrder"><p><b>' + esc(o.product_name) + "</b> · পরিমাণ: " + esc(o.quantity) + "</p>"
+      + (o.shop_name ? "<p>দোকান: " + esc(o.shop_name) + "</p>" : "")
+      + snap
       + "<p>অবস্থা: " + esc(STATUS[o.status] || o.status) + "</p>"
       + (seller ? "<p>ক্রেতা: " + esc(o.buyer_name) + ' · <a href="tel:' + esc(o.buyer_phone) + '">' + esc(o.buyer_phone) + "</a>"
           + (o.buyer_address ? " · " + esc(o.buyer_address) : "") + "</p>" : "")
@@ -15417,6 +15449,7 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
       loadShop();
     }).catch(function(){ btn.disabled = false; msg.textContent = "পণ্য জমা হয়নি। আবার চেষ্টা করুন।"; });
   };
+  if ($("soQty")) $("soQty").addEventListener("input", updateOrderTotal);
   if ($("soCancel")) $("soCancel").onclick = function(){ $("shopOrderForm").style.display = "none"; };
   if ($("soSubmit")) $("soSubmit").onclick = function(){
     var err = $("soErr"), msg = $("soMsg"), btn = $("soSubmit");
@@ -15426,15 +15459,34 @@ root.querySelector("#tseAudience").onclick=function(){showPanel("audience");};
       err.textContent = "পরিমাণ, আপনার নাম ও সঠিক মোবাইল নম্বর লিখুন।"; return;
     }
     btn.disabled = true;
-    sb.from("shop_orders").insert({
+    var snapTotal = orderTotal(orderProduct, val("soQty"));
+    var orderRow = {
       business_id: shop.id, product_id: orderProduct.id, seller_id: shop.owner_id,
       buyer_id: user().id, product_name: orderProduct.name, quantity: val("soQty"),
       buyer_name: val("soName"), buyer_phone: val("soPhone"),
       buyer_address: val("soAddress") || null, note: val("soNote") || null, status: "new"
+    };
+    var snapRow = Object.assign({}, orderRow, {
+      unit_price_taka: (orderProduct.price_taka == null || orderProduct.price_taka === "") ? null : Number(orderProduct.price_taka),
+      price_unit: orderProduct.unit || null,
+      quantity_number: qtyNumber(val("soQty")),
+      total_taka: snapTotal,
+      shop_name: shop.business_name || null
+    });
+    sb.from("shop_orders").insert(snapRow).then(function(res){
+      /* snapshot SQL এখনো না চললে অর্ডার আটকাবে না, আগের মতো যাবে */
+      if (res.error && /unit_price_taka|price_unit|quantity_number|total_taka|shop_name|PGRST204|schema cache/i.test(String(res.error.message || res.error.code || ""))) {
+        return sb.from("shop_orders").insert(orderRow).then(function(res2){
+          return {error: res2.error, noSnap: !res2.error};
+        });
+      }
+      return res;
     }).then(function(res){
       btn.disabled = false;
       if (res.error) { msg.textContent = missing(res.error) ? setupMsg() : "অর্ডার পাঠানো হয়নি। আবার চেষ্টা করুন।"; return; }
-      msg.textContent = "অর্ডার পাঠানো হয়েছে। দোকানদার যোগাযোগ করবেন। অগ্রিম টাকা পাঠাবেন না।";
+      msg.textContent = "অর্ডার পাঠানো হয়েছে। দোকানদার যোগাযোগ করবেন। অগ্রিম টাকা পাঠাবেন না।"
+        + (snapTotal != null ? " মোট: ৳" + bnNum(snapTotal) + "।" : "")
+        + (res.noSnap ? " দামের হিসাব সংরক্ষণের সেটআপ এখনো বাকি আছে।" : "");
       ["soQty","soAddress","soNote"].forEach(function(i){ $(i).value = ""; });
       loadOrders();
     }).catch(function(){ btn.disabled = false; msg.textContent = "অর্ডার পাঠানো হয়নি। আবার চেষ্টা করুন।"; });
