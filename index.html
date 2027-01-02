@@ -5300,11 +5300,16 @@ route();
       return res;
     }).then(function(res){
       if (res.error || !res.data || !res.data.length) {
-        if (msg) msg.textContent = word + " হয়নি। " + String((res.error && res.error.message) || "আপনার ভূমিকা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
+        var failText = word + " হয়নি। " + String((res.error && res.error.message) || "আপনার ভূমিকা ও ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
+        if (msg) { msg.textContent = failText; msg.scrollIntoView({block:"center"}); }
+        window.alert(failText);
         if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
         return;
       }
-      if (msg) msg.textContent = "হয়ে গেছে — জমাটি " + (action === "approved" ? "অনুমোদিত হয়েছে।" : "বাতিল হয়েছে।");
+      if (msg) { msg.textContent = "হয়ে গেছে — জমাটি " + (action === "approved" ? "অনুমোদিত হয়েছে।" : "বাতিল হয়েছে।"); msg.scrollIntoView({block:"center"}); }
+      if (window.loadUsedItems) window.loadUsedItems();
+      if (window.loadEcommerceSites) window.loadEcommerceSites();
+      if (window.loadShopPage) window.loadShopPage();
       loadAdminPanel();
       loadDonors(currentGroup);
       loadExpatriates();
@@ -5314,7 +5319,9 @@ route();
       loadBatch2Lists();
       loadMyStatus();
     }).catch(function(){
-      if (msg) msg.textContent = word + " হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+      var failText2 = word + " হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+      if (msg) { msg.textContent = failText2; msg.scrollIntoView({block:"center"}); }
+      window.alert(failText2);
       if (card) card.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
     });
   }
